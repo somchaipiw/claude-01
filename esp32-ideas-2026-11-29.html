@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESP32 & Sensor Innovations - 29 พฤศจิกายน 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,300;0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-primary: #0f172a;
+    --bg-secondary: #1e293b;
+    --bg-card: #1e293b;
+    --bg-card-hover: #263450;
+    --accent-1: #38bdf8;
+    --accent-2: #818cf8;
+    --accent-3: #34d399;
+    --accent-4: #fb923c;
+    --accent-5: #f472b6;
+    --text-primary: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --border: #334155;
+    --tag-bg: #1e3a5f;
+    --tag-text: #7dd3fc;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Sarabun', sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.8;
+    min-height: 100vh;
+  }
+
+  /* ===== HEADER ===== */
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #1a1f3a 40%, #0f2a1f 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 2.5rem 1rem 2rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    top: -60px; left: 50%; transform: translateX(-50%);
+    width: 500px; height: 300px;
+    background: radial-gradient(ellipse, rgba(56,189,248,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .header-badge {
+    display: inline-block;
+    background: linear-gradient(90deg, var(--accent-1), var(--accent-2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    font-size: 0.75rem; font-weight: 700; letter-spacing: 3px;
+    text-transform: uppercase; margin-bottom: 0.75rem;
+  }
+  header h1 {
+    font-size: clamp(1.6rem, 4vw, 2.4rem);
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--accent-1) 0%, var(--accent-3) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 0.5rem;
+  }
+  header .subtitle {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+  }
+  .header-meta {
+    display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap;
+    margin-top: 1.5rem;
+  }
+  .meta-chip {
+    background: rgba(56,189,248,0.08);
+    border: 1px solid rgba(56,189,248,0.25);
+    border-radius: 999px;
+    padding: 0.3rem 1rem;
+    font-size: 0.82rem; color: var(--accent-1);
+  }
+
+  /* ===== LAYOUT ===== */
+  main { max-width: 1200px; margin: 0 auto; padding: 2rem 1rem 4rem; }
+  .section-header {
+    display: flex; align-items: center; gap: 0.75rem;
+    margin: 2.5rem 0 1.25rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem; flex-shrink: 0;
+  }
+  .section-title { font-size: 1.25rem; font-weight: 700; }
+
+  /* ===== CARDS ===== */
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.25rem; }
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.4rem;
+    transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    position: relative; overflow: hidden;
+  }
+  .card:hover {
+    transform: translateY(-3px);
+    border-color: var(--accent-1);
+    box-shadow: 0 8px 32px rgba(56,189,248,0.1);
+  }
+  .card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    border-radius: 14px 14px 0 0;
+  }
+  .card.blue::before   { background: linear-gradient(90deg, var(--accent-1), var(--accent-2)); }
+  .card.green::before  { background: linear-gradient(90deg, var(--accent-3), #22d3ee); }
+  .card.orange::before { background: linear-gradient(90deg, var(--accent-4), #fbbf24); }
+  .card.pink::before   { background: linear-gradient(90deg, var(--accent-5), #c084fc); }
+  .card.purple::before { background: linear-gradient(90deg, var(--accent-2), var(--accent-5)); }
+
+  .card-label {
+    font-size: 0.7rem; font-weight: 700; letter-spacing: 2px;
+    text-transform: uppercase; margin-bottom: 0.6rem;
+  }
+  .card.blue .card-label   { color: var(--accent-1); }
+  .card.green .card-label  { color: var(--accent-3); }
+  .card.orange .card-label { color: var(--accent-4); }
+  .card.pink .card-label   { color: var(--accent-5); }
+  .card.purple .card-label { color: var(--accent-2); }
+
+  .card-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.6rem; line-height: 1.4; }
+  .card-body  { font-size: 0.88rem; color: var(--text-secondary); line-height: 1.75; }
+  .card-body p { margin-bottom: 0.4rem; }
+
+  .tag-row { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.9rem; }
+  .tag {
+    background: var(--tag-bg); color: var(--tag-text);
+    border-radius: 999px; padding: 0.15rem 0.65rem;
+    font-size: 0.72rem; font-weight: 600;
+  }
+  .tag.green  { background: #082e1f; color: #6ee7b7; }
+  .tag.orange { background: #3b1f07; color: #fed7aa; }
+  .tag.purple { background: #1e1b4b; color: #c4b5fd; }
+  .tag.pink   { background: #2d0e21; color: #fbcfe8; }
+
+  /* ===== HIGHLIGHT CARD ===== */
+  .highlight-card {
+    background: linear-gradient(135deg, #0c2a40 0%, #0f172a 100%);
+    border: 1px solid rgba(56,189,248,0.3);
+    border-radius: 14px;
+    padding: 1.75rem;
+    margin-bottom: 1.25rem;
+  }
+  .highlight-card h3 {
+    font-size: 1.1rem; font-weight: 700;
+    color: var(--accent-1); margin-bottom: 0.6rem;
+  }
+  .highlight-card p { font-size: 0.9rem; color: var(--text-secondary); }
+
+  /* ===== CODE BLOCK ===== */
+  .code-block {
+    background: #0d1117;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+    margin-top: 0.9rem;
+    font-family: 'Courier New', monospace;
+    font-size: 0.8rem;
+    color: #a5f3fc;
+    overflow-x: auto;
+    line-height: 1.6;
+  }
+  .code-block .comment { color: #4b5563; }
+  .code-block .keyword { color: #818cf8; }
+  .code-block .string  { color: #86efac; }
+  .code-block .number  { color: #fb923c; }
+
+  /* ===== SPEC TABLE ===== */
+  .spec-table { width: 100%; border-collapse: collapse; margin-top: 0.75rem; font-size: 0.84rem; }
+  .spec-table td, .spec-table th {
+    padding: 0.5rem 0.75rem; text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  .spec-table th { color: var(--text-muted); font-weight: 600; font-size: 0.75rem; }
+  .spec-table td:first-child { color: var(--accent-1); font-weight: 600; }
+  .spec-table tr:last-child td { border-bottom: none; }
+
+  /* ===== WIDE CARD ===== */
+  .card-wide {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 1.4rem;
+    grid-column: 1 / -1;
+    transition: border-color 0.2s;
+  }
+  .card-wide:hover { border-color: var(--accent-3); }
+
+  /* ===== RESOURCES ===== */
+  .resource-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0.85rem; }
+  .resource-item {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 0.9rem 1rem;
+    display: flex; gap: 0.75rem; align-items: flex-start;
+    transition: border-color 0.2s;
+  }
+  .resource-item:hover { border-color: var(--accent-2); }
+  .resource-icon { font-size: 1.3rem; flex-shrink: 0; margin-top: 0.1rem; }
+  .resource-item h4 { font-size: 0.88rem; font-weight: 700; margin-bottom: 0.2rem; }
+  .resource-item p  { font-size: 0.8rem; color: var(--text-secondary); }
+  .resource-link {
+    display: inline-block; margin-top: 0.4rem;
+    font-size: 0.75rem; color: var(--accent-1);
+    text-decoration: none;
+  }
+  .resource-link:hover { text-decoration: underline; }
+
+  /* ===== FOOTER ===== */
+  footer {
+    background: var(--bg-secondary);
+    border-top: 1px solid var(--border);
+    padding: 1.5rem 1rem;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.82rem;
+  }
+  footer strong { color: var(--text-secondary); }
+
+  @media (max-width: 600px) {
+    .header-meta { gap: 0.75rem; }
+    .card-grid { grid-template-columns: 1fr; }
+    .resource-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-badge">ESP32 · IoT · Sensors · Innovation</div>
+  <h1>🔌 ESP32 &amp; Sensor Innovations</h1>
+  <p class="subtitle">รวบรวมโปรเจกต์ นวัตกรรม และไอเดียที่น่าสนใจ — ทีมวิจัย AI</p>
+  <div class="header-meta">
+    <div class="meta-chip">📅 29 พฤศจิกายน 2026</div>
+    <div class="meta-chip">💡 5 หัวข้อใหม่</div>
+    <div class="meta-chip">🔗 แหล่งข้อมูลชั้นนำ</div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ===== SECTION 1: INNOVATIONS ===== -->
+  <div class="section-header">
+    <div class="section-icon" style="background: linear-gradient(135deg,#1e3a5f,#1e293b);">📡</div>
+    <h2 class="section-title" style="color: var(--accent-1);">นวัตกรรมและข่าวสารล่าสุด</h2>
+  </div>
+
+  <div class="card-grid">
+
+    <div class="card blue">
+      <div class="card-label">ESP32-C6 · Thread 1.4</div>
+      <div class="card-title">ESP32-C6 ผ่านการรับรอง Thread 1.4 — TCAT Security</div>
+      <div class="card-body">
+        <p>Espressif ประกาศว่า <strong>ESP32-C6</strong> ได้รับ <strong>Thread 1.4 Interoperability Certification</strong> ซึ่งเพิ่มมาตรฐานความปลอดภัยใหม่ชื่อ <strong>TCAT (Thread Commissioning over Authenticated TLS)</strong> เพื่อการ onboard อุปกรณ์อย่างปลอดภัย</p>
+        <p>ESP32-C6 เป็น Espressif SoC ตัวแรกที่รวม <strong>WiFi 6 + BLE 5 + 802.15.4</strong> (ใช้งาน Thread/Zigbee) ในชิปเดียว ทำให้เหมาะสมที่สุดสำหรับโปรเจกต์ Matter smart home</p>
+      </div>
+      <div class="tag-row">
+        <span class="tag">WiFi 6</span>
+        <span class="tag">Thread 1.4</span>
+        <span class="tag">TCAT</span>
+        <span class="tag">Matter</span>
+        <span class="tag">802.15.4</span>
+      </div>
+    </div>
+
+    <div class="card green">
+      <div class="card-label">ESP32-C6 · Border Router</div>
+      <div class="card-title">DIY Thread Border Router ด้วย ESP32-C6 + ESP-IDF</div>
+      <div class="card-body">
+        <p>ชุมชน Home Assistant แชร์วิธีสร้าง <strong>Standalone Thread Border Router</strong> จาก ESP32-C6 DevKitC-1 โดยใช้ ESP-IDF โดยตรง ไม่ต้องพึ่ง commercial hub</p>
+        <p>ข้อดี: รองรับ <strong>multiple border routers</strong> บน Thread network เดียวกัน ทำให้ coverage กว้างขึ้นและ reliability ดีขึ้นมาก สามารถ integrate กับ Home Assistant ผ่าน OpenThread</p>
+      </div>
+      <div class="tag-row">
+        <span class="tag green">Border Router</span>
+        <span class="tag green">OpenThread</span>
+        <span class="tag green">Home Assistant</span>
+        <span class="tag green">DIY</span>
+      </div>
+    </div>
+
+    <div class="card orange">
+      <div class="card-label">ESP32 · Industrial · 2026</div>
+      <div class="card-title">ESP32-S3-RS485-CAN — DIN-Rail Industrial Module</div>
+      <div class="card-body">
+        <p>Waveshare เปิดตัว <strong>ESP32-S3-RS485-CAN</strong> โมดูล DIN-Rail สำหรับงาน industrial มีจุดเด่นคือ <strong>Isolated RS-485</strong> และ <strong>CAN bus interface</strong> รองรับแรงดันสูงสุด 36V DC</p>
+        <p>DFRobot ก็มี <strong>Edge101</strong> ที่มี isolated RS-485 + CAN เช่นกัน ทั้งสองเหมาะกับการเป็น Modbus-to-MQTT gateway สำหรับ Industry 4.0</p>
+      </div>
+      <div class="tag-row">
+        <span class="tag orange">Industrial</span>
+        <span class="tag orange">RS-485</span>
+        <span class="tag orange">CAN Bus</span>
+        <span class="tag orange">DIN-Rail</span>
+      </div>
+    </div>
+
+    <div class="card pink">
+      <div class="card-label">Energy Harvesting · 2026</div>
+      <div class="card-title">Heliotrax — ESP32-C3 บน Supercapacitor Solar Node</div>
+      <div class="card-body">
+        <p>โปรเจกต์ <strong>Heliotrax</strong> บน Hackaday (อัปเดต เม.ย. 2026) ใช้ <strong>supercapacitor</strong> แทนแบตเตอรี่สำหรับเก็บพลังงานจากโซลาร์เซลล์ แล้วป้อนให้ <strong>ESP32-C3 node</strong> ส่ง burst สั้นๆ</p>
+        <p>ข้อดีคือ supercapacitor อายุยาวนานกว่าแบตเตอรี่มาก (ไม่มี cycle degradation) ท้าทายคือเมื่อหิมะปกคลุมแผงโซลาร์ได้ 3 วัน ระบบหยุดทำงาน — แนะนำ hybrid design กับ RF energy harvesting</p>
+      </div>
+      <div class="tag-row">
+        <span class="tag pink">Energy Harvesting</span>
+        <span class="tag pink">Solar</span>
+        <span class="tag pink">Supercapacitor</span>
+        <span class="tag pink">Battery-free</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ===== SECTION 2: PROJECTS ===== -->
+  <div class="section-header">
+    <div class="section-icon" style="background: linear-gradient(135deg,#082e1f,#1e293b);">🔧</div>
+    <h2 class="section-title" style="color: var(--accent-3);">ไอเดียโปรเจกต์ที่น่าสนใจ</h2>
+  </div>
+
+  <div class="card-grid">
+
+    <div class="card green">
+      <div class="card-label">LoRaWAN · Long Range</div>
+      <div class="card-title">Solar LoRaWAN Garden Monitor — 700m ในเมือง</div>
+      <div class="card-body">
+        <p>แนวคิดที่ได้รับความนิยมมาก: ใช้ <strong>XIAO ESP32-C3 + Wio E5 (LoRa module) + SCD30 CO2 + Soil Moisture sensor</strong> ส่งข้อมูลผ่าน <strong>The Things Network (TTN)</strong></p>
+        <p>โปรเจกต์นี้ <strong>solar-powered</strong> เต็มรูปแบบ ทำระยะได้ <strong>700m ในสภาพแวดล้อมเมือง</strong> (พื้นที่ชนบทอาจได้ถึง 15km) ข้อมูลแสดงผ่าน Datacake dashboard</p>
+        <p>LoRa ใช้พลังงานต่ำมาก เหมาะสำหรับ node ที่ต้องการอายุแบตเตอรี่นานหลายปี</p>
+      </div>
+      <div class="tag-row">
+        <span class="tag green">LoRaWAN</span>
+        <span class="tag green">TTN</span>
+        <span class="tag green">Solar</span>
+        <span class="tag green">CO2</span>
+        <span class="tag green">Soil Moisture</span>
+      </div>
+    </div>
+
+    <div class="card blue">
+      <div class="card-label">Industrial IoT · Gateway</div>
+      <div class="card-title">ESP32 Modbus-to-MQTT Edge Gateway</div>
+      <div class="card-body">
+        <p>Pattern ที่ใช้กันมากในงาน Industry 4.0: <strong>ESP32 อ่าน Modbus RTU</strong> จากเครื่องจักรเก่าผ่าน RS485 แล้ว <strong>publish ผ่าน MQTT</strong> ไปยัง cloud หรือ local broker</p>
+        <p>Open-source library <code>joachimda/modbus-to-x</code> (อัปเดต ก.พ. 2026) มี custom board definition พร้อม production hardware</p>
+        <p>สถาปัตยกรรมแยก layer ชัดเจน: Modbus layer → Data processing → MQTT layer → Connection management</p>
+      </div>
+      <div class="tag-row">
+        <span class="tag">Modbus RTU</span>
+        <span class="tag">MQTT</span>
+        <span class="tag">RS485</span>
+        <span class="tag">Industry 4.0</span>
+        <span class="tag">ThingsBoard</span>
+      </div>
+    </div>
+
+    <div class="card pink">
+      <div class="card-label">Wearable · Biometric</div>
+      <div class="card-title">ESP32 Wearable ECG + SpO2 Monitor</div>
+      <div class="card-body">
+        <p>HeartyPatch คือ open-source wearable ECG patch ที่ใช้ <strong>ESP32 dual-core + MAX30003 analog front-end</strong> สำหรับ single-lead ECG วัด heart rate variability (HRV)</p>
+        <p>Pattern ยอดนิยมสำหรับ DIY: ใช้ <strong>MAX30003 (ECG)</strong> + <strong>MAX30102 (SpO2/HR)</strong> + ESP32 ส่งข้อมูลผ่าน BLE ไปยัง smartphone</p>
+        <p>หมายเหตุ: ความแม่นยำของ DIY SpO2 อาจต่ำกว่าอุปกรณ์ทางการแพทย์ ควร validate กับอุปกรณ์ reference</p>
+      </div>
+      <div class="tag-row">
+        <span class="tag pink">ECG</span>
+        <span class="tag pink">SpO2</span>
+        <span class="tag pink">MAX30003</span>
+        <span class="tag pink">MAX30102</span>
+        <span class="tag pink">Wearable</span>
+      </div>
+    </div>
+
+    <div class="card orange">
+      <div class="card-label">Thread Mesh · Smart Home</div>
+      <div class="card-title">XIAO ESP32-C6 Thread Sensor Node สำหรับ Matter</div>
+      <div class="card-body">
+        <p>Seeed XIAO ESP32-C6 เป็นบอร์ดขนาดเล็กมากที่เหมาะสำหรับสร้าง <strong>Matter-compliant sensor node</strong> บน Thread mesh network</p>
+        <p>ข้อดีของ Thread mesh: ไม่ต้องการ hub แต่ละ node ทำงานเป็น router ให้กัน ทำให้ network self-healing coverage กว้างขึ้นตามจำนวน node</p>
+        <p>เหมาะกับ: temperature/humidity node, occupancy sensor, door/window sensor ขนาดเล็ก ใส่แบตเตอรี่ก้อนเดียวได้นานหลายปี</p>
+      </div>
+      <div class="tag-row">
+        <span class="tag orange">XIAO</span>
+        <span class="tag orange">Thread Mesh</span>
+        <span class="tag orange">Matter</span>
+        <span class="tag orange">Smart Home</span>
+      </div>
+    </div>
+
+    <div class="card wide">
+      <div class="card-label" style="color: var(--accent-3); font-size: 0.7rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 0.6rem;">Hybrid Energy Harvesting · Research 2026</div>
+      <div class="card-title" style="font-size: 1.05rem; font-weight: 700; margin-bottom: 0.75rem;">Solar + RF Hybrid Harvesting — ESP32 + LoRa Data Logger (Hitit Univ. 2026)</div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+        <div>
+          <p style="font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 0.6rem;">งานวิจัยจาก Hitit University (ม.ค. 2026) สร้าง <strong>data logger</strong> ด้วย ESP32 + LoRa module ที่เก็บพลังงานจาก <strong>2 แหล่งพร้อมกัน</strong>:</p>
+          <ul style="font-size: 0.85rem; color: var(--text-secondary); margin-left: 1.2rem;">
+            <li>โซลาร์เซลล์ — แหล่งหลักในช่วงกลางวัน</li>
+            <li>RF Energy Harvesting — เก็บพลังงานจากคลื่นแม่เหล็กไฟฟ้าในสภาพแวดล้อม</li>
+          </ul>
+          <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.5rem;">เมื่อแสงแดดไม่เพียงพอ ระบบ RF harvesting รับช่วงต่อ ทำให้ node ทำงานได้แบบ perpetual โดยไม่ต้องเปลี่ยนแบตเตอรี่</p>
+        </div>
+        <div>
+          <table class="spec-table">
+            <tr><th>องค์ประกอบ</th><th>รายละเอียด</th></tr>
+            <tr><td>MCU</td><td>ESP32</td></tr>
+            <tr><td>Radio</td><td>LoRa module</td></tr>
+            <tr><td>Primary harvest</td><td>Solar cell</td></tr>
+            <tr><td>Secondary harvest</td><td>RF ambient EM</td></tr>
+            <tr><td>PMIC</td><td>Hybrid manager</td></tr>
+            <tr><td>Application</td><td>Environmental data logger</td></tr>
+          </table>
+        </div>
+      </div>
+      <div class="tag-row">
+        <span class="tag green">Perpetual Power</span>
+        <span class="tag green">Solar</span>
+        <span class="tag green">RF Harvesting</span>
+        <span class="tag green">LoRa</span>
+        <span class="tag green">Zero Battery</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ===== SECTION 3: SENSORS ===== -->
+  <div class="section-header">
+    <div class="section-icon" style="background: linear-gradient(135deg,#1e1b4b,#1e293b);">🔬</div>
+    <h2 class="section-title" style="color: var(--accent-2);">Sensors ที่เหมาะกับโปรเจกต์วันนี้</h2>
+  </div>
+
+  <div class="card-grid">
+
+    <div class="card purple">
+      <div class="card-label">Biometric Sensor</div>
+      <div class="card-title">MAX30003 — Single-Lead ECG AFE</div>
+      <div class="card-body">
+        <p>Maxim (ปัจจุบันคือ Analog Devices) MAX30003 เป็น <strong>ECG Analog Front-End (AFE)</strong> สำหรับ wearable มีฟีเจอร์:</p>
+        <ul style="margin-left: 1rem; margin-top: 0.3rem;">
+          <li>Single-lead ECG measurement</li>
+          <li>Heart Rate Variability (HRV) detection</li>
+          <li>Lead-off detection</li>
+          <li>SPI interface กับ ESP32</li>
+          <li>Ultra-low power: ~85µA</li>
+        </ul>
+        <p style="margin-top: 0.4rem;">ใช้ร่วมกับ MAX30102 (SpO2/HR) สร้าง wearable health monitor แบบ all-in-one ได้</p>
+      </div>
+      <div class="tag-row">
+        <span class="tag purple">ECG AFE</span>
+        <span class="tag purple">HRV</span>
+        <span class="tag purple">SPI</span>
+        <span class="tag purple">Ultra-Low Power</span>
+      </div>
+    </div>
+
+    <div class="card blue">
+      <div class="card-label">Gas Sensor · Air Quality</div>
+      <div class="card-title">SCD30 — NDIR CO2 + Temperature + Humidity</div>
+      <div class="card-body">
+        <p>Sensirion SCD30 ใช้เทคโนโลยี <strong>NDIR (Non-Dispersive Infrared)</strong> วัด CO2 ได้แม่นยำมาก ± 30 ppm + 3% ของ reading</p>
+        <table class="spec-table">
+          <tr><th>Parameter</th><th>Range</th></tr>
+          <tr><td>CO2</td><td>400–10,000 ppm</td></tr>
+          <tr><td>Temperature</td><td>-40 ~ 70°C</td></tr>
+          <tr><td>Humidity</td><td>0–95% RH</td></tr>
+          <tr><td>Interface</td><td>I2C / UART</td></tr>
+        </table>
+        <p style="margin-top: 0.5rem;">เหมาะสำหรับ indoor air quality, office/school CO2 alert, greenhouse monitoring</p>
+      </div>
+      <div class="tag-row">
+        <span class="tag">NDIR</span>
+        <span class="tag">CO2</span>
+        <span class="tag">I2C</span>
+        <span class="tag">Indoor Air Quality</span>
+      </div>
+    </div>
+
+    <div class="card green">
+      <div class="card-label">LoRa Module</div>
+      <div class="card-title">EBYTE E22-900M22S — SX1262 LoRa (22dBm)</div>
+      <div class="card-body">
+        <p>EBYTE E22 ใช้ <strong>Semtech SX1262</strong> ชิปรุ่นล่าสุด ให้กำลังส่งสูงสุด <strong>22 dBm</strong> ระยะรับ-ส่งไกลกว่า SX1276/RFM95 รุ่นเก่า</p>
+        <table class="spec-table">
+          <tr><th>Spec</th><th>Value</th></tr>
+          <tr><td>Frequency</td><td>850-930 MHz</td></tr>
+          <tr><td>Max power</td><td>22 dBm</td></tr>
+          <tr><td>Interface</td><td>UART + GPIO</td></tr>
+          <tr><td>Range (open)</td><td>~5 km</td></tr>
+          <tr><td>Sleep current</td><td>~2.1µA</td></tr>
+        </table>
+      </div>
+      <div class="tag-row">
+        <span class="tag green">SX1262</span>
+        <span class="tag green">LoRa</span>
+        <span class="tag green">900MHz</span>
+        <span class="tag green">Long Range</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ===== SECTION 4: CODE SNIPPETS ===== -->
+  <div class="section-header">
+    <div class="section-icon" style="background: linear-gradient(135deg,#3b1f07,#1e293b);">💻</div>
+    <h2 class="section-title" style="color: var(--accent-4);">Code Snippets — เอาไปใช้ได้จริง</h2>
+  </div>
+
+  <div class="card-grid">
+
+    <div class="card orange">
+      <div class="card-label">ESP32 · Thread Border Router</div>
+      <div class="card-title">ESP32-C6 Thread Dataset Init (ESP-IDF)</div>
+      <div class="card-body">
+        <p>ตัวอย่างการตั้งค่า Thread dataset บน ESP32-C6 ด้วย ESP-IDF:</p>
+      </div>
+      <div class="code-block">
+<span class="comment">// esp32-c6 thread border router init</span>
+<span class="keyword">#include</span> <span class="string">"esp_openthread.h"</span>
+<span class="keyword">#include</span> <span class="string">"esp_openthread_border_router.h"</span>
+
+<span class="keyword">void</span> thread_init() {
+  esp_openthread_platform_config_t cfg = {
+    .radio_config = ESP_OPENTHREAD_DEFAULT_RADIO_CONFIG(),
+    .host_config  = ESP_OPENTHREAD_DEFAULT_HOST_CONFIG(),
+    .port_config  = ESP_OPENTHREAD_DEFAULT_PORT_CONFIG(),
+  };
+  esp_openthread_init(&amp;cfg);
+
+  <span class="comment">// set active dataset</span>
+  otOperationalDataset dataset = {};
+  dataset.mChannel.mValue = <span class="number">15</span>;
+  dataset.mPanId = <span class="number">0xABCD</span>;
+  <span class="comment">// ... set network key, name, etc.</span>
+  otDatasetSetActive(esp_openthread_get_instance(), &amp;dataset);
+
+  esp_openthread_border_router_init();
+  esp_openthread_launch_mainloop();
+}
+      </div>
+    </div>
+
+    <div class="card blue">
+      <div class="card-label">ESP32 · Modbus RS485</div>
+      <div class="card-title">Modbus RTU Read Holding Register</div>
+      <div class="card-body">
+        <p>อ่านค่าจาก Modbus slave (เช่น energy meter) ผ่าน RS485:</p>
+      </div>
+      <div class="code-block">
+<span class="keyword">#include</span> <span class="string">"ModbusMaster.h"</span>
+
+ModbusMaster node;
+<span class="keyword">void</span> setup() {
+  Serial2.begin(<span class="number">9600</span>, SERIAL_8N1, <span class="number">16</span>, <span class="number">17</span>);
+  node.begin(<span class="number">1</span>, Serial2); <span class="comment">// slave ID 1</span>
+
+  <span class="comment">// DE/RE pin สำหรับ RS485</span>
+  pinMode(<span class="number">4</span>, OUTPUT);
+  node.preTransmission([]() { digitalWrite(<span class="number">4</span>, HIGH); });
+  node.postTransmission([]() { digitalWrite(<span class="number">4</span>, LOW);  });
+}
+
+<span class="keyword">void</span> loop() {
+  uint8_t result = node.readHoldingRegisters(<span class="number">0x0000</span>, <span class="number">2</span>);
+  <span class="keyword">if</span> (result == ModbusMaster::ku8MBSuccess) {
+    float voltage = node.getResponseBuffer(<span class="number">0</span>) / <span class="number">10.0</span>;
+    <span class="comment">// publish to MQTT...</span>
+  }
+}
+      </div>
+    </div>
+
+    <div class="card green">
+      <div class="card-label">LoRaWAN · XIAO + Wio E5</div>
+      <div class="card-title">LoRaWAN OTAA Join + Send Sensor Data</div>
+      <div class="card-body">
+        <p>ตัวอย่าง LoRaWAN OTAA จาก XIAO ESP32-C3 + Wio E5:</p>
+      </div>
+      <div class="code-block">
+<span class="comment">// AT command to Wio E5 via UART</span>
+<span class="keyword">void</span> loraJoin() {
+  Serial1.println(<span class="string">"AT+MODE=LWOTAA"</span>);
+  delay(<span class="number">200</span>);
+  Serial1.println(<span class="string">"AT+KEY=APPKEY,\"your_app_key\""</span>);
+  delay(<span class="number">200</span>);
+  Serial1.println(<span class="string">"AT+JOIN"</span>);
+  <span class="comment">// wait for "+JOIN: Done"</span>
+}
+
+<span class="keyword">void</span> loraSend(float temp, float hum) {
+  <span class="comment">// encode to hex payload</span>
+  int16_t t = (int16_t)(temp * <span class="number">100</span>);
+  uint16_t h = (uint16_t)(hum * <span class="number">100</span>);
+  char payload[<span class="number">16</span>];
+  sprintf(payload, <span class="string">"%04X%04X"</span>, (uint16_t)t, h);
+  String cmd = <span class="string">"AT+MSG=\""</span> + String(payload) + <span class="string">"\""</span>;
+  Serial1.println(cmd);
+}
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ===== SECTION 5: RESOURCES ===== -->
+  <div class="section-header">
+    <div class="section-icon" style="background: linear-gradient(135deg,#2d0e21,#1e293b);">🔗</div>
+    <h2 class="section-title" style="color: var(--accent-5);">แหล่งข้อมูลและลิงก์อ้างอิง</h2>
+  </div>
+
+  <div class="resource-grid">
+
+    <div class="resource-item">
+      <div class="resource-icon">📋</div>
+      <div>
+        <h4>ESP32-C6 Thread 1.4 Certification</h4>
+        <p>ประกาศรับรอง Thread 1.4 + TCAT จาก Espressif</p>
+        <a class="resource-link" href="https://www.espressif.com/en/news/ESP32-C6_Thread_1.4_Certificate" target="_blank" rel="noopener">espressif.com →</a>
+      </div>
+    </div>
+
+    <div class="resource-item">
+      <div class="resource-icon">🏘️</div>
+      <div>
+        <h4>DIY Thread Border Router (Home Assistant)</h4>
+        <p>Community guide สร้าง border router จาก ESP32-C6</p>
+        <a class="resource-link" href="https://community.home-assistant.io/t/diy-standalone-thread-border-router-using-esp32-c6-and-esp-idf/995171" target="_blank" rel="noopener">community.home-assistant.io →</a>
+      </div>
+    </div>
+
+    <div class="resource-item">
+      <div class="resource-icon">🏭</div>
+      <div>
+        <h4>ESP32 Industrial Modbus-to-MQTT Gateway</h4>
+        <p>Hackster project: RS485 Modbus RTU + MQTT edge gateway</p>
+        <a class="resource-link" href="https://www.hackster.io/omar-pelo/esp32-industrial-modbus-to-mqtt-edge-gateway-a45cf6" target="_blank" rel="noopener">hackster.io →</a>
+      </div>
+    </div>
+
+    <div class="resource-item">
+      <div class="resource-icon">☀️</div>
+      <div>
+        <h4>Heliotrax — Supercapacitor Solar IoT</h4>
+        <p>ESP32-C3 node ที่ใช้ supercapacitor แทนแบตเตอรี่</p>
+        <a class="resource-link" href="https://hackaday.io/project/205577-supercapacitor-solar-iot-for-high-power-actuation" target="_blank" rel="noopener">hackaday.io →</a>
+      </div>
+    </div>
+
+    <div class="resource-item">
+      <div class="resource-icon">🌐</div>
+      <div>
+        <h4>ESP32 + LoRa + BME280 Garden Monitor</h4>
+        <p>Build a LoRa environment sensor กับ ESP32 + BME280</p>
+        <a class="resource-link" href="https://medium.com/@androidcrypto/build-a-lora-environment-sensor-with-a-bme280-sensor-and-esp32-development-boards-d59c54c81820" target="_blank" rel="noopener">medium.com →</a>
+      </div>
+    </div>
+
+    <div class="resource-item">
+      <div class="resource-icon">💓</div>
+      <div>
+        <h4>HeartyPatch — Open-Source ECG Wearable</h4>
+        <p>ESP32 + MAX30003 wearable ECG patch โอเพนซอร์ส</p>
+        <a class="resource-link" href="https://www.cnx-software.com/2017/10/02/heartypatch-is-an-open-source-wireless-ecg-patch-powered-by-esp32-wisoc-crowdfunding/" target="_blank" rel="noopener">cnx-software.com →</a>
+      </div>
+    </div>
+
+    <div class="resource-item">
+      <div class="resource-icon">📚</div>
+      <div>
+        <h4>ESP32 MAX30102 Oximeter Tutorial</h4>
+        <p>Random Nerd Tutorials: SpO2 + Heart Rate กับ ESP32</p>
+        <a class="resource-link" href="https://randomnerdtutorials.com/esp32-max30102-oximeter-heart-rate-sensor/" target="_blank" rel="noopener">randomnerdtutorials.com →</a>
+      </div>
+    </div>
+
+    <div class="resource-item">
+      <div class="resource-icon">🔗</div>
+      <div>
+        <h4>ESP32 Golioth via OpenThread</h4>
+        <p>Connecting ESP32-C6 to Golioth IoT platform ผ่าน Thread</p>
+        <a class="resource-link" href="https://blog.golioth.io/connecting-esp32-c6-to-golioth-over-openthread/" target="_blank" rel="noopener">blog.golioth.io →</a>
+      </div>
+    </div>
+
+    <div class="resource-item">
+      <div class="resource-icon">🏗️</div>
+      <div>
+        <h4>ESP32-C6 Best Dev Boards 2026</h4>
+        <p>เปรียบเทียบ dev board ESP32-C6 ที่เหมาะกับแต่ละงาน</p>
+        <a class="resource-link" href="https://esp32.co.uk/?p=1750" target="_blank" rel="noopener">esp32.co.uk →</a>
+      </div>
+    </div>
+
+    <div class="resource-item">
+      <div class="resource-icon">🌾</div>
+      <div>
+        <h4>LoRaWAN Weather Sensor for Things Network</h4>
+        <p>Instructables: สร้าง LoRaWAN weather station เชื่อม TTN</p>
+        <a class="resource-link" href="https://www.instructables.com/Build-a-LoRaWAN-Weather-Sensor-for-the-Things-Netw/" target="_blank" rel="noopener">instructables.com →</a>
+      </div>
+    </div>
+
+    <div class="resource-item">
+      <div class="resource-icon">⚡</div>
+      <div>
+        <h4>Solar Energy Harvesting for LoRaWAN IoT</h4>
+        <p>The Things Network + Silicon Labs: guide การใช้ solar harvest</p>
+        <a class="resource-link" href="https://www.thethingsnetwork.org/article/solar-energy-harvesting-for-scalable-iot-practical-guide-from-industry-experts-at-the-things-conference.md" target="_blank" rel="noopener">thethingsnetwork.org →</a>
+      </div>
+    </div>
+
+    <div class="resource-item">
+      <div class="resource-icon">🔐</div>
+      <div>
+        <h4>ESP32-C6 Why It's Go-To for Smart Home 2026</h4>
+        <p>Dev.to: บทความวิเคราะห์ว่าทำไม C6 ถึงเป็นตัวเลือกอันดับ 1</p>
+        <a class="resource-link" href="https://dev.to/bittobuild/why-esp32-c6-is-the-go-to-chip-for-smart-home-projects-in-2026-13pd" target="_blank" rel="noopener">dev.to →</a>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ===== HIGHLIGHT ===== -->
+  <div class="highlight-card" style="margin-top: 2.5rem;">
+    <h3>💡 สรุปประเด็นสำคัญของวันนี้</h3>
+    <p style="margin-top: 0.5rem;">วันนี้มีหัวข้อที่น่าสนใจ 5 กลุ่มหลัก: (1) <strong>ESP32-C6 Thread 1.4 + TCAT</strong> เป็น game changer สำหรับ Matter smart home ที่ปลอดภัยและ self-healing; (2) <strong>LoRaWAN solar node</strong> ส่งข้อมูลได้ไกลหลายกิโลเมตรด้วยพลังงานต่ำมาก; (3) <strong>Hybrid Energy Harvesting</strong> (Solar + RF) ทำให้ node ทำงานได้ตลอดไปโดยไม่ต้องเปลี่ยนแบตเตอรี่; (4) <strong>Industrial Modbus-to-MQTT gateway</strong> เปิดประตูสู่ Industry 4.0 ด้วยต้นทุนต่ำ; (5) <strong>ESP32 biometric wearable</strong> ECG + SpO2 แบบ open-source พร้อมใช้งานจริง</p>
+  </div>
+
+</main>
+
+<footer>
+  <strong>ESP32 &amp; Sensor Innovations</strong> — สร้างโดย AI Researcher อัตโนมัติ<br>
+  วันที่สร้าง: 29 พฤศจิกายน 2026 | แหล่งข้อมูล: Espressif, Hackster.io, Hackaday, Random Nerd Tutorials, The Things Network, dev.to, CNX Software
+</footer>
+
+</body>
+</html>
