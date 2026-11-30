@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESP32 & Sensor Innovations - 30 พฤศจิกายน 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,300;0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-primary: #0a0f1e;
+    --bg-secondary: #111827;
+    --bg-card: #1a2235;
+    --bg-card-hover: #1e2a40;
+    --accent-blue: #3b82f6;
+    --accent-cyan: #06b6d4;
+    --accent-purple: #8b5cf6;
+    --accent-green: #10b981;
+    --accent-orange: #f59e0b;
+    --accent-pink: #ec4899;
+    --accent-red: #ef4444;
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --border: #1e3a5f;
+    --border-light: #2d4a6e;
+    --tag-bg: rgba(59,130,246,0.15);
+    --tag-border: rgba(59,130,246,0.4);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Sarabun', sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.8;
+  }
+  a { color: var(--accent-cyan); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code, .mono {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85em;
+  }
+
+  /* ===== HEADER ===== */
+  header {
+    background: linear-gradient(135deg, #0d1b3e 0%, #1a1035 50%, #0d2b30 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 2.5rem 1rem 2rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse at 20% 50%, rgba(59,130,246,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 30%, rgba(139,92,246,0.10) 0%, transparent 60%),
+      radial-gradient(ellipse at 50% 90%, rgba(6,182,212,0.08) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .header-badge {
+    display: inline-block;
+    background: rgba(59,130,246,0.15);
+    border: 1px solid rgba(59,130,246,0.4);
+    color: var(--accent-blue);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.3rem 1rem;
+    border-radius: 999px;
+    margin-bottom: 1rem;
+  }
+  header h1 {
+    font-size: clamp(1.6rem, 4vw, 2.5rem);
+    font-weight: 700;
+    background: linear-gradient(135deg, #60a5fa, #a78bfa, #34d399);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 0.5rem;
+  }
+  .header-sub {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    margin-bottom: 1.5rem;
+  }
+  .header-stats {
+    display: flex;
+    justify-content: center;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .stat-pill {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border-light);
+    border-radius: 999px;
+    padding: 0.4rem 1.1rem;
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+  }
+  .stat-pill span { color: var(--text-primary); font-weight: 600; }
+
+  /* ===== LAYOUT ===== */
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem 1rem;
+  }
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-icon {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+  .icon-blue   { background: rgba(59,130,246,0.2);  }
+  .icon-purple { background: rgba(139,92,246,0.2);  }
+  .icon-green  { background: rgba(16,185,129,0.2);  }
+  .icon-orange { background: rgba(245,158,11,0.2);  }
+  .icon-cyan   { background: rgba(6,182,212,0.2);   }
+  .icon-pink   { background: rgba(236,72,153,0.2);  }
+
+  .section-title { font-size: 1.25rem; font-weight: 700; }
+  .section-desc  { color: var(--text-muted); font-size: 0.85rem; margin-left: auto; }
+
+  /* ===== CARDS GRID ===== */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1.25rem;
+    margin-bottom: 3rem;
+  }
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.4rem;
+    transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+  }
+  .card:hover {
+    border-color: var(--border-light);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+  .card-top {
+    display: flex; align-items: flex-start; gap: 0.75rem; margin-bottom: 0.9rem;
+  }
+  .card-emoji {
+    width: 42px; height: 42px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem; flex-shrink: 0;
+  }
+  .card h3 { font-size: 1rem; font-weight: 700; line-height: 1.4; }
+  .card-meta { color: var(--text-muted); font-size: 0.75rem; margin-top: 0.2rem; }
+  .card p { color: var(--text-secondary); font-size: 0.88rem; line-height: 1.7; }
+  .card-tags {
+    display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.9rem;
+  }
+  .tag {
+    background: var(--tag-bg);
+    border: 1px solid var(--tag-border);
+    color: var(--accent-blue);
+    font-size: 0.72rem; font-weight: 600;
+    padding: 0.2rem 0.6rem; border-radius: 4px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .tag.green  { background: rgba(16,185,129,0.12); border-color: rgba(16,185,129,0.35); color: #34d399; }
+  .tag.purple { background: rgba(139,92,246,0.12); border-color: rgba(139,92,246,0.35); color: #a78bfa; }
+  .tag.orange { background: rgba(245,158,11,0.12); border-color: rgba(245,158,11,0.35); color: #fbbf24; }
+  .tag.red    { background: rgba(239,68,68,0.12);  border-color: rgba(239,68,68,0.35);  color: #f87171; }
+  .tag.cyan   { background: rgba(6,182,212,0.12);  border-color: rgba(6,182,212,0.35);  color: #22d3ee; }
+  .tag.pink   { background: rgba(236,72,153,0.12); border-color: rgba(236,72,153,0.35); color: #f472b6; }
+
+  /* ===== WIDE CARD (feature highlight) ===== */
+  .card-wide {
+    grid-column: 1 / -1;
+    background: linear-gradient(135deg, rgba(59,130,246,0.08) 0%, rgba(139,92,246,0.06) 100%);
+    border-color: rgba(59,130,246,0.3);
+  }
+  .card-wide .card-body {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-top: 0.75rem;
+  }
+  @media (max-width: 680px) {
+    .card-wide .card-body { grid-template-columns: 1fr; }
+  }
+  .card-wide h2 { font-size: 1.15rem; font-weight: 700; margin-bottom: 0.5rem; }
+  .card-wide p { color: var(--text-secondary); font-size: 0.88rem; line-height: 1.75; }
+  .new-badge {
+    display: inline-block;
+    background: linear-gradient(90deg, #f59e0b, #ef4444);
+    color: #fff;
+    font-size: 0.65rem; font-weight: 700;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 0.15rem 0.5rem; border-radius: 4px;
+    margin-left: 0.5rem; vertical-align: middle;
+  }
+  .release-badge {
+    display: inline-block;
+    background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+    color: #fff;
+    font-size: 0.65rem; font-weight: 700;
+    padding: 0.15rem 0.5rem; border-radius: 4px;
+    margin-left: 0.5rem; vertical-align: middle;
+  }
+
+  /* ===== SENSOR TABLE ===== */
+  .sensor-table-wrap {
+    overflow-x: auto;
+    margin-bottom: 3rem;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+  }
+  table {
+    width: 100%; border-collapse: collapse;
+    font-size: 0.85rem;
+  }
+  thead { background: rgba(59,130,246,0.1); }
+  th {
+    padding: 0.9rem 1rem;
+    text-align: left;
+    font-weight: 700;
+    color: var(--text-primary);
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  td {
+    padding: 0.8rem 1rem;
+    color: var(--text-secondary);
+    border-bottom: 1px solid rgba(30,58,95,0.4);
+    vertical-align: top;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.03); }
+  td strong { color: var(--text-primary); }
+  .rating {
+    display: inline-flex; gap: 2px;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border); }
+  .dot.on { background: var(--accent-green); }
+
+  /* ===== CODE SECTION ===== */
+  .code-section { margin-bottom: 3rem; }
+  .code-tabs {
+    display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem;
+  }
+  .tab-btn {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    padding: 0.4rem 0.9rem;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .tab-btn.active, .tab-btn:hover {
+    background: rgba(59,130,246,0.15);
+    border-color: rgba(59,130,246,0.5);
+    color: var(--accent-blue);
+  }
+  .code-block {
+    background: #0d1117;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .code-header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 0.6rem 1rem;
+    background: rgba(255,255,255,0.03);
+    border-bottom: 1px solid var(--border);
+    font-size: 0.75rem; color: var(--text-muted);
+    font-family: 'JetBrains Mono', monospace;
+  }
+  pre {
+    padding: 1.25rem;
+    overflow-x: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    line-height: 1.65;
+    color: #c9d1d9;
+    white-space: pre;
+  }
+  .kw  { color: #ff7b72; }
+  .fn  { color: #d2a8ff; }
+  .str { color: #a5d6ff; }
+  .num { color: #79c0ff; }
+  .cmt { color: #8b949e; font-style: italic; }
+  .typ { color: #ffa657; }
+
+  /* ===== RESOURCES ===== */
+  .resources-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1rem;
+    margin-bottom: 3rem;
+  }
+  .resource-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.1rem 1.2rem;
+    display: flex; gap: 0.9rem; align-items: flex-start;
+    transition: border-color 0.2s;
+  }
+  .resource-card:hover { border-color: var(--border-light); }
+  .resource-icon {
+    width: 38px; height: 38px; border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem; flex-shrink: 0;
+  }
+  .resource-card h4 { font-size: 0.88rem; font-weight: 700; margin-bottom: 0.25rem; }
+  .resource-card p { color: var(--text-muted); font-size: 0.78rem; line-height: 1.5; }
+
+  /* ===== SUMMARY BOX ===== */
+  .summary-box {
+    background: linear-gradient(135deg, rgba(16,185,129,0.08) 0%, rgba(6,182,212,0.06) 100%);
+    border: 1px solid rgba(16,185,129,0.25);
+    border-radius: 14px;
+    padding: 1.5rem 1.75rem;
+    margin-bottom: 3rem;
+  }
+  .summary-box h3 {
+    color: var(--accent-green);
+    font-size: 1rem; font-weight: 700; margin-bottom: 1rem;
+  }
+  .summary-list {
+    list-style: none;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 0.5rem;
+  }
+  .summary-list li {
+    color: var(--text-secondary); font-size: 0.88rem;
+    padding-left: 1.25rem; position: relative;
+  }
+  .summary-list li::before {
+    content: '→';
+    position: absolute; left: 0;
+    color: var(--accent-green);
+  }
+
+  /* ===== FOOTER ===== */
+  footer {
+    background: var(--bg-secondary);
+    border-top: 1px solid var(--border);
+    padding: 1.75rem 1rem;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+  }
+  footer strong { color: var(--text-secondary); }
+
+  /* ===== DIVIDER ===== */
+  .section-sep { margin-bottom: 3rem; }
+</style>
+</head>
+<body>
+
+<!-- ===== HEADER ===== -->
+<header>
+  <div class="header-badge">Daily ESP32 Research · 30 November 2026</div>
+  <h1>ESP32 & Sensor Innovations</h1>
+  <p class="header-sub">30 พฤศจิกายน 2026 · อัปเดตรายวันโดย AI Researcher</p>
+  <div class="header-stats">
+    <div class="stat-pill">นวัตกรรม <span>4</span> เรื่อง</div>
+    <div class="stat-pill">โปรเจกต์ <span>5</span> ไอเดีย</div>
+    <div class="stat-pill">Sensors <span>4</span> ตัว</div>
+    <div class="stat-pill">Code Snippet <span>3</span> ชุด</div>
+  </div>
+</header>
+
+<!-- ===== MAIN ===== -->
+<div class="container">
+
+  <!-- ===== SECTION 1: INNOVATIONS ===== -->
+  <div class="section-sep">
+    <div class="section-header">
+      <div class="section-icon icon-blue">⚡</div>
+      <div class="section-title">นวัตกรรมและข่าวสารล่าสุด</div>
+      <div class="section-desc">ข่าวจากวงการ ESP32 / IoT</div>
+    </div>
+
+    <div class="cards-grid">
+
+      <!-- ESP-IDF v6.1 Wide Card -->
+      <div class="card card-wide">
+        <div class="card-top">
+          <div class="card-emoji" style="background:rgba(59,130,246,0.15);">🔧</div>
+          <div>
+            <h3>ESP-IDF v6.1 ออกแล้ว! <span class="release-badge">RELEASED</span></h3>
+            <div class="card-meta">Espressif Systems · พฤศจิกายน 2026</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div>
+            <h2>ฟีเจอร์สำคัญ</h2>
+            <p>
+              ESP-IDF v6.1 เป็น minor release ที่ compatibility เข้ากันได้กับ v6.0 เป็นส่วนใหญ่
+              จุดเด่นหลักคือ <strong>preview support สำหรับ ESP32-S3.1</strong> ซึ่งเป็น revision ใหม่ของชิปยอดนิยม
+              นอกจากนี้ยังรวมถึงฟีเจอร์ Wi-Fi ใหม่ การปรับปรุง power management และ JPEG decoder ที่แข็งแกร่งขึ้น
+            </p>
+            <ul style="margin-top:0.75rem; padding-left:1.2rem; color:var(--text-secondary); font-size:0.88rem; line-height:1.9;">
+              <li>Preview support: <strong>ESP32-S3.1</strong></li>
+              <li>Wi-Fi Aware pairing improvements (ยกเว้น iPhone 17 บางรุ่น)</li>
+              <li>Power management API ปรับปรุงใหม่</li>
+              <li>JPEG decoder: ตรวจสอบข้อมูล input แน่นขึ้น</li>
+              <li>SPI flash OS callback ใหม่มี flags argument เพิ่ม</li>
+            </ul>
+          </div>
+          <div>
+            <h2>Bugfix: MAC_EXT Byte Order</h2>
+            <p>
+              v6.1.1 แก้ไขปัญหา <strong>MAC_EXT byte order บน ESP32-C5 และ ESP32-H21</strong>
+              สำหรับ IEEE 802.15.4 EUI-64 formatting — ซึ่งส่งผลต่อ Zigbee/Thread node ที่ใช้ชิปเหล่านี้
+              ให้อัปเดตก่อนเริ่มโปรเจกต์ Thread/Zigbee ใหม่เสมอ
+            </p>
+            <p style="margin-top:0.75rem;">
+              สำหรับการ migrate จาก v6.0 → v6.1 อ่านได้ที่ migration guide บน docs.espressif.com
+              โดยเฉพาะ breaking change ที่ SPI flash OS function callback signature
+            </p>
+            <div class="card-tags" style="margin-top:0.9rem;">
+              <span class="tag">esp-idf v6.1</span>
+              <span class="tag cyan">ESP32-S3.1</span>
+              <span class="tag green">released</span>
+              <span class="tag purple">802.15.4</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ESP32-P4 RetroESP & AES67 -->
+      <div class="card">
+        <div class="card-top">
+          <div class="card-emoji" style="background:rgba(139,92,246,0.15);">🎮</div>
+          <div>
+            <h3>RetroESP32-P4 — Gaming บน High-Performance Chip</h3>
+            <div class="card-meta">Open-Source Project · 2026</div>
+          </div>
+        </div>
+        <p>
+          โปรเจกต์ <strong>RetroESP32-P4</strong> แปลงบอร์ด ESP32-P4 (400 MHz dual-core) เป็นเครื่องเกม retro แบบพกพา
+          ด้วย PSRAM ขนาดใหญ่และ ISP/PPA ที่ปรับปรุงใน v3.x ทำให้รัน emulator ได้ลื่นไหลกว่า ESP32-S3
+          นอกจากนี้ยังมีโปรเจกต์ <strong>AES67 Audio-over-IP</strong> บน ESP32-P4 สำหรับส่งเสียงผ่าน Ethernet
+          ด้วย latency ต่ำในระบบ professional audio
+        </p>
+        <div class="card-tags">
+          <span class="tag purple">ESP32-P4</span>
+          <span class="tag">400MHz</span>
+          <span class="tag orange">retro gaming</span>
+          <span class="tag cyan">AES67</span>
+        </div>
+      </div>
+
+      <!-- ESP32-C6 Wi-Fi 6 TWT -->
+      <div class="card">
+        <div class="card-top">
+          <div class="card-emoji" style="background:rgba(6,182,212,0.15);">📡</div>
+          <div>
+            <h3>ESP32-C6: Wi-Fi 6 TWT ประหยัดแบตเตอรี่สำหรับ IoT Sensor</h3>
+            <div class="card-meta">Espressif Developer Blog · 2026</div>
+          </div>
+        </div>
+        <p>
+          <strong>Target Wake Time (TWT)</strong> คือฟีเจอร์ Wi-Fi 6 (802.11ax) ที่ทำให้ ESP32-C6 ตื่นมาส่งข้อมูลเฉพาะช่วงเวลาที่ตกลงกับ AP ไว้
+          เหมาะมากสำหรับ sensor node ที่ไม่ต้องการ latency ต่ำ เช่น temperature/humidity ทุก 1 นาที
+          สามารถลดการใช้พลังงาน Wi-Fi ได้มากกว่า traditional Wi-Fi ประมาณ 3–5 เท่า
+          รองรับใน ESP-IDF v6.0+ ผ่าน <code>esp_wifi_sta_set_twt()</code>
+        </p>
+        <div class="card-tags">
+          <span class="tag cyan">ESP32-C6</span>
+          <span class="tag">Wi-Fi 6</span>
+          <span class="tag green">TWT</span>
+          <span class="tag orange">low-power</span>
+        </div>
+      </div>
+
+      <!-- BLE Mesh ESP-IDF v6.1 -->
+      <div class="card">
+        <div class="card-top">
+          <div class="card-emoji" style="background:rgba(236,72,153,0.15);">🕸️</div>
+          <div>
+            <h3>ESP BLE Mesh ใน ESP-IDF v6.1 — Provision 100 Node ใน 60 วินาที</h3>
+            <div class="card-meta">Espressif Documentation · v6.1</div>
+          </div>
+        </div>
+        <p>
+          ESP-IDF v6.1 ยังคง maintain <strong>BLE Mesh API</strong> อย่างต่อเนื่อง โดยเฉพาะ fast provisioning
+          ที่อ้างว่า provision ได้ถึง <strong>100 node ภายใน 60 วินาที</strong>
+          ล่าสุดมีตัวอย่าง Wi-Fi + BLE Mesh coexistence ที่ทำงานพร้อมกันได้บนชิปเดียว
+          เหมาะสำหรับ building automation และ sensor network ขนาดใหญ่ใน warehouse หรืออาคาร
+        </p>
+        <div class="card-tags">
+          <span class="tag pink">BLE Mesh</span>
+          <span class="tag">m2m</span>
+          <span class="tag green">fast provision</span>
+          <span class="tag purple">building automation</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===== SECTION 2: PROJECTS ===== -->
+  <div class="section-sep">
+    <div class="section-header">
+      <div class="section-icon icon-purple">💡</div>
+      <div class="section-title">ไอเดียโปรเจกต์ที่น่าสร้าง</div>
+      <div class="section-desc">5 ไอเดียสำหรับสัปดาห์นี้</div>
+    </div>
+
+    <div class="cards-grid">
+
+      <div class="card">
+        <div class="card-top">
+          <div class="card-emoji" style="background:rgba(239,68,68,0.15);">🔊</div>
+          <div>
+            <h3>Smart Noise Pollution Monitor ด้วย INMP441 + ESP32</h3>
+            <div class="card-meta">ระดับความยาก: ปานกลาง · ราคา: ~400 บาท</div>
+          </div>
+        </div>
+        <p>
+          ใช้ <strong>INMP441 I2S MEMS microphone</strong> เชื่อมต่อกับ ESP32 ผ่าน I2S interface
+          วัดระดับเสียง dB realtime แล้วส่งข้อมูลขึ้น MQTT → Grafana dashboard
+          สามารถตรวจจับเสียงดังผิดปกติใน factory, โรงเรียน หรือย่านที่อยู่อาศัย
+          Research จาก TELKOMNIKA แสดงว่าระบบนี้มีความแม่นยำ 90–95% เมื่อเทียบกับ sound level meter มาตรฐาน
+        </p>
+        <div class="card-tags">
+          <span class="tag red">INMP441</span>
+          <span class="tag cyan">I2S</span>
+          <span class="tag">MQTT</span>
+          <span class="tag green">Grafana</span>
+          <span class="tag orange">noise dB</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-top">
+          <div class="card-emoji" style="background:rgba(245,158,11,0.15);">🎮</div>
+          <div>
+            <h3>Pocket Retro Console ด้วย ESP32-S3 + Retro-Go Firmware</h3>
+            <div class="card-meta">ระดับความยาก: สูง · ราคา: ~1,200 บาท</div>
+          </div>
+        </div>
+        <p>
+          สร้าง handheld console รัน emulator หลายระบบ (NES, Game Boy, Sega) ด้วย
+          <strong>ESP32-S3-N16R8</strong> (16MB Flash + 8MB PSRAM) + <strong>Retro-Go firmware</strong>
+          ใส่จอ ILI9341 2.4 นิ้ว, ปุ่มกดจาก tactile switch, enclosure 3D print
+          โปรเจกต์ community มีหลายเวอร์ชัน ตั้งแต่ DIY ทั้งหมดจนถึงซื้อบอร์ดสำเร็จในราคา ~$50
+        </p>
+        <div class="card-tags">
+          <span class="tag purple">ESP32-S3</span>
+          <span class="tag">Retro-Go</span>
+          <span class="tag orange">16MB Flash</span>
+          <span class="tag cyan">ILI9341</span>
+          <span class="tag green">3D print</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-top">
+          <div class="card-emoji" style="background:rgba(16,185,129,0.15);">🏭</div>
+          <div>
+            <h3>Industrial BLE Mesh Sensor Network ใน Warehouse</h3>
+            <div class="card-meta">ระดับความยาก: สูง · ราคา: ~600 บาท/node</div>
+          </div>
+        </div>
+        <p>
+          Deploy <strong>BLE Mesh nodes</strong> ด้วย ESP32 ตามจุดต่างๆ ในโกดัง ทุก node วัด
+          temperature, humidity และ door open/close (magnetic switch)
+          หนึ่ง Provisioner node เชื่อมต่อ Wi-Fi ส่ง aggregate data ขึ้น cloud
+          สามารถ provision 100 node ได้ภายใน 1 นาทีตาม Espressif spec
+          ไม่ต้องวางสาย ethernet ทุกจุด ประหยัดค่าติดตั้งได้มาก
+        </p>
+        <div class="card-tags">
+          <span class="tag pink">BLE Mesh</span>
+          <span class="tag">warehouse IoT</span>
+          <span class="tag green">100 nodes</span>
+          <span class="tag orange">provisioner</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-top">
+          <div class="card-emoji" style="background:rgba(6,182,212,0.15);">💧</div>
+          <div>
+            <h3>Ultra-Low Power Wi-Fi Water Sensor ด้วย TWT</h3>
+            <div class="card-meta">ระดับความยาก: ปานกลาง · ราคา: ~700 บาท</div>
+          </div>
+        </div>
+        <p>
+          ใช้ <strong>ESP32-C6 กับ Wi-Fi 6 TWT</strong> สร้าง water leakage detector ใต้ท่อ
+          ปลุกตัวเองทุก 5 นาที ส่ง status ไปยัง Home Assistant แล้วกลับ sleep ทันที
+          ด้วย TWT สามารถใช้แบตเตอรี่ 18650 ได้นาน 1–2 ปีโดยไม่ต้องชาร์จ
+          เปรียบเทียบกับ ESP8266/ESP32 ที่ต้องใช้ deep sleep + Wi-Fi reconnect ทุกครั้ง
+        </p>
+        <div class="card-tags">
+          <span class="tag cyan">ESP32-C6</span>
+          <span class="tag">TWT</span>
+          <span class="tag green">2-year battery</span>
+          <span class="tag orange">Home Assistant</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-top">
+          <div class="card-emoji" style="background:rgba(139,92,246,0.15);">🌲</div>
+          <div>
+            <h3>NaadNet — Community Acoustic Monitoring Network ด้วย TinyML</h3>
+            <div class="card-meta">hackster.io · Community Project 2026</div>
+          </div>
+        </div>
+        <p>
+          <strong>NaadNet</strong> เป็นเครือข่าย ESP32-S3 node หลายจุดในชุมชน แต่ละ node มี INMP441
+          รัน <strong>TinyML sound classifier on-device</strong> แยกแยะเสียงรถ เสียงก่อสร้าง เสียงธรรมชาติ
+          ส่ง event label (ไม่ใช่ raw audio) ขึ้น cloud ประหยัด bandwidth
+          Dashboard กลางรวบรวมและแสดง acoustic environment ของย่าน realtime
+        </p>
+        <div class="card-tags">
+          <span class="tag purple">ESP32-S3</span>
+          <span class="tag">TinyML</span>
+          <span class="tag cyan">INMP441</span>
+          <span class="tag green">on-device inference</span>
+          <span class="tag orange">community IoT</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===== SECTION 3: SENSORS ===== -->
+  <div class="section-sep">
+    <div class="section-header">
+      <div class="section-icon icon-green">🔬</div>
+      <div class="section-title">Sensors โฟกัสวันนี้: Acoustic & Sound</div>
+      <div class="section-desc">เปรียบเทียบ microphone sensor สำหรับ ESP32</div>
+    </div>
+
+    <div class="sensor-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Sensor</th>
+            <th>ประเภท</th>
+            <th>Interface</th>
+            <th>ช่วงความถี่</th>
+            <th>ราคาโดยประมาณ</th>
+            <th>ความแม่นยำ</th>
+            <th>เหมาะกับ</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>INMP441</strong></td>
+            <td>MEMS Digital</td>
+            <td><span class="tag cyan" style="font-size:0.72rem;">I2S</span></td>
+            <td>60 Hz – 15 kHz</td>
+            <td>~60–120 บาท</td>
+            <td><div class="rating"><div class="dot on"></div><div class="dot on"></div><div class="dot on"></div><div class="dot on"></div><div class="dot on"></div></div></td>
+            <td>Noise monitor, TinyML, คุณภาพสูง</td>
+          </tr>
+          <tr>
+            <td><strong>MAX9814</strong></td>
+            <td>Electret Analog</td>
+            <td><span class="tag" style="font-size:0.72rem;">ADC</span></td>
+            <td>20 Hz – 20 kHz</td>
+            <td>~80–150 บาท</td>
+            <td><div class="rating"><div class="dot on"></div><div class="dot on"></div><div class="dot on"></div><div class="dot on"></div><div class="dot"></div></div></td>
+            <td>Voice detection, amplitude monitoring</td>
+          </tr>
+          <tr>
+            <td><strong>MAX4466</strong></td>
+            <td>Electret Analog + Amp</td>
+            <td><span class="tag" style="font-size:0.72rem;">ADC</span></td>
+            <td>20 Hz – 20 kHz</td>
+            <td>~50–100 บาท</td>
+            <td><div class="rating"><div class="dot on"></div><div class="dot on"></div><div class="dot on"></div><div class="dot"></div><div class="dot"></div></div></td>
+            <td>Simple clap/sound trigger, งาน maker</td>
+          </tr>
+          <tr>
+            <td><strong>KY-038</strong></td>
+            <td>Electret + Comparator</td>
+            <td><span class="tag green" style="font-size:0.72rem;">Digital</span> / <span class="tag" style="font-size:0.72rem;">ADC</span></td>
+            <td>~100 Hz – 10 kHz</td>
+            <td>~20–40 บาท</td>
+            <td><div class="rating"><div class="dot on"></div><div class="dot on"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div></td>
+            <td>Clap switch, threshold detection เบื้องต้น</td>
+          </tr>
+          <tr>
+            <td><strong>ICS-43434</strong></td>
+            <td>MEMS Digital</td>
+            <td><span class="tag cyan" style="font-size:0.72rem;">I2S</span></td>
+            <td>50 Hz – 20 kHz</td>
+            <td>~150–250 บาท</td>
+            <td><div class="rating"><div class="dot on"></div><div class="dot on"></div><div class="dot on"></div><div class="dot on"></div><div class="dot on"></div></div></td>
+            <td>Professional audio analysis, high-fidelity</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Extra sensor detail cards -->
+    <div class="cards-grid">
+      <div class="card">
+        <div class="card-top">
+          <div class="card-emoji" style="background:rgba(239,68,68,0.15);">🎤</div>
+          <div>
+            <h3>INMP441 — ทำไมถึงเป็น Standard สำหรับ ESP32 TinyML?</h3>
+            <div class="card-meta">I2S MEMS · Bottom-port · Omnidirectional</div>
+          </div>
+        </div>
+        <p>
+          INMP441 เป็น I2S MEMS microphone ที่นิยมมากที่สุดในโปรเจกต์ ESP32
+          เพราะ <strong>เชื่อมต่อผ่าน I2S โดยตรง</strong> (ไม่ผ่าน ADC) ทำให้ noise น้อยและ SNR สูง (~61 dB)
+          รองรับ 24-bit data word และสามารถใช้คู่กัน stereo ได้ด้วย L/R select pin
+          เหมาะสำหรับงาน keyword spotting, FFT spectrum analysis และ noise level measurement
+          ใน ESP-IDF ใช้ <code>i2s_channel_read()</code> API ใหม่ใน v6.x
+        </p>
+        <div class="card-tags">
+          <span class="tag red">INMP441</span>
+          <span class="tag cyan">24-bit I2S</span>
+          <span class="tag green">SNR 61dB</span>
+          <span class="tag purple">stereo capable</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-top">
+          <div class="card-emoji" style="background:rgba(245,158,11,0.15);">📊</div>
+          <div>
+            <h3>เมื่อควรใช้ Analog Mic vs Digital I2S Mic?</h3>
+            <div class="card-meta">Design Guide · Sensor Selection</div>
+          </div>
+        </div>
+        <p>
+          <strong>Analog mic (KY-038, MAX4466, MAX9814)</strong> → ใช้เมื่อต้องการประหยัดเงิน, ตรวจจับ threshold ง่ายๆ
+          หรือทำ clap switch ไม่ต้องการ accuracy สูง<br/><br/>
+          <strong>Digital I2S mic (INMP441, ICS-43434)</strong> → ใช้เมื่อต้องการ:
+          วัด dB ที่แม่นยำ, ทำ FFT analysis, run TinyML model, หรือส่งข้อมูลเสียงแบบ lossless
+          ADC ของ ESP32 มี noise floor ที่ไม่สม่ำเสมอ ดังนั้น I2S เหมาะกว่าสำหรับงาน precision
+        </p>
+        <div class="card-tags">
+          <span class="tag orange">analog vs digital</span>
+          <span class="tag">ADC noise</span>
+          <span class="tag cyan">I2S precision</span>
+          <span class="tag green">design guide</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SECTION 4: CODE ===== -->
+  <div class="code-section section-sep">
+    <div class="section-header">
+      <div class="section-icon icon-orange">💻</div>
+      <div class="section-title">Code Snippets — เอาไปใช้ได้จริง</div>
+      <div class="section-desc">3 ชุด · ESP-IDF v6.1 compatible</div>
+    </div>
+
+    <!-- Code 1: INMP441 I2S Read -->
+    <div style="margin-bottom:1.5rem;">
+      <div class="code-block">
+        <div class="code-header">
+          <span>📁 i2s_mems_mic.c — อ่านเสียงจาก INMP441 ด้วย ESP-IDF v6.x</span>
+          <span>ESP32 / ESP32-S3</span>
+        </div>
+        <pre><span class="cmt">// INMP441 I2S MEMS Microphone - ESP-IDF v6.x New I2S Driver API
+// Pin connections: SCK→GPIO18, WS→GPIO15, SD→GPIO13, L/R→GND (Left)</span>
+
+<span class="kw">#include</span> <span class="str">"driver/i2s_std.h"</span>
+<span class="kw">#include</span> <span class="str">"esp_log.h"</span>
+<span class="kw">#include</span> <span class="str">&lt;math.h&gt;</span>
+
+<span class="kw">#define</span> <span class="num">I2S_NUM         I2S_NUM_0</span>
+<span class="kw">#define</span> <span class="num">SAMPLE_RATE     16000</span>
+<span class="kw">#define</span> <span class="num">I2S_SCK_PIN     18</span>
+<span class="kw">#define</span> <span class="num">I2S_WS_PIN      15</span>
+<span class="kw">#define</span> <span class="num">I2S_SD_PIN      13</span>
+<span class="kw">#define</span> <span class="num">BUF_SAMPLES     1024</span>
+
+<span class="kw">static</span> <span class="typ">i2s_chan_handle_t</span> rx_chan;
+
+<span class="typ">void</span> <span class="fn">i2s_mic_init</span>(<span class="typ">void</span>) {
+    <span class="typ">i2s_chan_config_t</span> chan_cfg = <span class="fn">I2S_CHANNEL_DEFAULT_CONFIG</span>(I2S_NUM, I2S_ROLE_MASTER);
+    <span class="fn">i2s_new_channel</span>(&chan_cfg, <span class="num">NULL</span>, &rx_chan);
+
+    <span class="typ">i2s_std_config_t</span> std_cfg = {
+        .clk_cfg  = <span class="fn">I2S_STD_CLK_DEFAULT_CONFIG</span>(SAMPLE_RATE),
+        .slot_cfg = <span class="fn">I2S_STD_MSB_SLOT_DEFAULT_CONFIG</span>(I2S_DATA_BIT_WIDTH_32BIT, I2S_SLOT_MODE_MONO),
+        .gpio_cfg = {
+            .mclk = I2S_GPIO_UNUSED,
+            .bclk = I2S_SCK_PIN,
+            .ws   = I2S_WS_PIN,
+            .dout = I2S_GPIO_UNUSED,
+            .din  = I2S_SD_PIN,
+            .invert_flags = { .ws_inv = <span class="kw">false</span> },
+        },
+    };
+    <span class="fn">i2s_channel_init_std_mode</span>(rx_chan, &std_cfg);
+    <span class="fn">i2s_channel_enable</span>(rx_chan);
+}
+
+<span class="typ">float</span> <span class="fn">measure_db</span>(<span class="typ">void</span>) {
+    <span class="typ">int32_t</span> samples[BUF_SAMPLES];
+    <span class="typ">size_t</span> bytes_read = <span class="num">0</span>;
+
+    <span class="fn">i2s_channel_read</span>(rx_chan, samples, <span class="kw">sizeof</span>(samples), &bytes_read, <span class="num">portMAX_DELAY</span>);
+
+    <span class="typ">int</span> count = bytes_read / <span class="kw">sizeof</span>(<span class="typ">int32_t</span>);
+    <span class="typ">double</span> sum = <span class="num">0.0</span>;
+    <span class="kw">for</span> (<span class="typ">int</span> i = <span class="num">0</span>; i &lt; count; i++) {
+        <span class="cmt">// INMP441 outputs 24-bit data in upper bits of 32-bit word</span>
+        <span class="typ">float</span> s = (<span class="typ">float</span>)(samples[i] &gt;&gt; <span class="num">8</span>) / <span class="num">8388608.0f</span>;
+        sum += s * s;
+    }
+    <span class="typ">float</span> rms = <span class="fn">sqrtf</span>((<span class="typ">float</span>)(sum / count));
+    <span class="kw">return</span> <span class="num">20.0f</span> * <span class="fn">log10f</span>(rms + <span class="num">1e-10f</span>); <span class="cmt">// dBFS</span>
+}</pre>
+      </div>
+    </div>
+
+    <!-- Code 2: Wi-Fi TWT -->
+    <div style="margin-bottom:1.5rem;">
+      <div class="code-block">
+        <div class="code-header">
+          <span>📁 wifi6_twt.c — ESP32-C6 Wi-Fi 6 Target Wake Time (TWT) Setup</span>
+          <span>ESP32-C6 · ESP-IDF v6.0+</span>
+        </div>
+        <pre><span class="cmt">// Wi-Fi 6 TWT: ประหยัดพลังงานสำหรับ sensor node แบบ periodic report
+// ต้องการ AP ที่รองรับ Wi-Fi 6 (802.11ax) และ ESP32-C6</span>
+
+<span class="kw">#include</span> <span class="str">"esp_wifi.h"</span>
+<span class="kw">#include</span> <span class="str">"esp_log.h"</span>
+
+<span class="kw">#define</span> <span class="num">TAG "TWT"</span>
+
+<span class="cmt">// เรียกหลังจาก Wi-Fi connected และ IP ได้แล้ว</span>
+<span class="typ">void</span> <span class="fn">setup_twt</span>(<span class="typ">void</span>) {
+    <span class="typ">wifi_twt_setup_t</span> twt_setup = {
+        .setup_cmd        = TWT_REQUEST,       <span class="cmt">// ขอ TWT agreement จาก AP</span>
+        .resp_timeout_ms  = <span class="num">5000</span>,
+        .wake_invl_expn   = <span class="num">10</span>,              <span class="cmt">// wake interval = 2^10 * unit = ~1024 us</span>
+        .wake_invl_mant   = <span class="num">512</span>,             <span class="cmt">// mantissa → interval ~5.5 วินาที</span>
+        .wake_duration    = <span class="num">255</span>,             <span class="cmt">// wake window = 255 * 256 us = ~65 ms</span>
+        .trigger          = <span class="kw">false</span>,           <span class="cmt">// non-triggered TWT (AP ส่ง beacon)</span>
+        .flow_type        = <span class="num">0</span>,               <span class="cmt">// announced TWT</span>
+        .flow_id          = <span class="num">0</span>,
+        .twt_id           = <span class="num">0</span>,
+        .all_twt          = <span class="kw">false</span>,
+        .min_wake_dura_unit = <span class="kw">false</span>,
+    };
+
+    <span class="typ">esp_err_t</span> ret = <span class="fn">esp_wifi_sta_set_twt</span>(&twt_setup);
+    <span class="kw">if</span> (ret == ESP_OK) {
+        <span class="fn">ESP_LOGI</span>(TAG, <span class="str">"TWT setup sent — ประหยัด Wi-Fi radio ~80%%"</span>);
+    } <span class="kw">else</span> {
+        <span class="fn">ESP_LOGE</span>(TAG, <span class="str">"TWT not supported by AP หรือ ESP-IDF version"</span>);
+    }
+}</pre>
+      </div>
+    </div>
+
+    <!-- Code 3: BLE Mesh Sensor Server quick -->
+    <div style="margin-bottom:1rem;">
+      <div class="code-block">
+        <div class="code-header">
+          <span>📁 ble_mesh_sensor.c — BLE Mesh Sensor Server ย่อ (ESP-IDF v6.1)</span>
+          <span>ESP32 / ESP32-H2 / ESP32-C6</span>
+        </div>
+        <pre><span class="cmt">// BLE Mesh Sensor Server — ส่งข้อมูล temperature ผ่าน Bluetooth Mesh
+// ต้องใช้ menuconfig: BT → ESP BLE Mesh Support → Sensor Model</span>
+
+<span class="kw">#include</span> <span class="str">"esp_ble_mesh_sensor_model_api.h"</span>
+<span class="kw">#include</span> <span class="str">"esp_ble_mesh_defs.h"</span>
+
+<span class="cmt">// Property ID: 0x0054 = Present Ambient Temperature</span>
+<span class="kw">static</span> <span class="kw">const</span> <span class="typ">uint16_t</span> TEMP_PROP_ID = <span class="num">0x0054</span>;
+
+<span class="kw">static</span> <span class="typ">int8_t</span> sensor_data_buf[<span class="num">2</span>];  <span class="cmt">// 2-byte Celsius × 0.5</span>
+
+<span class="typ">void</span> <span class="fn">update_temperature_sensor</span>(<span class="typ">float</span> temp_c) {
+    <span class="typ">int16_t</span> raw = (<span class="typ">int16_t</span>)(temp_c * <span class="num">2.0f</span>);  <span class="cmt">// resolution 0.5°C</span>
+    sensor_data_buf[<span class="num">0</span>] = raw & <span class="num">0xFF</span>;
+    sensor_data_buf[<span class="num">1</span>] = (raw &gt;&gt; <span class="num">8</span>) & <span class="num">0xFF</span>;
+
+    <span class="typ">esp_ble_mesh_sensor_server_state_change_t</span> change = {
+        .sensor_data = {
+            .prop_id = TEMP_PROP_ID,
+            .length  = <span class="kw">sizeof</span>(sensor_data_buf),
+            .raw_value = { .val = sensor_data_buf },
+        },
+    };
+    <span class="fn">esp_ble_mesh_sensor_server_cb_value_set</span>(&change);
+}
+
+<span class="cmt">// จากนั้น Sensor Client (Provisioner) สามารถ GET ข้อมูลนี้ผ่าน mesh network</span>
+<span class="cmt">// รองรับทั้ง unicast และ group address (publish ไปยังทุก client พร้อมกัน)</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SECTION 5: RESOURCES ===== -->
+  <div class="section-sep">
+    <div class="section-header">
+      <div class="section-icon icon-cyan">🔗</div>
+      <div class="section-title">แหล่งข้อมูลและลิงก์อ้างอิง</div>
+      <div class="section-desc">ลิงก์ตรวจสอบได้</div>
+    </div>
+
+    <div class="resources-grid">
+      <div class="resource-card">
+        <div class="resource-icon" style="background:rgba(59,130,246,0.15);">📚</div>
+        <div>
+          <h4>ESP-IDF v6.1 Release Notes</h4>
+          <p>newreleases.io — changelog ครบถ้วน สำหรับ v6.1, v6.1.1 พร้อม migration guide</p>
+        </div>
+      </div>
+      <div class="resource-card">
+        <div class="resource-icon" style="background:rgba(139,92,246,0.15);">🔧</div>
+        <div>
+          <h4>ESP-IDF BLE Mesh Guide (v6.1)</h4>
+          <p>docs.espressif.com — sensor_models example, fast provisioning, Wi-Fi coexistence</p>
+        </div>
+      </div>
+      <div class="resource-card">
+        <div class="resource-icon" style="background:rgba(16,185,129,0.15);">📡</div>
+        <div>
+          <h4>Leveraging Wi-Fi 6 for IoT — Espressif Blog</h4>
+          <p>developer.espressif.com — TWT, MU-MIMO, dense deployment use cases</p>
+        </div>
+      </div>
+      <div class="resource-card">
+        <div class="resource-icon" style="background:rgba(245,158,11,0.15);">🎮</div>
+        <div>
+          <h4>Retro-Go Firmware — GitHub</h4>
+          <p>github.com/ducalex/retro-go — ESP32-S3 retro console firmware, NES, GB, SMS emulators</p>
+        </div>
+      </div>
+      <div class="resource-card">
+        <div class="resource-icon" style="background:rgba(239,68,68,0.15);">🔊</div>
+        <div>
+          <h4>ESP32 SoundLevelMeter — GitHub</h4>
+          <p>github.com/RideMyByte/ESP32-SoundLevelMeter — INMP441 + dB calculation open source</p>
+        </div>
+      </div>
+      <div class="resource-card">
+        <div class="resource-icon" style="background:rgba(6,182,212,0.15);">🏭</div>
+        <div>
+          <h4>NaadNet — Hackster.io</h4>
+          <p>hackster.io — community noise monitor network ด้วย ESP32-S3 + TinyML classification</p>
+        </div>
+      </div>
+      <div class="resource-card">
+        <div class="resource-icon" style="background:rgba(236,72,153,0.15);">⚙️</div>
+        <div>
+          <h4>ESP32-P4 Developer Portal</h4>
+          <p>developer.espressif.com/tags/esp32-p4 — บทความ, AES67, RetroESP32-P4, v3.x chip upgrade</p>
+        </div>
+      </div>
+      <div class="resource-card">
+        <div class="resource-icon" style="background:rgba(16,185,129,0.15);">📰</div>
+        <div>
+          <h4>TELKOMNIKA: ESP32 Noise Monitoring Research</h4>
+          <p>telkomnika.uad.ac.id — peer-reviewed research, 90–95% accuracy vs standard meter</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SUMMARY ===== -->
+  <div class="summary-box">
+    <h3>💡 สรุปประเด็นสำคัญของวันที่ 30 พฤศจิกายน 2026</h3>
+    <ul class="summary-list">
+      <li>ESP-IDF v6.1 ออกแล้ว! มี preview ESP32-S3.1 และแก้ MAC_EXT bug บน C5/H21</li>
+      <li>INMP441 I2S MEMS mic คือ standard choice สำหรับงาน noise monitoring และ TinyML</li>
+      <li>Wi-Fi 6 TWT บน ESP32-C6 ช่วยให้ battery sensor อยู่ได้ 1–2 ปีโดยไม่ต้องชาร์จ</li>
+      <li>BLE Mesh fast provisioning รองรับ 100 nodes ใน 60 วินาที เหมาะสำหรับ warehouse IoT</li>
+      <li>ESP32-S3 + Retro-Go กลายเป็น platform ยอดนิยมสำหรับ DIY handheld retro console</li>
+      <li>NaadNet community project ใช้ on-device TinyML แยกแยะชนิดเสียง ประหยัด bandwidth</li>
+      <li>Analog mic ถูกกว่า แต่ I2S mic ให้ SNR และ accuracy ที่ดีกว่าสำหรับงาน production</li>
+    </ul>
+  </div>
+
+</div><!-- /container -->
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <strong>ESP32 & Sensor Innovations Daily</strong> — สร้างโดย AI Researcher อัตโนมัติ<br/>
+  วันที่สร้าง: <strong>30 พฤศจิกายน 2026</strong> ·
+  แหล่งข้อมูล: Espressif Developer Blog, hackster.io, TELKOMNIKA Research, GitHub, CNX-Software<br/>
+  เนื้อหาเป็นข้อมูลอ้างอิงสำหรับนักพัฒนา ESP32 และ IoT — ตรวจสอบข้อมูลจากแหล่งต้นทางก่อนนำไปใช้งานจริง
+</footer>
+
+</body>
+</html>
