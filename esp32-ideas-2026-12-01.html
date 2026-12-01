@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESP32 & Sensor Innovations — 1 ธันวาคม 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,300;0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-primary: #0f172a;
+    --bg-card: #1e293b;
+    --bg-card-hover: #263450;
+    --border: #334155;
+    --text-primary: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --accent-1: #38bdf8;
+    --accent-2: #34d399;
+    --accent-3: #f59e0b;
+    --accent-4: #a78bfa;
+    --accent-5: #fb7185;
+    --accent-6: #22d3ee;
+    --tag-bg: #1e3a4a;
+    --tag-text: #38bdf8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Sarabun', sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.8;
+  }
+  /* Header */
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #1a2744 50%, #0f2027 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 2.5rem 1.5rem 2rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    top: -60px; left: -60px;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(56,189,248,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  header::after {
+    content: '';
+    position: absolute;
+    bottom: -80px; right: -40px;
+    width: 350px; height: 350px;
+    background: radial-gradient(circle, rgba(52,211,153,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .header-badge {
+    display: inline-block;
+    background: linear-gradient(90deg, #0ea5e9, #38bdf8);
+    color: #0f172a;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    padding: 0.25rem 0.9rem;
+    border-radius: 999px;
+    margin-bottom: 1rem;
+    text-transform: uppercase;
+  }
+  header h1 {
+    font-size: clamp(1.6rem, 4vw, 2.4rem);
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 0.4rem;
+  }
+  header h1 span { color: var(--accent-1); }
+  .header-date {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    margin-bottom: 1.2rem;
+  }
+  .header-stats {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    flex-wrap: wrap;
+  }
+  .stat-item { text-align: center; }
+  .stat-num {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--accent-1);
+    display: block;
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  /* Nav */
+  nav {
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border);
+    padding: 0.75rem 1.5rem;
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  nav a {
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 0.85rem;
+    padding: 0.3rem 0.8rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    transition: all 0.2s;
+  }
+  nav a:hover { color: var(--accent-1); border-color: var(--accent-1); background: rgba(56,189,248,0.07); }
+  /* Layout */
+  main { max-width: 1100px; margin: 0 auto; padding: 2rem 1.5rem; }
+  /* Section titles */
+  .section-title {
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 2px solid;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .section-title .icon { font-size: 1.1rem; }
+  /* Cards */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1.25rem;
+    margin-bottom: 2.5rem;
+  }
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.4rem;
+    transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    border-radius: 12px 12px 0 0;
+  }
+  .card:hover {
+    transform: translateY(-3px);
+    border-color: var(--accent-1);
+    box-shadow: 0 8px 24px rgba(56,189,248,0.1);
+  }
+  .card.c1::before { background: linear-gradient(90deg, #38bdf8, #0ea5e9); }
+  .card.c2::before { background: linear-gradient(90deg, #34d399, #10b981); }
+  .card.c3::before { background: linear-gradient(90deg, #f59e0b, #d97706); }
+  .card.c4::before { background: linear-gradient(90deg, #a78bfa, #7c3aed); }
+  .card.c5::before { background: linear-gradient(90deg, #fb7185, #e11d48); }
+  .card.c6::before { background: linear-gradient(90deg, #22d3ee, #0891b2); }
+  .card-icon {
+    font-size: 1.8rem;
+    margin-bottom: 0.8rem;
+    display: block;
+  }
+  .card h3 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-bottom: 0.6rem;
+    color: #fff;
+    line-height: 1.4;
+  }
+  .card p {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    margin-bottom: 0.8rem;
+  }
+  .card ul {
+    list-style: none;
+    padding: 0;
+  }
+  .card ul li {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    padding: 0.2rem 0;
+    padding-left: 1.1rem;
+    position: relative;
+  }
+  .card ul li::before {
+    content: '▸';
+    position: absolute;
+    left: 0;
+    color: var(--accent-1);
+    font-size: 0.75rem;
+  }
+  /* Tags */
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 1rem;
+  }
+  .tag {
+    background: var(--tag-bg);
+    color: var(--tag-text);
+    font-size: 0.72rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    border: 1px solid rgba(56,189,248,0.2);
+  }
+  .tag.green { background: #0d2a1f; color: #34d399; border-color: rgba(52,211,153,0.2); }
+  .tag.amber { background: #2a1f04; color: #f59e0b; border-color: rgba(245,158,11,0.2); }
+  .tag.purple { background: #1e1a2e; color: #a78bfa; border-color: rgba(167,139,250,0.2); }
+  .tag.red { background: #2a0d12; color: #fb7185; border-color: rgba(251,113,133,0.2); }
+  .tag.cyan { background: #071e26; color: #22d3ee; border-color: rgba(34,211,238,0.2); }
+  /* Feature block */
+  .feature-block {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.6rem;
+    margin-bottom: 1.25rem;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 1.2rem;
+    align-items: start;
+  }
+  .feature-block:hover { border-color: var(--border); }
+  .feature-num {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--accent-1);
+    opacity: 0.3;
+    line-height: 1;
+    min-width: 2.5rem;
+    text-align: right;
+  }
+  .feature-block h3 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 0.5rem;
+  }
+  .feature-block p {
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+    margin-bottom: 0.5rem;
+  }
+  /* Code block */
+  pre {
+    background: #0d1627;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.2rem;
+    font-size: 0.8rem;
+    overflow-x: auto;
+    font-family: 'JetBrains Mono', 'Courier New', monospace;
+    line-height: 1.6;
+    margin: 0.8rem 0;
+    color: #93c5fd;
+  }
+  code {
+    background: rgba(56,189,248,0.1);
+    color: var(--accent-1);
+    padding: 0.1rem 0.4rem;
+    border-radius: 4px;
+    font-size: 0.82rem;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  /* Info box */
+  .info-box {
+    background: rgba(56,189,248,0.07);
+    border: 1px solid rgba(56,189,248,0.2);
+    border-left: 4px solid var(--accent-1);
+    border-radius: 0 8px 8px 0;
+    padding: 1rem 1.2rem;
+    margin: 1rem 0;
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+  }
+  .info-box.warning {
+    background: rgba(245,158,11,0.07);
+    border-color: rgba(245,158,11,0.3);
+    border-left-color: var(--accent-3);
+  }
+  .info-box.success {
+    background: rgba(52,211,153,0.07);
+    border-color: rgba(52,211,153,0.2);
+    border-left-color: var(--accent-2);
+  }
+  /* Comparison table */
+  .table-wrap { overflow-x: auto; margin: 1rem 0; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+  }
+  th {
+    background: #263450;
+    color: var(--accent-1);
+    padding: 0.7rem 1rem;
+    text-align: left;
+    font-weight: 600;
+    border-bottom: 2px solid var(--border);
+  }
+  td {
+    padding: 0.65rem 1rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-secondary);
+    vertical-align: top;
+  }
+  tr:hover td { background: rgba(255,255,255,0.03); }
+  td.highlight { color: #fff; font-weight: 600; }
+  td.good { color: var(--accent-2); }
+  td.warn { color: var(--accent-3); }
+  /* Section spacer */
+  section { margin-bottom: 3rem; }
+  /* Sensor pill grid */
+  .pill-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+  }
+  .pill {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.8rem 1.1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    flex: 1;
+    min-width: 200px;
+    max-width: 280px;
+    transition: border-color 0.2s;
+  }
+  .pill:hover { border-color: var(--accent-2); }
+  .pill-icon { font-size: 1.5rem; }
+  .pill-name { font-size: 0.85rem; font-weight: 600; color: #fff; }
+  .pill-desc { font-size: 0.75rem; color: var(--text-muted); }
+  /* Resources */
+  .resource-list { list-style: none; padding: 0; }
+  .resource-list li {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.9rem 1.2rem;
+    margin-bottom: 0.6rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.8rem;
+    font-size: 0.88rem;
+  }
+  .resource-list li .r-icon { font-size: 1.2rem; flex-shrink: 0; }
+  .resource-list li a { color: var(--accent-1); text-decoration: none; font-weight: 600; }
+  .resource-list li a:hover { text-decoration: underline; }
+  .resource-list li .r-desc { color: var(--text-muted); font-size: 0.8rem; }
+  /* Summary box */
+  .summary-box {
+    background: linear-gradient(135deg, #1a2744, #0f1f3d);
+    border: 1px solid rgba(56,189,248,0.3);
+    border-radius: 16px;
+    padding: 2rem;
+    text-align: center;
+    margin-top: 1rem;
+  }
+  .summary-box h2 { color: var(--accent-1); font-size: 1.2rem; margin-bottom: 1rem; }
+  .summary-box p { color: var(--text-secondary); font-size: 0.9rem; max-width: 700px; margin: 0 auto; }
+  /* Footer */
+  footer {
+    background: var(--bg-card);
+    border-top: 1px solid var(--border);
+    padding: 1.5rem;
+    text-align: center;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+  footer a { color: var(--accent-1); text-decoration: none; }
+  /* Responsive */
+  @media (max-width: 600px) {
+    .header-stats { gap: 1.2rem; }
+    .feature-block { grid-template-columns: 1fr; }
+    .feature-num { font-size: 1.3rem; opacity: 0.5; }
+    main { padding: 1.5rem 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-badge">AI Research Daily</div>
+  <h1>ESP32 &amp; <span>Sensor</span> Innovations</h1>
+  <div class="header-date">วันอังคารที่ 1 ธันวาคม 2026 — ฉบับสิ้นปี Q4</div>
+  <div class="header-stats">
+    <div class="stat-item">
+      <span class="stat-num">7</span>
+      <span class="stat-label">หัวข้อใหม่</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num">4</span>
+      <span class="stat-label">Framework Updates</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num">3</span>
+      <span class="stat-label">GitHub Projects</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num">2</span>
+      <span class="stat-label">Code Snippets</span>
+    </div>
+  </div>
+</header>
+
+<nav>
+  <a href="#innovations">🔥 นวัตกรรม</a>
+  <a href="#idf6">🛠 ESP-IDF v6.0</a>
+  <a href="#matter">🏠 Matter/Thread</a>
+  <a href="#zigbee">📡 Zigbee H2</a>
+  <a href="#projects">💡 โปรเจกต์</a>
+  <a href="#sensors">🔬 Sensors</a>
+  <a href="#code">⌨ Code</a>
+  <a href="#resources">📚 แหล่งข้อมูล</a>
+</nav>
+
+<main>
+
+  <!-- ===== INNOVATIONS ===== -->
+  <section id="innovations">
+    <h2 class="section-title" style="color: var(--accent-1); border-color: var(--accent-1);">
+      <span class="icon">🔥</span> นวัตกรรมและข่าวสารล่าสุด
+    </h2>
+
+    <div class="card-grid">
+
+      <div class="card c1">
+        <span class="card-icon">⚡</span>
+        <h3>ESP32-P4 — AES67 Audio over IP ระดับ Professional</h3>
+        <p>Espressif ประกาศความสำเร็จในการ implement <strong>AES67 Audio over IP</strong> บน ESP32-P4 ได้ความเร็วสูงถึง <strong>~91 Mbit/s</strong> บน 100 Mbit link รองรับ real-time professional audio สำหรับ stage/broadcast</p>
+        <ul>
+          <li>CoreMark score: <strong>2,491</strong> ที่ 400 MHz (6.23 CoreMark/MHz)</li>
+          <li>เหมาะกับ: Camera processing, HMI, LVGL displays, audio</li>
+          <li>จำเป็นต้องใช้ companion chip (C6/C5) สำหรับ wireless</li>
+          <li>Arduino core 3.1.x+ รองรับแล้ว (ยังไม่สมบูรณ์ทั้งหมด)</li>
+        </ul>
+        <div class="tags">
+          <span class="tag">ESP32-P4</span>
+          <span class="tag cyan">AES67</span>
+          <span class="tag amber">High Performance</span>
+        </div>
+      </div>
+
+      <div class="card c2">
+        <span class="card-icon">🌐</span>
+        <h3>ESP-NOW Multi-Node Smart Agriculture Mesh</h3>
+        <p>งานวิจัย 2026 นำเสนอการใช้ <strong>ESP-NOW protocol</strong> สร้าง mesh network ระหว่าง ESP32 หลายตัวสำหรับระบบชลประทานอัจฉริยะ ไม่ต้องพึ่ง Wi-Fi router ทำงานได้ในพื้นที่ห่างไกล</p>
+        <ul>
+          <li>ESP-NOW: peer-to-peer ไม่ผ่าน router, latency ต่ำมาก</li>
+          <li>Sensor: Soil moisture + DHT22 + rain gauge + water level</li>
+          <li>ควบคุม relay pump อัตโนมัติตามค่าเซนเซอร์</li>
+          <li>Mobile app รับ notification เมื่อ condition เปลี่ยน</li>
+        </ul>
+        <div class="tags">
+          <span class="tag green">ESP-NOW</span>
+          <span class="tag green">Smart Agriculture</span>
+          <span class="tag amber">Mesh Network</span>
+        </div>
+      </div>
+
+      <div class="card c3">
+        <span class="card-icon">🔧</span>
+        <h3>Industrial Predictive Maintenance — ADXL345 + FFT</h3>
+        <p>โปรเจกต์บน GitHub ใช้ ESP32-S3 + <strong>ADXL345 accelerometer</strong> + INA219 วัดกระแสไฟ วิเคราะห์ด้วย FFT/RMS บน Flask server จำแนกสถานะ normal/warning/danger สำหรับ motor/fan</p>
+        <ul>
+          <li>ADXL345: วัดการสั่นสะเทือน 3 แกน ±16g</li>
+          <li>ESP32-S3 ส่งข้อมูลผ่าน MQTT ทุก 500ms</li>
+          <li>Flask FFT วิเคราะห์ frequency spectrum</li>
+          <li>AI anomaly detection กำลัง develop (Fall 2026)</li>
+        </ul>
+        <div class="tags">
+          <span class="tag amber">Industrial IoT</span>
+          <span class="tag amber">FFT Analysis</span>
+          <span class="tag">Predictive Maintenance</span>
+        </div>
+      </div>
+
+      <div class="card c4">
+        <span class="card-icon">🏭</span>
+        <h3>ESP32-S3 Modbus RTU → MQTT Industrial Gateway</h3>
+        <p>ESP32-Industrial-Gateway โปรเจกต์ open source ให้ ESP32-S3 ทำหน้าที่ <strong>protocol converter</strong>: poll RS485 Modbus RTU sensors → ส่ง MQTT → แสดงผลบน Flask dashboard เหมาะสำหรับ factory floor</p>
+        <ul>
+          <li>RS485 Modbus RTU: standard อุตสาหกรรมที่ใช้ทั่วโลก</li>
+          <li>ESP32-S3 มี hardware UART หลายตัว รองรับ multi-slave</li>
+          <li>MQTT → Grafana/Node-RED/ThingsBoard</li>
+          <li>CAN bus รองรับสำหรับ node-to-node comms</li>
+        </ul>
+        <div class="tags">
+          <span class="tag purple">Modbus RTU</span>
+          <span class="tag purple">RS485</span>
+          <span class="tag cyan">MQTT Gateway</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===== ESP-IDF v6.0 ===== -->
+  <section id="idf6">
+    <h2 class="section-title" style="color: var(--accent-3); border-color: var(--accent-3);">
+      <span class="icon">🛠</span> ESP-IDF v6.0 — Major Framework Release (มีนาคม 2026)
+    </h2>
+
+    <div class="info-box success">
+      <strong>🎉 Highlight สำคัญ:</strong> ESP-IDF 6.0 นำ <strong>MCP server built-in</strong> มาไว้ในตัว framework — ทำให้ AI assistants อย่าง Claude สามารถ interact กับ ESP-IDF projects ได้โดยตรง! นับเป็น game-changer สำหรับ AI-assisted embedded development
+    </div>
+
+    <div class="card-grid">
+
+      <div class="card c3">
+        <span class="card-icon">🤖</span>
+        <h3>Built-in MCP Server — AI ช่วย Dev ได้โดยตรง</h3>
+        <p>ฟีเจอร์ใหม่ที่น่าสนใจที่สุด: ESP-IDF 6.0 มี MCP server ในตัว ทำให้ AI tools สามารถ read project structure, component list, build errors และแนะนำ fix ได้แบบ real-time</p>
+        <ul>
+          <li>เชื่อมต่อกับ Claude, Cursor, VSCode Copilot ผ่าน MCP protocol</li>
+          <li>AI อ่าน sdkconfig, CMakeLists, flash map ได้โดยตรง</li>
+          <li>ลด debugging time ได้มหาศาลสำหรับ embedded development</li>
+        </ul>
+      </div>
+
+      <div class="card c3">
+        <span class="card-icon">🔒</span>
+        <h3>PSA Crypto API — Security Overhaul</h3>
+        <p>เปลี่ยน security stack ครั้งใหญ่: MbedTLS 4.x + <strong>PSA Crypto API</strong> เป็น standard ใหม่ Breaking change: ATECC608 Secure Element <strong>ไม่รองรับ</strong>แล้วในโค้ดเดิม</p>
+        <ul>
+          <li>PSA (Platform Security Architecture) = industry standard</li>
+          <li>TLS 1.3 support ดีขึ้น, cipher suite ทันสมัยกว่า</li>
+          <li>⚠️ ต้อง migrate โค้ด ATECC608 ก่อน update</li>
+        </ul>
+      </div>
+
+      <div class="card c3">
+        <span class="card-icon">📦</span>
+        <h3>Picolibc แทน Newlib — Binary เล็กลง</h3>
+        <p>เปลี่ยน C standard library จาก Newlib เป็น <strong>Picolibc</strong> ที่ออกแบบมาสำหรับ embedded systems โดยเฉพาะ ผลลัพธ์: binary size เล็กลง, RAM ใช้น้อยลง</p>
+        <ul>
+          <li>Picolibc: flash optimized, เหมาะกับ MCU ขนาดเล็ก</li>
+          <li>EIM (Espressif Installation Manager): จัดการหลาย IDF versions</li>
+          <li>Chip ใหม่: ESP32-C5, C61 (stable), H21, H4 (preview)</li>
+        </ul>
+      </div>
+
+      <div class="card c3">
+        <span class="card-icon">📡</span>
+        <h3>Wi-Fi Aware — Unsynchronized Service Discovery</h3>
+        <p>ฟีเจอร์ใหม่ <strong>Wi-Fi Aware (NAN)</strong> แบบ experimental: อุปกรณ์ค้นหากันได้โดยไม่ต้องเชื่อมต่อ AP ก่อน เหมาะกับ peer-to-peer IoT ในพื้นที่ไม่มี network infrastructure</p>
+        <ul>
+          <li>NAN: Neighbor Awareness Networking (IEEE 802.11)</li>
+          <li>ESP32-C5 รองรับ Wi-Fi 6 + Wi-Fi Aware พร้อมกัน</li>
+          <li>⚠️ ยังเป็น experimental — อย่า deploy production ทันที</li>
+        </ul>
+      </div>
+
+    </div>
+
+    <div class="info-box warning">
+      <strong>⚠️ Breaking Changes ใน ESP-IDF 6.0:</strong> Legacy drivers ถูกลบ — compiler warnings ถือเป็น errors แล้ว, ATECC608 SE API เปลี่ยนไปใช้ PSA Crypto, โปรเจกต์เก่าต้องทดสอบและ migrate ก่อน update
+    </div>
+  </section>
+
+  <!-- ===== MATTER / THREAD ===== -->
+  <section id="matter">
+    <h2 class="section-title" style="color: var(--accent-2); border-color: var(--accent-2);">
+      <span class="icon">🏠</span> Matter 1.6.1 + ESP32 — Smart Home 2026
+    </h2>
+
+    <div class="feature-block">
+      <div class="feature-num">01</div>
+      <div>
+        <h3>ESPHome 2026.11 — OpenThread Border Router บน ESP32</h3>
+        <p>ESPHome เวอร์ชัน 2026.11 (พฤศจิกายน 2026) เพิ่ม <strong>OpenThread Border Router</strong> รองรับบน ESP32 ทำให้ ESP32 กลายเป็น bridge ระหว่าง Thread network กับ Wi-Fi/IP network ต้องใช้ ESP-IDF 5.5.5+ และ ESP32-H2 หรือ C6 เป็น radio chip</p>
+        <p>นอกจากนี้ยังเพิ่ม <strong>USB Audio Hosting</strong> สำหรับ ESP32-S2/S3/S31/P4/H4 ทำให้เชื่อมต่อ USB microphone หรือ speaker กับ ESP32 โดยตรงผ่าน USB OTG</p>
+        <div class="tags">
+          <span class="tag green">ESPHome 2026.11</span>
+          <span class="tag green">OpenThread</span>
+          <span class="tag cyan">USB Audio</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="feature-block">
+      <div class="feature-num">02</div>
+      <div>
+        <h3>Matter 1.6.1 — มาตรฐาน Smart Home อัปเดตสองครั้งต่อปี</h3>
+        <p><strong>Matter 1.6.1</strong> ออก 16 กันยายน 2026 — CSA (Connectivity Standards Alliance) อัปเดต spec ทุก 6 เดือน ครอบคลุม 69 device types (67 enabled, 2 verified) Arduino ESP32 core มี Matter library built-in สำหรับ ESP32-C6 ไม่ต้องใช้ ESP-IDF โดยตรง</p>
+        <div class="info-box">
+          <strong>ช่องโหว่ที่รู้:</strong> OTA (Over-the-Air) updates ยังไม่สมบูรณ์ใน open-source ESP32 Matter toolkit ควรใช้ Espressif official SDK สำหรับ production deployment
+        </div>
+      </div>
+    </div>
+
+    <div class="feature-block">
+      <div class="feature-num">03</div>
+      <div>
+        <h3>ESP32-S31 และ ESP32-H4 — Chip ใหม่สำหรับ Smart Home</h3>
+        <p>Espressif เปิดตัว chip รุ่นใหม่มุ่งเป้าตลาด smart home โดยเฉพาะ</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Chip</th><th>จุดเด่น</th><th>Use Case</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="highlight">ESP32-S31</td>
+                <td>Multi-protocol hub + audio processing, upgrade จาก S3</td>
+                <td class="good">Smart speaker, Matter hub</td>
+              </tr>
+              <tr>
+                <td class="highlight">ESP32-H4</td>
+                <td>Low-power Thread/Zigbee/BLE, preview ใน IDF 6.0</td>
+                <td class="good">Battery sensor, door lock</td>
+              </tr>
+              <tr>
+                <td class="highlight">ESP32-C5</td>
+                <td>Wi-Fi 6 (2.4+5 GHz) + BLE 5, stable ใน IDF 6.0</td>
+                <td class="good">Wi-Fi 6 IoT gateway</td>
+              </tr>
+              <tr>
+                <td class="highlight">ESP32-C61</td>
+                <td>Low-cost Wi-Fi 6 single-band, stable ใน IDF 6.0</td>
+                <td class="good">Budget sensor node</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== ZIGBEE H2 ===== -->
+  <section id="zigbee">
+    <h2 class="section-title" style="color: var(--accent-4); border-color: var(--accent-4);">
+      <span class="icon">📡</span> ESP32-H2 + Zigbee SDK 2.0 — Native ESPHome Support
+    </h2>
+
+    <div class="card-grid">
+
+      <div class="card c4">
+        <span class="card-icon">🔀</span>
+        <h3>Zigbee SDK 2.0 — Stack ใหม่ทั้งหมด</h3>
+        <p>Espressif เปิดตัว <strong>Zigbee SDK 2.0</strong> เปลี่ยนจาก ZBOSS มาใช้ proprietary stack ใหม่ ประสิทธิภาพสูงขึ้น แต่ <strong>breaking change</strong> สำหรับโปรเจกต์เก่า</p>
+        <ul>
+          <li>Dual-stack: Thread + Zigbee บน H2 chip เดียวกัน</li>
+          <li>IEEE 802.15.4 + BLE 5 (ไม่มี Wi-Fi)</li>
+          <li>ESP32-C6 รองรับด้วย (Wi-Fi 6 + BLE + 802.15.4)</li>
+          <li>⚠️ ต้อง migrate จาก SDK 1.x ก่อนใช้ SDK 2.0</li>
+        </ul>
+        <div class="tags">
+          <span class="tag purple">Zigbee SDK 2.0</span>
+          <span class="tag purple">ESP32-H2</span>
+          <span class="tag">Breaking Change</span>
+        </div>
+      </div>
+
+      <div class="card c4">
+        <span class="card-icon">🏠</span>
+        <h3>ESPHome 2026.5 — Native Zigbee Binary Sensor</h3>
+        <p>ESPHome 2026.5 (พฤษภาคม) เพิ่ม Zigbee binary sensor component สำหรับ H2 และ C6 <strong>ไม่ต้องใช้ external component</strong> แล้ว ตั้งค่าง่ายผ่าน YAML เหมือน component อื่น</p>
+        <ul>
+          <li>เพิ่มใน Home Assistant ได้เลย ไม่ต้องใช้ Zigbee coordinator แยก</li>
+          <li>ESP32-H2 เป็นทั้ง Zigbee device และ repeater ในตัว</li>
+          <li>ทำ DIY door/window sensor ราคาถูกได้ง่ายมาก</li>
+        </ul>
+        <div class="tags">
+          <span class="tag purple">ESPHome Native</span>
+          <span class="tag cyan">Zigbee Sensor</span>
+          <span class="tag green">YAML Config</span>
+        </div>
+      </div>
+
+      <div class="card c4">
+        <span class="card-icon">🔋</span>
+        <h3>DIY Zigbee Door Sensor — 4 เดือนบน CR2032</h3>
+        <p>Community project: ESP32-H2 ทำ door/window sensor ใช้ CR2032 ได้ <strong>~4 เดือน</strong> ด้วยการ optimize sleep mode และ wake-on-interrupt สมบูรณ์กว่า module Zigbee เฉพาะทางที่ราคาแพง</p>
+        <ul>
+          <li>Standby current: <strong>0.42 mA</strong> เมื่อ deep sleep</li>
+          <li>Wake time: &lt;100ms ต่อ event (open/close)</li>
+          <li>Double role: sensor + Zigbee mesh repeater</li>
+          <li>PCB ทำเองได้ ราคา BOM ต่ำกว่า 150 บาท</li>
+        </ul>
+        <div class="tags">
+          <span class="tag amber">Ultra Low Power</span>
+          <span class="tag amber">CR2032</span>
+          <span class="tag purple">DIY Zigbee</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===== PROJECTS ===== -->
+  <section id="projects">
+    <h2 class="section-title" style="color: var(--accent-5); border-color: var(--accent-5);">
+      <span class="icon">💡</span> ไอเดียโปรเจกต์ที่น่าสร้าง
+    </h2>
+
+    <div class="card-grid">
+
+      <div class="card c5">
+        <span class="card-icon">🌾</span>
+        <h3>Smart Farm Water Quality Monitor</h3>
+        <p>ระบบตรวจสอบคุณภาพน้ำสำหรับเกษตรกรรม รวม TDS sensor + turbidity + pH + ระดับน้ำ ส่งข้อมูลขึ้น Firebase Realtime Database ควบคุมปั๊มผ่าน Telegram bot</p>
+        <ul>
+          <li>TDS sensor วัดความเข้มข้นสารละลายในน้ำ</li>
+          <li>Turbidity sensor วัดความขุ่นใส (NTU unit)</li>
+          <li>Firebase dashboard แสดงกราฟ realtime</li>
+          <li>Telegram bot สั่งเปิด/ปิดปั๊ม remote</li>
+        </ul>
+        <div class="tags">
+          <span class="tag red">Water Quality</span>
+          <span class="tag amber">Firebase</span>
+          <span class="tag cyan">Telegram Bot</span>
+        </div>
+      </div>
+
+      <div class="card c5">
+        <span class="card-icon">🏗️</span>
+        <h3>Structural Health Monitor ด้วย ESP32 + Vibration</h3>
+        <p>ประยุกต์จากงาน industrial: ติด ADXL345 บนสะพาน/อาคาร/เสาสัญญาณ ESP32 วิเคราะห์ FFT ตรวจจับ frequency ผิดปกติที่อาจบ่งบอกความเสียหาย</p>
+        <ul>
+          <li>เปรียบเทียบ frequency baseline กับ realtime data</li>
+          <li>Alert ผ่าน LINE Notify / MQTT เมื่อ anomaly</li>
+          <li>ESP32-S3 ใช้ PSRAM สำหรับ FFT buffer ขนาดใหญ่</li>
+          <li>Solar powered + LiPo สำหรับงานภาคสนาม</li>
+        </ul>
+        <div class="tags">
+          <span class="tag amber">Structural Monitor</span>
+          <span class="tag amber">FFT</span>
+          <span class="tag green">Solar Powered</span>
+        </div>
+      </div>
+
+      <div class="card c5">
+        <span class="card-icon">🎙️</span>
+        <h3>ESP32-P4 USB Audio Recorder ระดับ Professional</h3>
+        <p>ใช้ ESP32-P4 กับ ESPHome USB Audio Hosting เชื่อมต่อ USB condenser microphone record audio คุณภาพสูง encode MP3/AAC แล้วส่งขึ้น cloud หรือเล่นผ่าน Bluetooth speaker</p>
+        <ul>
+          <li>ESP32-P4 + ESP32-C6 (wireless companion)</li>
+          <li>USB Audio Class UAC 1.0/2.0 support ใน ESPHome 2026.11</li>
+          <li>เหมาะ: voice recorder, wildlife monitoring, field recording</li>
+          <li>AES67 protocol สำหรับงาน broadcast professional</li>
+        </ul>
+        <div class="tags">
+          <span class="tag cyan">ESP32-P4</span>
+          <span class="tag cyan">USB Audio</span>
+          <span class="tag amber">AES67</span>
+        </div>
+      </div>
+
+      <div class="card c5">
+        <span class="card-icon">🌱</span>
+        <h3>ESP-NOW Precision Irrigation — Multi-Sensor Mesh</h3>
+        <p>สร้าง mesh network ESP-NOW หลายจุดในฟาร์ม แต่ละ node มี soil moisture sensor, temperature, humidity ส่งข้อมูลหา gateway ESP32 ตัวเดียวโดยไม่ต้องพึ่ง Wi-Fi ทั้งสวน</p>
+        <ul>
+          <li>ESP-NOW: range ~200m outdoor, latency &lt;5ms</li>
+          <li>Gateway ตัวเดียวเชื่อม cloud ผ่าน Wi-Fi/4G</li>
+          <li>Node ทำงานด้วย solar + supercapacitor</li>
+          <li>ระบบตัดสินใจรดน้ำด้วย rule-based หรือ ML model</li>
+        </ul>
+        <div class="tags">
+          <span class="tag green">ESP-NOW</span>
+          <span class="tag green">Precision Agriculture</span>
+          <span class="tag amber">Solar IoT</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===== SENSORS ===== -->
+  <section id="sensors">
+    <h2 class="section-title" style="color: var(--accent-6); border-color: var(--accent-6);">
+      <span class="icon">🔬</span> Sensors ที่เหมาะกับโปรเจกต์วันนี้
+    </h2>
+
+    <div class="pill-grid">
+      <div class="pill">
+        <span class="pill-icon">💧</span>
+        <div>
+          <div class="pill-name">TDS Sensor (Gravity)</div>
+          <div class="pill-desc">วัดความเข้มข้นสารละลาย 0–1000 ppm • ต่อ analog</div>
+        </div>
+      </div>
+      <div class="pill">
+        <span class="pill-icon">🌊</span>
+        <div>
+          <div class="pill-name">Turbidity Sensor SEN0189</div>
+          <div class="pill-desc">วัดความขุ่นใสของน้ำ NTU • 5V analog output</div>
+        </div>
+      </div>
+      <div class="pill">
+        <span class="pill-icon">📳</span>
+        <div>
+          <div class="pill-name">ADXL345</div>
+          <div class="pill-desc">3-axis accelerometer ±16g • SPI/I2C • interrupt</div>
+        </div>
+      </div>
+      <div class="pill">
+        <span class="pill-icon">⚡</span>
+        <div>
+          <div class="pill-name">INA219</div>
+          <div class="pill-desc">วัดกระแสและแรงดัน I2C • แม่นยำ ±1% • 26V max</div>
+        </div>
+      </div>
+      <div class="pill">
+        <span class="pill-icon">🌱</span>
+        <div>
+          <div class="pill-name">Capacitive Soil Moisture v1.2</div>
+          <div class="pill-desc">ทน corrosion ดีกว่า resistive • analog 0–3.3V</div>
+        </div>
+      </div>
+      <div class="pill">
+        <span class="pill-icon">🌡️</span>
+        <div>
+          <div class="pill-name">DHT22 / AM2302</div>
+          <div class="pill-desc">อุณหภูมิ ±0.5°C, ความชื้น ±2% • 1-wire digital</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-box">
+      <strong>💡 Tip สำหรับ Industrial Vibration Monitoring:</strong> ADXL345 ผ่าน SPI (4 MHz) ให้ sample rate สูงกว่า I2C มาก — ใช้ SPI เมื่อต้องการ 3200 Hz ODR สำหรับ FFT ความถี่สูง ถ้าใช้ I2C จะได้สูงสุด 400 kHz ซึ่งจำกัด sampling rate
+    </div>
+  </section>
+
+  <!-- ===== CODE ===== -->
+  <section id="code">
+    <h2 class="section-title" style="color: var(--accent-1); border-color: var(--accent-1);">
+      <span class="icon">⌨</span> Code Snippets — เอาไปใช้ได้จริง
+    </h2>
+
+    <div class="card-grid">
+      <div class="card c1" style="grid-column: 1 / -1;">
+        <span class="card-icon">📡</span>
+        <h3>ESP-NOW Multi-Node Agriculture — Sender Node</h3>
+        <p>โค้ดสำหรับ node ในฟาร์ม: อ่าน soil moisture + DHT22 แล้วส่งผ่าน ESP-NOW ไป gateway ทุก 30 วินาที หลังจากนั้น deep sleep ประหยัดพลังงาน</p>
+        <pre>#include &lt;esp_now.h&gt;
+#include &lt;WiFi.h&gt;
+#include "DHT.h"
+
+// MAC address ของ Gateway node
+uint8_t gatewayMac[] = {0xAA, 0xBB, 0xCC, 0xDD, 0xEE, 0xFF};
+
+typedef struct SensorData {
+  uint8_t nodeId;
+  float temperature;
+  float humidity;
+  int soilMoisture;  // 0-4095 (ADC raw)
+  uint32_t timestamp;
+} SensorData;
+
+DHT dht(4, DHT22);
+
+void setup() {
+  WiFi.mode(WIFI_STA);
+  esp_now_init();
+
+  esp_now_peer_info_t peer = {};
+  memcpy(peer.peer_addr, gatewayMac, 6);
+  peer.channel = 0;
+  peer.encrypt = false;
+  esp_now_add_peer(&peer);
+
+  dht.begin();
+  delay(2000);  // DHT22 warm-up
+
+  SensorData data;
+  data.nodeId = 1;
+  data.temperature = dht.readTemperature();
+  data.humidity = dht.readHumidity();
+  data.soilMoisture = analogRead(34);  // GPIO34 = ADC1_CH6
+  data.timestamp = millis();
+
+  esp_now_send(gatewayMac, (uint8_t*)&data, sizeof(data));
+  delay(100);  // รอส่งเสร็จ
+
+  // Deep sleep 30 วินาที
+  esp_sleep_enable_timer_wakeup(30ULL * 1000000ULL);
+  esp_deep_sleep_start();
+}</pre>
+      </div>
+
+      <div class="card c2" style="grid-column: 1 / -1;">
+        <span class="card-icon">📳</span>
+        <h3>ADXL345 FFT Vibration Monitor — ส่ง MQTT เมื่อ Anomaly</h3>
+        <p>อ่านค่า ADXL345 ผ่าน SPI ทำ FFT ตรวจจับ dominant frequency ถ้าเกิน threshold ส่ง MQTT alert ทันที เหมาะสำหรับ motor/pump predictive maintenance</p>
+        <pre>#include &lt;SPI.h&gt;
+#include &lt;PubSubClient.h&gt;
+#include "arduinoFFT.h"
+
+#define ADXL345_CS  5
+#define SAMPLES     256
+#define SAMPLE_RATE 1600.0  // Hz
+
+double vReal[SAMPLES], vImag[SAMPLES];
+ArduinoFFT&lt;double&gt; FFT = ArduinoFFT&lt;double&gt;(vReal, vImag, SAMPLES, SAMPLE_RATE);
+
+float readADXL345_Z() {
+  // อ่าน Z-axis จาก ADXL345 ผ่าน SPI
+  SPI.beginTransaction(SPISettings(4000000, MSBFIRST, SPI_MODE3));
+  digitalWrite(ADXL345_CS, LOW);
+  SPI.transfer(0xB6);  // READ | MULTI | DATAZ0
+  int16_t raw = (SPI.transfer(0) | (SPI.transfer(0) &lt;&lt; 8));
+  digitalWrite(ADXL345_CS, HIGH);
+  SPI.endTransaction();
+  return raw * 0.0039f;  // scale factor สำหรับ ±2g mode
+}
+
+void analyzeVibration(PubSubClient &client) {
+  // เก็บ samples
+  for (int i = 0; i &lt; SAMPLES; i++) {
+    vReal[i] = readADXL345_Z();
+    vImag[i] = 0;
+    delayMicroseconds(625);  // 1600 Hz
+  }
+
+  FFT.windowing(FFTWindow::Hamming, FFTDirection::Forward);
+  FFT.compute(FFTDirection::Forward);
+  FFT.complexToMagnitude();
+
+  double dominantFreq = FFT.majorPeak();
+  double peakMagnitude = vReal[(int)(dominantFreq * SAMPLES / SAMPLE_RATE)];
+
+  // Threshold สำหรับ normal motor ~50 Hz
+  if (dominantFreq &gt; 80 || peakMagnitude &gt; 2.5) {
+    char msg[80];
+    snprintf(msg, sizeof(msg),
+      "{\"freq\":%.1f,\"mag\":%.2f,\"status\":\"WARNING\"}",
+      dominantFreq, peakMagnitude);
+    client.publish("factory/motor1/vibration", msg);
+  }
+}</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== RESOURCES ===== -->
+  <section id="resources">
+    <h2 class="section-title" style="color: var(--accent-3); border-color: var(--accent-3);">
+      <span class="icon">📚</span> แหล่งข้อมูลและลิงก์อ้างอิง
+    </h2>
+
+    <ul class="resource-list">
+      <li>
+        <span class="r-icon">🛠</span>
+        <div>
+          <div><a href="https://developer.espressif.com/blog/2026/03/idf-v6-0-release/" target="_blank" rel="noopener">ESP-IDF v6.0 Release Notes</a></div>
+          <div class="r-desc">Espressif Developer Blog — Picolibc, MCP server, PSA Crypto, Wi-Fi Aware</div>
+        </div>
+      </li>
+      <li>
+        <span class="r-icon">🏠</span>
+        <div>
+          <div><a href="https://www.matteralpha.com/industry-news/esphome-2026-11-adds-openthread-border-router-and-usb-audio-support" target="_blank" rel="noopener">ESPHome 2026.11 — OpenThread Border Router + USB Audio</a></div>
+          <div class="r-desc">Matter Alpha — ข่าว ESPHome version ล่าสุด</div>
+        </div>
+      </li>
+      <li>
+        <span class="r-icon">📡</span>
+        <div>
+          <div><a href="https://esphome.io/changelog/2026.5.0/" target="_blank" rel="noopener">ESPHome 2026.5.0 Changelog — Native Zigbee H2</a></div>
+          <div class="r-desc">ESPHome official — Zigbee binary sensor component สำหรับ H2 และ C6</div>
+        </div>
+      </li>
+      <li>
+        <span class="r-icon">🏭</span>
+        <div>
+          <div><a href="https://github.com/SwingPlayer/ESP32-Industrial-Gateway" target="_blank" rel="noopener">ESP32-Industrial-Gateway (GitHub)</a></div>
+          <div class="r-desc">ESP32-S3 Modbus RTU → MQTT protocol converter, Flask dashboard</div>
+        </div>
+      </li>
+      <li>
+        <span class="r-icon">📳</span>
+        <div>
+          <div><a href="https://github.com/Rohannargundkar/Industrial-Monitoring" target="_blank" rel="noopener">Industrial-Monitoring (GitHub)</a></div>
+          <div class="r-desc">ESP32 + ADXL345 + INA219 + FFT/RMS analysis — normal/warning/danger classification</div>
+        </div>
+      </li>
+      <li>
+        <span class="r-icon">🌾</span>
+        <div>
+          <div><a href="https://scholarbro.com/p/43211-implementation-of-an-esp32-based-esp-now-node-network-for-smart-agricu" target="_blank" rel="noopener">ESP-NOW Node Network for Smart Agriculture (2026)</a></div>
+          <div class="r-desc">งานวิจัย multi-node ESP-NOW mesh สำหรับชลประทานอัจฉริยะ</div>
+        </div>
+      </li>
+      <li>
+        <span class="r-icon">⚡</span>
+        <div>
+          <div><a href="https://developer.espressif.com/tags/esp32-p4/" target="_blank" rel="noopener">Espressif Developer Blog — ESP32-P4 Series</a></div>
+          <div class="r-desc">AES67 audio-over-IP, CoreMark benchmarks, P4 technical deep-dives</div>
+        </div>
+      </li>
+      <li>
+        <span class="r-icon">🔋</span>
+        <div>
+          <div><a href="https://circuitdigest.com/news/this-diy-home-assistant-remote-runs-an-esp32-h2-over-zigbee-for-about-4-months-a-charge" target="_blank" rel="noopener">DIY ESP32-H2 Zigbee Sensor — 4 months on CR2032</a></div>
+          <div class="r-desc">CircuitDigest — 0.42 mA standby, universal control-panel PCB design</div>
+        </div>
+      </li>
+    </ul>
+  </section>
+
+  <!-- Summary Box -->
+  <div class="summary-box">
+    <h2>💡 สรุปประเด็นสำคัญของวันที่ 1 ธันวาคม 2026</h2>
+    <p>เดือนธันวาคม 2026 ecosystem ESP32 ก้าวเข้าสู่ยุคใหม่: ESP-IDF 6.0 นำ AI-first development ด้วย MCP server built-in, Matter/Thread/Zigbee กำลัง converge บน ESP32 chip ตระกูลเดียวกัน, ESP32-P4 ขยายตลาดไปสู่ professional audio และ industrial applications ส่วนเกษตรกรรมอัจฉริยะด้วย ESP-NOW mesh กำลังเป็นทางเลือกที่ประหยัดและพึ่งพาตัวเองได้สำหรับพื้นที่ห่างไกล</p>
+  </div>
+
+</main>
+
+<footer>
+  <p>สร้างโดย AI Research Bot — 1 ธันวาคม 2026</p>
+  <p style="margin-top: 0.4rem;">แหล่งข้อมูล: <a href="https://developer.espressif.com">Espressif Developer Blog</a> · <a href="https://esphome.io">ESPHome</a> · <a href="https://github.com">GitHub</a> · <a href="https://www.matteralpha.com">Matter Alpha</a></p>
+</footer>
+
+</body>
+</html>
