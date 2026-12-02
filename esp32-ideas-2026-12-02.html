@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESP32 & Sensor Innovations — 2 ธันวาคม 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,300;0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Sarabun', sans-serif; background: #0f172a; color: #e2e8f0; line-height: 1.8; }
+
+  /* Header */
+  header {
+    background: linear-gradient(135deg, #1e1b4b 0%, #312e81 40%, #1e3a5f 100%);
+    padding: 2.5rem 1rem 2rem;
+    text-align: center;
+    border-bottom: 1px solid #334155;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 50% 0%, rgba(99,102,241,0.25) 0%, transparent 70%);
+  }
+  .header-badge {
+    display: inline-block;
+    background: rgba(99,102,241,0.2);
+    border: 1px solid rgba(99,102,241,0.5);
+    color: #a5b4fc;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.3rem 1rem;
+    border-radius: 999px;
+    margin-bottom: 1rem;
+  }
+  header h1 {
+    font-size: clamp(1.5rem, 4vw, 2.4rem);
+    font-weight: 700;
+    color: #f8fafc;
+    position: relative;
+    text-shadow: 0 2px 20px rgba(99,102,241,0.4);
+  }
+  header .sub {
+    color: #94a3b8;
+    font-size: 0.95rem;
+    margin-top: 0.5rem;
+    position: relative;
+  }
+  .header-stats {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    margin-top: 1.5rem;
+    flex-wrap: wrap;
+    position: relative;
+  }
+  .stat { text-align: center; }
+  .stat-num { font-size: 1.6rem; font-weight: 700; color: #818cf8; }
+  .stat-label { font-size: 0.75rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.08em; }
+
+  /* Layout */
+  main { max-width: 1200px; margin: 0 auto; padding: 2rem 1rem 4rem; }
+
+  /* Section */
+  .section-header {
+    display: flex; align-items: center; gap: 0.75rem;
+    margin: 2.5rem 0 1.2rem;
+  }
+  .section-header h2 {
+    font-size: 1.25rem; font-weight: 700; color: #f1f5f9;
+  }
+  .section-icon {
+    width: 2rem; height: 2rem; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem; flex-shrink: 0;
+  }
+  .icon-indigo { background: rgba(99,102,241,0.2); color: #818cf8; }
+  .icon-emerald { background: rgba(16,185,129,0.15); color: #34d399; }
+  .icon-amber { background: rgba(245,158,11,0.15); color: #fbbf24; }
+  .icon-sky { background: rgba(14,165,233,0.15); color: #38bdf8; }
+  .icon-rose { background: rgba(244,63,94,0.15); color: #fb7185; }
+  .divider {
+    flex: 1; height: 1px;
+    background: linear-gradient(90deg, #334155, transparent);
+  }
+
+  /* Cards grid */
+  .grid { display: grid; gap: 1rem; }
+  .grid-2 { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+  .grid-3 { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+
+  .card {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    padding: 1.2rem;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .card:hover { border-color: #4f46e5; transform: translateY(-2px); }
+  .card h3 { font-size: 1rem; font-weight: 700; line-height: 1.4; margin-bottom: 0.5rem; }
+  .card p { font-size: 0.88rem; color: #94a3b8; line-height: 1.7; }
+
+  /* Tag pills */
+  .tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.75rem; }
+  .tag {
+    font-size: 0.7rem; font-weight: 600; padding: 0.2rem 0.6rem;
+    border-radius: 999px; letter-spacing: 0.04em;
+  }
+  .tag-indigo { background: rgba(99,102,241,0.15); color: #a5b4fc; border: 1px solid rgba(99,102,241,0.3); }
+  .tag-green  { background: rgba(16,185,129,0.12); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.3); }
+  .tag-amber  { background: rgba(245,158,11,0.12); color: #fcd34d; border: 1px solid rgba(245,158,11,0.3); }
+  .tag-sky    { background: rgba(14,165,233,0.12); color: #7dd3fc; border: 1px solid rgba(14,165,233,0.3); }
+  .tag-rose   { background: rgba(244,63,94,0.12);  color: #fda4af; border: 1px solid rgba(244,63,94,0.3); }
+  .tag-violet { background: rgba(139,92,246,0.12); color: #c4b5fd; border: 1px solid rgba(139,92,246,0.3); }
+
+  /* Highlight / wide card */
+  .card-highlight {
+    background: linear-gradient(135deg, #1e1b4b 0%, #1e293b 100%);
+    border: 1px solid #4338ca;
+    border-radius: 14px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+  }
+  .card-highlight h2 { font-size: 1.15rem; font-weight: 700; color: #c7d2fe; margin-bottom: 0.4rem; }
+  .card-highlight h3 { font-size: 1rem; font-weight: 700; color: #e0e7ff; margin: 1rem 0 0.4rem; }
+  .card-highlight p  { font-size: 0.88rem; color: #94a3b8; line-height: 1.7; }
+  .card-highlight ul { list-style: none; padding: 0; }
+  .card-highlight ul li {
+    padding: 0.3rem 0 0.3rem 1.4rem;
+    position: relative;
+    font-size: 0.88rem;
+    color: #94a3b8;
+    line-height: 1.6;
+  }
+  .card-highlight ul li::before {
+    content: '→';
+    position: absolute; left: 0;
+    color: #818cf8;
+  }
+
+  /* Project cards */
+  .project-card {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-left: 4px solid #4f46e5;
+    border-radius: 12px;
+    padding: 1.2rem 1.2rem 1.2rem 1.3rem;
+  }
+  .project-card.green  { border-left-color: #10b981; }
+  .project-card.amber  { border-left-color: #f59e0b; }
+  .project-card.sky    { border-left-color: #0ea5e9; }
+  .project-card.rose   { border-left-color: #f43f5e; }
+  .project-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 0.4rem; }
+  .project-card p  { font-size: 0.87rem; color: #94a3b8; line-height: 1.7; }
+  .difficulty {
+    display: inline-flex; align-items: center; gap: 0.3rem;
+    font-size: 0.72rem; font-weight: 600;
+    padding: 0.2rem 0.6rem; border-radius: 6px;
+    margin-top: 0.6rem;
+  }
+  .diff-easy   { background: rgba(16,185,129,0.12); color: #34d399; }
+  .diff-medium { background: rgba(245,158,11,0.12); color: #fbbf24; }
+  .diff-hard   { background: rgba(244,63,94,0.12);  color: #fb7185; }
+
+  /* Sensor table */
+  .sensor-card {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    padding: 1.1rem;
+    display: flex; flex-direction: column; gap: 0.4rem;
+  }
+  .sensor-name { font-size: 1rem; font-weight: 700; color: #f1f5f9; }
+  .sensor-desc { font-size: 0.84rem; color: #94a3b8; }
+  .sensor-spec { font-size: 0.78rem; color: #64748b; }
+  .sensor-price {
+    font-size: 0.8rem; font-weight: 600; color: #34d399;
+    margin-top: auto; padding-top: 0.4rem;
+  }
+
+  /* Code block */
+  .code-wrap {
+    background: #0f172a;
+    border: 1px solid #1e3a5f;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 0.75rem;
+  }
+  .code-header {
+    background: #1e293b;
+    padding: 0.5rem 1rem;
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid #334155;
+  }
+  .code-label { font-size: 0.75rem; font-weight: 700; color: #94a3b8; letter-spacing: 0.06em; }
+  .code-lang  { font-size: 0.7rem; color: #818cf8; background: rgba(99,102,241,0.15); padding: 0.15rem 0.5rem; border-radius: 4px; }
+  pre {
+    padding: 1rem;
+    overflow-x: auto;
+    font-size: 0.78rem;
+    line-height: 1.6;
+    color: #cbd5e1;
+  }
+  pre .kw  { color: #818cf8; }
+  pre .str { color: #34d399; }
+  pre .cmt { color: #475569; font-style: italic; }
+  pre .num { color: #fbbf24; }
+  pre .fn  { color: #38bdf8; }
+
+  /* Resource links */
+  .resource-link {
+    display: flex; align-items: flex-start; gap: 1rem;
+    background: #1e293b; border: 1px solid #334155;
+    border-radius: 10px; padding: 0.9rem 1rem;
+    text-decoration: none; color: inherit;
+    transition: border-color 0.2s;
+  }
+  .resource-link:hover { border-color: #4f46e5; }
+  .resource-icon {
+    width: 2.2rem; height: 2.2rem; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem; flex-shrink: 0;
+    background: rgba(99,102,241,0.15);
+  }
+  .resource-title { font-size: 0.9rem; font-weight: 700; color: #e2e8f0; }
+  .resource-url   { font-size: 0.75rem; color: #64748b; }
+
+  /* Summary box */
+  .summary-box {
+    background: linear-gradient(135deg, #0f2027, #1e3a5f);
+    border: 1px solid #1e40af;
+    border-radius: 14px;
+    padding: 1.5rem;
+    margin-top: 2.5rem;
+  }
+  .summary-box h3 { font-size: 1.1rem; font-weight: 700; color: #93c5fd; margin-bottom: 0.8rem; }
+  .summary-box p  { font-size: 0.9rem; color: #94a3b8; line-height: 1.8; }
+  .summary-box ul { list-style: none; padding: 0; margin-top: 0.6rem; }
+  .summary-box ul li {
+    padding: 0.25rem 0 0.25rem 1.4rem;
+    position: relative;
+    font-size: 0.87rem;
+    color: #94a3b8;
+  }
+  .summary-box ul li::before { content: '✦'; position: absolute; left: 0; color: #3b82f6; font-size: 0.6rem; top: 0.55rem; }
+
+  /* Footer */
+  footer {
+    background: #0f172a;
+    border-top: 1px solid #1e293b;
+    padding: 1.5rem 1rem;
+    text-align: center;
+    color: #475569;
+    font-size: 0.8rem;
+    line-height: 2;
+  }
+  footer strong { color: #64748b; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-badge">Daily ESP32 Research Digest</div>
+  <h1>⚡ ESP32 & Sensor Innovations</h1>
+  <p class="sub">2 ธันวาคม 2026 &nbsp;|&nbsp; โฟกัส: TinyML · Smart Energy · CAN Bus · Air Quality</p>
+  <div class="header-stats">
+    <div class="stat"><div class="stat-num">5</div><div class="stat-label">ไอเดียโปรเจกต์</div></div>
+    <div class="stat"><div class="stat-num">4</div><div class="stat-label">Sensors ใหม่</div></div>
+    <div class="stat"><div class="stat-num">3</div><div class="stat-label">Code Snippets</div></div>
+    <div class="stat"><div class="stat-num">6</div><div class="stat-label">แหล่งข้อมูล</div></div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ===== SECTION 1: INNOVATIONS ===== -->
+  <div class="section-header">
+    <div class="section-icon icon-indigo">🔬</div>
+    <h2>นวัตกรรมและข่าวสารล่าสุด</h2>
+    <div class="divider"></div>
+  </div>
+
+  <div class="card-highlight">
+    <h2>🤖 TinyML สู่ Tiny Language Models — State of Edge AI 2026</h2>
+    <p>บทความ <em>"From TinyML to Tiny Language Models"</em> โดย Derek Molloy (2026) สรุปภาพรวม Edge AI ที่เปลี่ยนไปอย่างมาก: อุปกรณ์ขนาดเล็กอย่าง ESP32-S3 ไม่ได้แค่รัน Classification Model แล้ว แต่กำลังรัน Tiny LLM บน Neural Accelerator รุ่นใหม่</p>
+    <h3>สิ่งที่เปลี่ยนแปลงในปี 2026</h3>
+    <ul>
+      <li><strong>ESP-DL Framework ของ Espressif</strong> รองรับ Quantized Neural Net บน ESP32-S3 ตั้งแต่ Image Classification, Keyword Spotting, IMU Anomaly Detection</li>
+      <li><strong>Neural Accelerator ใหม่</strong> บนชิปรุ่นล่าสุดทำให้ Inference เร็วขึ้น 3–5x โดยไม่เพิ่ม power consumption</li>
+      <li><strong>Federated Learning</strong> เริ่มถูกนำมาใช้จริงในระบบ IoT เพื่อ train model บน edge โดยไม่ส่งข้อมูลขึ้น cloud</li>
+      <li><strong>Edge Impulse 2026</strong> เพิ่ม FOMO-AD (Anomaly Detection) และ Vision Transformer mini สำหรับบอร์ด PSRAM 8MB+</li>
+    </ul>
+
+    <h3>ทำไม ESP32-S3 ถึงเป็น Edge AI MCU ที่นิยมที่สุด</h3>
+    <ul>
+      <li>Vector instruction extensions (PIE) สำหรับเร่ง Neural Net inference</li>
+      <li>PSRAM ถึง 8MB — เพียงพอสำหรับ Image Buffer + Model Weight</li>
+      <li>XIAO ESP32S3 Sense มีกล้อง + ไมโครโฟน + slot สำหรับ microSD ในบอร์ดเดียวราคา ~$15</li>
+      <li>Community ใหญ่: Edge Impulse, EloquentESP32cam, ESP-DL ล้วน support ESP32-S3</li>
+    </ul>
+    <div class="tags">
+      <span class="tag tag-indigo">ESP32-S3</span>
+      <span class="tag tag-violet">TinyML</span>
+      <span class="tag tag-sky">Edge AI</span>
+      <span class="tag tag-green">ESP-DL</span>
+      <span class="tag tag-amber">Edge Impulse</span>
+    </div>
+  </div>
+
+  <div class="grid grid-2">
+    <div class="card">
+      <h3>⚡ PowerWatch Pro — Smart Energy Monitor</h3>
+      <p>โปรเจกต์ Hackster.io ที่ใช้ ESP32 + SCT-013 Current Transformer + ZMPT101B Voltage Sensor วัด Active Power, Power Factor, Frequency แบบ Real-time ส่งข้อมูลผ่าน WebSocket ไปยัง Firebase Dashboard</p>
+      <div class="tags">
+        <span class="tag tag-amber">SCT-013</span>
+        <span class="tag tag-sky">Firebase</span>
+        <span class="tag tag-green">ZMPT101B</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>🚗 WiCAN Pro — ESP32-S3 OBD-II Smart Adapter</h3>
+      <p>WiCAN รุ่นใหม่ใช้ ESP32-S3 แทน ESP32-C3 เพื่อรองรับ CAN-FD + Wi-Fi 4 พร้อม integrate กับ Home Assistant ผ่าน MQTT อ่านข้อมูลรถยนต์ เช่น RPM, Speed, Coolant Temp, Battery SOC แบบ Wireless</p>
+      <div class="tags">
+        <span class="tag tag-indigo">ESP32-S3</span>
+        <span class="tag tag-amber">CAN Bus</span>
+        <span class="tag tag-sky">OBD-II</span>
+        <span class="tag tag-violet">Home Assistant</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>🌫️ CanAirIO — Low-Cost Air Quality Network</h3>
+      <p>โปรเจกต์ Open Source ระดับ Community ที่ใช้ ESP32 + Plantower PMS5003/PMSA003 สร้างเครือข่าย sensor ชุมชนแบบ Crowdsourced รายงาน PM2.5, PM10 แบบ Real-time โดยไม่ต้องบัดกรีแม้แต่จุดเดียว</p>
+      <div class="tags">
+        <span class="tag tag-green">PMS5003</span>
+        <span class="tag tag-sky">Open Source</span>
+        <span class="tag tag-amber">Crowdsourced</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>🔍 FOMO Object Detection — CircuitDigest Cloud API</h3>
+      <p>แนวทางใหม่ปี 2026: ไม่ต้อง Train Model เอง ใช้ CircuitDigest Cloud Object Detection API กับ ESP32-CAM ส่งภาพขึ้น Cloud แล้วรับ Label + Bounding Box กลับมาใน Serial Monitor ใน &lt;500ms</p>
+      <div class="tags">
+        <span class="tag tag-indigo">ESP32-CAM</span>
+        <span class="tag tag-violet">FOMO</span>
+        <span class="tag tag-sky">Cloud API</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SECTION 2: PROJECTS ===== -->
+  <div class="section-header">
+    <div class="section-icon icon-emerald">💡</div>
+    <h2>ไอเดียโปรเจกต์ที่น่าสร้าง</h2>
+    <div class="divider"></div>
+  </div>
+
+  <div class="grid grid-2">
+
+    <div class="project-card">
+      <h3>🔌 Smart Home Energy Monitor ด้วย PZEM-004T + MQTT</h3>
+      <p>ต่อ PZEM-004T เข้ากับ ESP32 ผ่าน UART เพื่ออ่าน Voltage, Current, Active Power, Energy (kWh), Power Factor และ Frequency จาก CT Clamp รอบสายไฟ ส่งค่าทุก 10 วินาทีผ่าน MQTT ไปยัง Home Assistant หรือ Grafana Dashboard แจ้งเตือนเมื่อ Power &gt; 2000W</p>
+      <p style="margin-top:0.5rem; font-size:0.84rem;"><strong style="color:#e2e8f0;">Hardware:</strong> ESP32-C3, PZEM-004T, CT Clamp 100A/50mA, Level Shifter</p>
+      <div class="difficulty diff-medium">⚙️ ระดับกลาง</div>
+      <div class="tags" style="margin-top:0.5rem;">
+        <span class="tag tag-amber">PZEM-004T</span>
+        <span class="tag tag-sky">MQTT</span>
+        <span class="tag tag-violet">Home Assistant</span>
+      </div>
+    </div>
+
+    <div class="project-card amber">
+      <h3>🌫️ Portable Air Quality Station — PM2.5 + TVOC + CO2</h3>
+      <p>สถานีตรวจวัดคุณภาพอากาศแบบพกพาที่รวม Plantower PMSA003I (PM1/2.5/10), SGP41 (TVOC + NOx Index) และ SCD41 (CO2 แท้ NDIR) บน ESP32-S3 แสดงผลบน OLED + ส่ง InfluxDB ผ่าน Wi-Fi ใช้พลังงานจาก LiPo + TP4056 ใส่ case กันฝุ่น IP54</p>
+      <p style="margin-top:0.5rem; font-size:0.84rem;"><strong style="color:#e2e8f0;">Hardware:</strong> XIAO ESP32S3, PMSA003I, SGP41, SCD41, 128x64 OLED</p>
+      <div class="difficulty diff-medium">⚙️ ระดับกลาง</div>
+      <div class="tags" style="margin-top:0.5rem;">
+        <span class="tag tag-green">PMSA003I</span>
+        <span class="tag tag-indigo">SGP41</span>
+        <span class="tag tag-amber">SCD41</span>
+      </div>
+    </div>
+
+    <div class="project-card sky">
+      <h3>📷 FOMO Security Camera — On-Device Person Detection</h3>
+      <p>ใช้ XIAO ESP32S3 Sense + Edge Impulse FOMO Model ตรวจจับคน/สัตว์เลี้ยงโดยไม่ต้องพึ่ง Cloud Inference Model ขนาด ~50KB ทำงานที่ &lt;5fps บน PSRAMless mode แจ้งเตือนผ่าน LINE Notify เมื่อ Confidence &gt; 70% บันทึก Thumbnail ลง microSD อัตโนมัติ</p>
+      <p style="margin-top:0.5rem; font-size:0.84rem;"><strong style="color:#e2e8f0;">Hardware:</strong> XIAO ESP32S3 Sense, microSD Card, 5V PIR (pre-trigger)</p>
+      <div class="difficulty diff-hard">🔥 ระดับสูง</div>
+      <div class="tags" style="margin-top:0.5rem;">
+        <span class="tag tag-violet">FOMO</span>
+        <span class="tag tag-sky">Edge Impulse</span>
+        <span class="tag tag-indigo">TinyML</span>
+      </div>
+    </div>
+
+    <div class="project-card rose">
+      <h3>🚗 OBD-II Wireless Dashboard ด้วย WiCAN + ESP32</h3>
+      <p>ใช้ WiCAN (ESP32-C3/S3 + CAN Transceiver) ต่อกับพอร์ต OBD-II ของรถยนต์ อ่าน PID: RPM, Vehicle Speed, Coolant Temp, Throttle Position, Fuel Level ส่งผ่าน MQTT ไปยัง Raspberry Pi หรือ MQTT Broker แสดงผลบน Gauge Dashboard ด้วย Node-RED</p>
+      <p style="margin-top:0.5rem; font-size:0.84rem;"><strong style="color:#e2e8f0;">Hardware:</strong> WiCAN / ESP32 + SN65HVD230 + OBD-II Connector</p>
+      <div class="difficulty diff-medium">⚙️ ระดับกลาง</div>
+      <div class="tags" style="margin-top:0.5rem;">
+        <span class="tag tag-amber">OBD-II</span>
+        <span class="tag tag-sky">CAN Bus</span>
+        <span class="tag tag-green">Node-RED</span>
+      </div>
+    </div>
+
+    <div class="project-card green">
+      <h3>🏭 Industrial AI Anomaly Detector — ESP32-S3 + Vibration</h3>
+      <p>ต่อยอดจาก Predictive Maintenance แบบ FFT ด้วยการใช้ Edge Impulse Spectral Analysis + Anomaly Detection (K-Means) Train Model จาก Vibration Signature ปกติ 100+ ตัวอย่าง Deploy ลง ESP32-S3 แจ้งเตือนผ่าน MQTT เมื่อ Anomaly Score เกิน Threshold โดยไม่ต้องส่ง Raw FFT ขึ้น Cloud</p>
+      <p style="margin-top:0.5rem; font-size:0.84rem;"><strong style="color:#e2e8f0;">Hardware:</strong> ESP32-S3, MPU6050 / ADXL355, Edge Impulse DSP Block</p>
+      <div class="difficulty diff-hard">🔥 ระดับสูง</div>
+      <div class="tags" style="margin-top:0.5rem;">
+        <span class="tag tag-violet">Edge Impulse</span>
+        <span class="tag tag-indigo">Anomaly Detection</span>
+        <span class="tag tag-sky">MPU6050</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ===== SECTION 3: SENSORS ===== -->
+  <div class="section-header">
+    <div class="section-icon icon-amber">🔧</div>
+    <h2>Sensors ที่เหมาะกับโปรเจกต์วันนี้</h2>
+    <div class="divider"></div>
+  </div>
+
+  <div class="grid grid-3">
+    <div class="sensor-card">
+      <div class="sensor-name">PZEM-004T v3.0</div>
+      <div class="sensor-desc">Power Energy Monitor Module — วัด V, A, W, kWh, PF, Hz ผ่าน UART/Modbus RTU</div>
+      <div class="sensor-spec">Range: 80–260Vac / 0–100A | Accuracy: ±0.5% | Interface: UART 9600bps</div>
+      <div class="tags"><span class="tag tag-amber">Power</span><span class="tag tag-sky">UART</span><span class="tag tag-green">Modbus</span></div>
+      <div class="sensor-price">~฿150–200 (eBay/AliExpress)</div>
+    </div>
+
+    <div class="sensor-card">
+      <div class="sensor-name">Plantower PMSA003I</div>
+      <div class="sensor-desc">Digital PM Sensor ขนาดกะทัดรัด พร้อม I2C Interface วัด PM1.0, PM2.5, PM10 แบบ Laser Scattering</div>
+      <div class="sensor-spec">Interface: I2C (0x12) | Voltage: 5V | Size: 38×35×12mm | Min detect: 0.3μm</div>
+      <div class="tags"><span class="tag tag-green">PM2.5</span><span class="tag tag-sky">I2C</span><span class="tag tag-indigo">Air Quality</span></div>
+      <div class="sensor-price">~฿220–280 (Mouser/LCSC)</div>
+    </div>
+
+    <div class="sensor-card">
+      <div class="sensor-name">SN65HVD230</div>
+      <div class="sensor-desc">3.3V CAN Bus Transceiver รองรับ ISO 11898 ใช้คู่กับ ESP32 TWAI Controller เชื่อม CAN Network</div>
+      <div class="sensor-spec">Supply: 3.3V | Speed: up to 1Mbps | Interface: CAN-H/L differential | Vio: 3.3V logic</div>
+      <div class="tags"><span class="tag tag-amber">CAN Bus</span><span class="tag tag-rose">Automotive</span><span class="tag tag-sky">3.3V</span></div>
+      <div class="sensor-price">~฿40–60 บาท/ตัว</div>
+    </div>
+
+    <div class="sensor-card">
+      <div class="sensor-name">Sensirion SPS30</div>
+      <div class="sensor-desc">Particulate Matter Sensor ระดับ Professional รองรับ UART + I2C, Auto-Cleaning Fan ภายใน calibrated</div>
+      <div class="sensor-spec">Mass Conc. range: 0–1000 μg/m³ | Accuracy: ±10% @ PM2.5 | Lifetime: &gt;8 years | UART/I2C</div>
+      <div class="tags"><span class="tag tag-green">PM2.5</span><span class="tag tag-indigo">Sensirion</span><span class="tag tag-violet">Professional</span></div>
+      <div class="sensor-price">~฿800–1,200 (Mouser)</div>
+    </div>
+  </div>
+
+  <!-- ===== SECTION 4: CODE SNIPPETS ===== -->
+  <div class="section-header">
+    <div class="section-icon icon-sky">💻</div>
+    <h2>Code Snippets — เอาไปใช้ได้จริง</h2>
+    <div class="divider"></div>
+  </div>
+
+  <div class="grid grid-2">
+
+    <div>
+      <div class="card-highlight" style="margin-bottom:0;">
+        <h2>PZEM-004T — อ่าน Power Data ผ่าน SoftwareSerial</h2>
+        <p>ใช้ library <code>PZEM004Tv30</code> อ่านค่า Power Metering ทั้งหมดในไม่กี่บรรทัด</p>
+      </div>
+      <div class="code-wrap">
+        <div class="code-header">
+          <span class="code-label">PZEM-004T Power Monitor</span>
+          <span class="code-lang">C++ / Arduino</span>
+        </div>
+        <pre>
+<span class="kw">#include</span> <span class="str">&lt;PZEM004Tv30.h&gt;</span>
+<span class="cmt">// TX=GPIO17, RX=GPIO16</span>
+PZEM004Tv30 pzem(<span class="str">&amp;Serial2</span>, <span class="num">16</span>, <span class="num">17</span>);
+
+<span class="kw">void</span> <span class="fn">loop</span>() {
+  <span class="kw">float</span> voltage  = pzem.<span class="fn">voltage</span>();
+  <span class="kw">float</span> current  = pzem.<span class="fn">current</span>();
+  <span class="kw">float</span> power    = pzem.<span class="fn">power</span>();
+  <span class="kw">float</span> energy   = pzem.<span class="fn">energy</span>();
+  <span class="kw">float</span> freq     = pzem.<span class="fn">frequency</span>();
+  <span class="kw">float</span> pf       = pzem.<span class="fn">pf</span>();
+
+  <span class="kw">if</span> (!isnan(voltage)) {
+    Serial.<span class="fn">printf</span>(<span class="str">"V:%.1f I:%.3f W:%.1f kWh:%.3f\n"</span>,
+                 voltage, current, power, energy);
+    <span class="cmt">// ส่ง MQTT</span>
+    client.<span class="fn">publish</span>(<span class="str">"home/energy"</span>,
+      String(power).<span class="fn">c_str</span>());
+  }
+  <span class="fn">delay</span>(<span class="num">10000</span>);
+}</pre>
+      </div>
+    </div>
+
+    <div>
+      <div class="card-highlight" style="margin-bottom:0;">
+        <h2>PMSA003I — อ่าน PM2.5 ผ่าน I2C (Adafruit Library)</h2>
+        <p>ใช้ Adafruit PM25 AQI Sensor library รองรับทั้ง UART และ I2C</p>
+      </div>
+      <div class="code-wrap">
+        <div class="code-header">
+          <span class="code-label">PM2.5 Air Quality Sensor</span>
+          <span class="code-lang">C++ / Arduino</span>
+        </div>
+        <pre>
+<span class="kw">#include</span> <span class="str">&lt;Adafruit_PM25AQI.h&gt;</span>
+<span class="kw">#include</span> <span class="str">&lt;Wire.h&gt;</span>
+
+Adafruit_PM25AQI aqi;
+
+<span class="kw">void</span> <span class="fn">setup</span>() {
+  Wire.<span class="fn">begin</span>();
+  <span class="kw">if</span> (!aqi.<span class="fn">begin_I2C</span>()) {
+    Serial.<span class="fn">println</span>(<span class="str">"Sensor not found!"</span>);
+    <span class="kw">while</span>(<span class="num">1</span>);
+  }
+}
+
+<span class="kw">void</span> <span class="fn">loop</span>() {
+  PM25_AQI_Data data;
+  <span class="kw">if</span> (aqi.<span class="fn">read</span>(&data)) {
+    Serial.<span class="fn">printf</span>(
+      <span class="str">"PM1.0=%d PM2.5=%d PM10=%d μg/m³\n"</span>,
+      data.pm10_standard,
+      data.pm25_standard,
+      data.pm100_standard
+    );
+    <span class="cmt">// AQI calculation</span>
+    <span class="kw">int</span> pm25 = data.pm25_standard;
+    String aqi_level =
+      pm25 &lt; <span class="num">12</span>  ? <span class="str">"Good"</span>    :
+      pm25 &lt; <span class="num">35</span>  ? <span class="str">"Moderate"</span> :
+      pm25 &lt; <span class="num">55</span>  ? <span class="str">"Unhealthy"</span>:
+                   <span class="str">"Hazardous"</span>;
+  }
+  <span class="fn">delay</span>(<span class="num">30000</span>);
+}</pre>
+      </div>
+    </div>
+
+    <div style="grid-column: 1 / -1;">
+      <div class="card-highlight" style="margin-bottom:0;">
+        <h2>ESP32 TWAI (CAN) — อ่าน OBD-II PID ผ่าน SN65HVD230</h2>
+        <p>ESP32 มี built-in TWAI Controller (CAN 2.0B) ใช้ร่วมกับ SN65HVD230 Transceiver 3.3V ส่ง OBD-II Request Frame และรับ Response</p>
+      </div>
+      <div class="code-wrap">
+        <div class="code-header">
+          <span class="code-label">OBD-II via CAN / TWAI</span>
+          <span class="code-lang">C++ / ESP-IDF / Arduino</span>
+        </div>
+        <pre>
+<span class="kw">#include</span> <span class="str">"driver/twai.h"</span>
+
+<span class="kw">void</span> <span class="fn">setup</span>() {
+  twai_general_config_t g_config =
+    TWAI_GENERAL_CONFIG_DEFAULT(
+      (gpio_num_t)<span class="num">5</span>,  <span class="cmt">// TX → SN65HVD230 D</span>
+      (gpio_num_t)<span class="num">4</span>,  <span class="cmt">// RX ← SN65HVD230 R</span>
+      TWAI_MODE_NORMAL);
+  twai_timing_config_t t_config =
+    TWAI_TIMING_CONFIG_500KBITS(); <span class="cmt">// OBD-II standard</span>
+  twai_filter_config_t f_config =
+    TWAI_FILTER_CONFIG_ACCEPT_ALL();
+  twai_driver_install(&g_config, &t_config, &f_config);
+  twai_start();
+}
+
+<span class="kw">void</span> <span class="fn">requestRPM</span>() {
+  <span class="cmt">// PID 0x0C = Engine RPM</span>
+  twai_message_t msg = {
+    .flags = <span class="num">0</span>,
+    .identifier = <span class="num">0x7DF</span>,  <span class="cmt">// Broadcast OBD-II</span>
+    .data_length_code = <span class="num">8</span>,
+    .data = {<span class="num">0x02</span>, <span class="num">0x01</span>, <span class="num">0x0C</span>, <span class="num">0x55</span>,
+             <span class="num">0x55</span>, <span class="num">0x55</span>, <span class="num">0x55</span>, <span class="num">0x55</span>}
+  };
+  twai_transmit(&msg, pdMS_TO_TICKS(<span class="num">100</span>));
+
+  twai_message_t rx;
+  <span class="kw">if</span>(twai_receive(&rx, pdMS_TO_TICKS(<span class="num">200</span>)) == ESP_OK) {
+    <span class="kw">uint16_t</span> rpm = ((rx.data[<span class="num">3</span>] * <span class="num">256</span>) +
+                     rx.data[<span class="num">4</span>]) / <span class="num">4</span>;
+    Serial.<span class="fn">printf</span>(<span class="str">"RPM: %d\n"</span>, rpm);
+  }
+}</pre>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ===== SECTION 5: RESOURCES ===== -->
+  <div class="section-header">
+    <div class="section-icon icon-rose">🔗</div>
+    <h2>แหล่งข้อมูลและลิงก์อ้างอิง</h2>
+    <div class="divider"></div>
+  </div>
+
+  <div class="grid grid-2">
+    <a href="https://developer.espressif.com/tags/edge-ai/" class="resource-link" target="_blank">
+      <div class="resource-icon">🤖</div>
+      <div>
+        <div class="resource-title">Espressif Edge AI — Official Blog</div>
+        <div class="resource-url">developer.espressif.com/tags/edge-ai</div>
+      </div>
+    </a>
+
+    <a href="https://openelab.io/da/blogs/learn/esp32-s3-tinyml-image-audio-sensor-models" class="resource-link" target="_blank">
+      <div class="resource-icon">📚</div>
+      <div>
+        <div class="resource-title">ESP32-S3 TinyML Guide: Image, Audio & Sensor</div>
+        <div class="resource-url">openelab.io — ESP32-S3 TinyML Guide</div>
+      </div>
+    </a>
+
+    <a href="https://www.hackster.io/haribala785/powerwatch-pro-esp32-smart-energy-monitoring-system-4c4105" class="resource-link" target="_blank">
+      <div class="resource-icon">⚡</div>
+      <div>
+        <div class="resource-title">PowerWatch Pro — ESP32 Smart Energy Monitor</div>
+        <div class="resource-url">hackster.io — PowerWatch Pro Project</div>
+      </div>
+    </a>
+
+    <a href="https://linuxgizmos.com/esp32-s3-based-wican-pro-an-obd-scanner-for-vehicle-diagnostics-and-home-assistant-integration/" class="resource-link" target="_blank">
+      <div class="resource-icon">🚗</div>
+      <div>
+        <div class="resource-title">WiCAN Pro — ESP32-S3 OBD Scanner + Home Assistant</div>
+        <div class="resource-url">linuxgizmos.com — WiCAN Pro Review</div>
+      </div>
+    </a>
+
+    <a href="https://github.com/meatpiHQ/wican-fw" class="resource-link" target="_blank">
+      <div class="resource-icon">🔧</div>
+      <div>
+        <div class="resource-title">WiCAN Firmware — Open Source CAN/OBD Gateway</div>
+        <div class="resource-url">github.com/meatpiHQ/wican-fw</div>
+      </div>
+    </a>
+
+    <a href="https://www.hackster.io/canairio/build-low-cost-air-quality-sensor-canairio-without-soldering-d87494" class="resource-link" target="_blank">
+      <div class="resource-icon">🌫️</div>
+      <div>
+        <div class="resource-title">CanAirIO — Build Low-Cost Air Quality Sensor</div>
+        <div class="resource-url">hackster.io — CanAirIO No-Solder Build</div>
+      </div>
+    </a>
+  </div>
+
+  <!-- Summary -->
+  <div class="summary-box">
+    <h3>💡 สรุปประเด็นสำคัญของวันที่ 2 ธันวาคม 2026</h3>
+    <p>วันนี้เน้น 4 แนวทางที่กำลังได้รับความนิยมในโลก ESP32 IoT:</p>
+    <ul>
+      <li><strong>TinyML / Edge AI</strong> — ESP32-S3 กลายเป็นแพลตฟอร์ม Edge AI ระดับ Hobbyist ที่สมบูรณ์แบบที่สุด ด้วย ESP-DL, Edge Impulse และ FOMO Model ที่รันได้บน PSRAM น้อยกว่า 200KB</li>
+      <li><strong>Smart Energy Monitoring</strong> — PZEM-004T ยังคงเป็น sensor ที่คุ้มค่าที่สุดสำหรับ Home Energy Monitor ผสมกับ Home Assistant ผ่าน MQTT ได้ทันที</li>
+      <li><strong>CAN Bus / OBD-II</strong> — ESP32's built-in TWAI + SN65HVD230 Transceiver ราคา ~60 บาท ทำให้สร้าง OBD-II Wireless Dashboard ได้ง่ายขึ้นมาก WiCAN เป็น reference design ที่ดีที่สุด</li>
+      <li><strong>Air Quality Network</strong> — PMSA003I (I2C) + SGP41 + SCD41 รวมกันสร้าง 3-in-1 Environmental Monitor ที่ครอบคลุม PM, TVOC และ CO2 ในบอร์ดเดียวได้</li>
+    </ul>
+  </div>
+
+</main>
+
+<footer>
+  <strong>ESP32 & Sensor Innovations Daily Digest</strong><br>
+  สร้างโดย AI Research Agent &nbsp;|&nbsp; 2 ธันวาคม 2026<br>
+  แหล่งข้อมูล: Espressif Developer Blog, Hackster.io, Edge Impulse, LinuxGizmos, CanAirIO, WiCAN GitHub<br>
+  <span style="color:#334155;">เนื้อหาสำหรับการศึกษาและแรงบันดาลใจในการสร้าง IoT Projects เท่านั้น</span>
+</footer>
+
+</body>
+</html>
