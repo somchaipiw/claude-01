@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESP32 & Sensor Innovations — 3 ธันวาคม 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,300;0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-primary: #0a0f1e;
+    --bg-secondary: #111827;
+    --bg-card: #1a2235;
+    --bg-card-hover: #1e2a3f;
+    --accent-blue: #3b82f6;
+    --accent-cyan: #06b6d4;
+    --accent-green: #10b981;
+    --accent-purple: #8b5cf6;
+    --accent-orange: #f59e0b;
+    --accent-red: #ef4444;
+    --accent-teal: #14b8a6;
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --border: #1e3a5f;
+    --border-light: #2d4a6e;
+    --tag-bg: #1e3a5f;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Sarabun', sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.8;
+    font-size: 16px;
+  }
+  /* ===== HEADER ===== */
+  header {
+    background: linear-gradient(135deg, #0d1b3e 0%, #1a1035 50%, #0d2b1f 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 2.5rem 1rem 2rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 20% 50%, rgba(59,130,246,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 50%, rgba(16,185,129,0.1) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .header-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(59,130,246,0.15);
+    border: 1px solid rgba(59,130,246,0.3);
+    border-radius: 999px;
+    padding: 0.3rem 1rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--accent-blue);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+  .header-badge::before { content: '⬡'; font-size: 1rem; }
+  header h1 {
+    font-size: clamp(1.6rem, 5vw, 2.6rem);
+    font-weight: 700;
+    background: linear-gradient(135deg, #60a5fa, #34d399, #a78bfa);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 0.5rem;
+  }
+  .header-sub {
+    color: var(--text-secondary);
+    font-size: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .header-stats {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  .stat-pill {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border-light);
+    border-radius: 999px;
+    padding: 0.3rem 0.9rem;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+  }
+  .stat-pill span { color: var(--text-primary); font-weight: 600; }
+  /* ===== NAV ===== */
+  nav {
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border);
+    padding: 0 1rem;
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    justify-content: center;
+  }
+  nav::-webkit-scrollbar { display: none; }
+  nav a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.9rem 1.1rem;
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 0.88rem;
+    font-weight: 500;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+  nav a:hover { color: var(--text-primary); border-bottom-color: var(--accent-blue); }
+  /* ===== MAIN LAYOUT ===== */
+  main { max-width: 1100px; margin: 0 auto; padding: 2rem 1rem 4rem; }
+  /* ===== SECTION HEADERS ===== */
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 2.5rem 0 1.25rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-icon {
+    width: 2.2rem;
+    height: 2.2rem;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+  .icon-blue { background: rgba(59,130,246,0.15); }
+  .icon-green { background: rgba(16,185,129,0.15); }
+  .icon-purple { background: rgba(139,92,246,0.15); }
+  .icon-orange { background: rgba(245,158,11,0.15); }
+  .section-header h2 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+  .section-header .count {
+    margin-left: auto;
+    background: var(--tag-bg);
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+  /* ===== CARDS ===== */
+  .card-grid { display: grid; gap: 1.25rem; }
+  @media (min-width: 700px) { .card-grid { grid-template-columns: 1fr 1fr; } }
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.4rem;
+    transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    border-radius: 14px 14px 0 0;
+  }
+  .card-blue::before { background: linear-gradient(90deg, var(--accent-blue), var(--accent-cyan)); }
+  .card-green::before { background: linear-gradient(90deg, var(--accent-green), var(--accent-teal)); }
+  .card-purple::before { background: linear-gradient(90deg, var(--accent-purple), var(--accent-blue)); }
+  .card-orange::before { background: linear-gradient(90deg, var(--accent-orange), var(--accent-red)); }
+  .card-teal::before { background: linear-gradient(90deg, var(--accent-teal), var(--accent-cyan)); }
+  .card:hover {
+    border-color: var(--border-light);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+  }
+  .card-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    margin-bottom: 0.9rem;
+  }
+  .card-emoji {
+    font-size: 1.5rem;
+    line-height: 1;
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+  }
+  .card h3 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.4;
+  }
+  .card-sub {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    font-weight: 400;
+  }
+  .card p {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    margin-bottom: 0.75rem;
+    line-height: 1.75;
+  }
+  .tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.75rem;
+  }
+  .tag {
+    background: var(--tag-bg);
+    border: 1px solid var(--border-light);
+    color: var(--text-secondary);
+    font-size: 0.72rem;
+    padding: 0.2rem 0.55rem;
+    border-radius: 6px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+  }
+  .tag-blue { background: rgba(59,130,246,0.1); border-color: rgba(59,130,246,0.25); color: #93c5fd; }
+  .tag-green { background: rgba(16,185,129,0.1); border-color: rgba(16,185,129,0.25); color: #6ee7b7; }
+  .tag-purple { background: rgba(139,92,246,0.1); border-color: rgba(139,92,246,0.25); color: #c4b5fd; }
+  .tag-orange { background: rgba(245,158,11,0.1); border-color: rgba(245,158,11,0.25); color: #fcd34d; }
+  .tag-teal { background: rgba(20,184,166,0.1); border-color: rgba(20,184,166,0.25); color: #5eead4; }
+  /* ===== SPEC TABLE ===== */
+  .spec-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+    margin-top: 0.5rem;
+  }
+  .spec-table th {
+    text-align: left;
+    color: var(--text-muted);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.4rem 0.75rem;
+    background: rgba(255,255,255,0.03);
+    border-bottom: 1px solid var(--border);
+  }
+  .spec-table td {
+    padding: 0.55rem 0.75rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-secondary);
+    vertical-align: top;
+  }
+  .spec-table tr:last-child td { border-bottom: none; }
+  .spec-table td:first-child { color: var(--text-primary); font-weight: 600; }
+  /* ===== PROJECT CARDS ===== */
+  .project-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.4rem;
+    margin-bottom: 1rem;
+    transition: border-color 0.2s;
+  }
+  .project-card:hover { border-color: var(--border-light); }
+  .project-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.75rem;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .project-title { font-size: 1.05rem; font-weight: 700; }
+  .difficulty {
+    font-size: 0.72rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+  }
+  .diff-beginner { background: rgba(16,185,129,0.15); color: #6ee7b7; }
+  .diff-intermediate { background: rgba(245,158,11,0.15); color: #fcd34d; }
+  .diff-advanced { background: rgba(239,68,68,0.15); color: #fca5a5; }
+  .components-box {
+    background: rgba(0,0,0,0.2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    margin: 0.75rem 0;
+  }
+  .components-box h4 {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 0.4rem;
+  }
+  .components-box ul {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+  .components-box li::before { content: '•'; color: var(--accent-cyan); margin-right: 0.3rem; }
+  .components-box li { font-size: 0.85rem; color: var(--text-secondary); }
+  /* ===== CODE BLOCKS ===== */
+  .code-section { margin-top: 1.5rem; }
+  .code-block {
+    background: #0d1117;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 1.25rem;
+  }
+  .code-block-header {
+    background: rgba(255,255,255,0.03);
+    border-bottom: 1px solid var(--border);
+    padding: 0.6rem 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .code-lang {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent-cyan);
+  }
+  .code-title { font-size: 0.82rem; color: var(--text-secondary); }
+  .code-block pre {
+    padding: 1rem 1.25rem;
+    overflow-x: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    line-height: 1.65;
+    color: #c9d1d9;
+  }
+  .code-block pre .c { color: #8b949e; font-style: italic; }
+  .code-block pre .kw { color: #ff7b72; }
+  .code-block pre .fn { color: #d2a8ff; }
+  .code-block pre .st { color: #a5d6ff; }
+  .code-block pre .nm { color: #79c0ff; }
+  .code-block pre .co { color: #56d364; }
+  /* ===== SENSOR TABLE ===== */
+  .sensor-grid { display: grid; gap: 1rem; }
+  @media (min-width: 700px) { .sensor-grid { grid-template-columns: 1fr 1fr; } }
+  .sensor-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.2rem;
+    transition: border-color 0.2s;
+  }
+  .sensor-card:hover { border-color: var(--border-light); }
+  .sensor-name {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 0.4rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .sensor-icon { font-size: 1.1rem; }
+  .sensor-spec { font-size: 0.82rem; color: var(--text-secondary); }
+  .sensor-spec strong { color: var(--text-primary); }
+  /* ===== HIGHLIGHT BOX ===== */
+  .highlight-box {
+    background: linear-gradient(135deg, rgba(59,130,246,0.08), rgba(16,185,129,0.06));
+    border: 1px solid rgba(59,130,246,0.2);
+    border-radius: 12px;
+    padding: 1.25rem 1.5rem;
+    margin: 1.5rem 0;
+  }
+  .highlight-box h3 { font-size: 1rem; font-weight: 700; margin-bottom: 0.5rem; color: #93c5fd; }
+  .highlight-box p { font-size: 0.88rem; color: var(--text-secondary); }
+  /* ===== RESOURCES ===== */
+  .resource-list { display: grid; gap: 0.75rem; }
+  .resource-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+    text-decoration: none;
+    color: inherit;
+    transition: border-color 0.2s, transform 0.15s;
+  }
+  .resource-item:hover {
+    border-color: var(--border-light);
+    transform: translateX(3px);
+  }
+  .resource-icon {
+    width: 2.2rem;
+    height: 2.2rem;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+    background: rgba(59,130,246,0.1);
+  }
+  .resource-name { font-size: 0.9rem; font-weight: 600; color: var(--text-primary); }
+  .resource-desc { font-size: 0.8rem; color: var(--text-muted); }
+  .resource-url { font-size: 0.75rem; color: var(--accent-blue); margin-top: 0.1rem; word-break: break-all; }
+  /* ===== FOOTER ===== */
+  footer {
+    background: var(--bg-secondary);
+    border-top: 1px solid var(--border);
+    padding: 2rem 1rem;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.82rem;
+  }
+  footer strong { color: var(--text-secondary); }
+  .footer-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-top: 1rem; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-badge">ESP32 Research Daily</div>
+  <h1>ESP32 & Sensor Innovations</h1>
+  <p class="header-sub">3 ธันวาคม 2026 — ESP32-P4 · Matter/Thread · Water Quality · Precision Farming · Wearables</p>
+  <div class="header-stats">
+    <div class="stat-pill">🔬 <span>4</span> นวัตกรรม</div>
+    <div class="stat-pill">🛠️ <span>4</span> ไอเดียโปรเจกต์</div>
+    <div class="stat-pill">📡 <span>4</span> เซ็นเซอร์</div>
+    <div class="stat-pill">💻 <span>3</span> Code Snippets</div>
+  </div>
+</header>
+
+<nav>
+  <a href="#innovations">🚀 นวัตกรรม</a>
+  <a href="#projects">🛠️ โปรเจกต์</a>
+  <a href="#sensors">📡 เซ็นเซอร์</a>
+  <a href="#code">💻 โค้ด</a>
+  <a href="#resources">🔗 ลิงก์</a>
+</nav>
+
+<main>
+
+  <!-- ===== INNOVATIONS ===== -->
+  <section id="innovations">
+    <div class="section-header">
+      <div class="section-icon icon-blue">🚀</div>
+      <h2>นวัตกรรมและข่าวสารล่าสุด</h2>
+      <span class="count">4 หัวข้อ</span>
+    </div>
+
+    <div class="card-grid">
+
+      <div class="card card-blue">
+        <div class="card-header">
+          <div class="card-emoji">⚡</div>
+          <div>
+            <h3>ESP32-P4-EYE — Vision AI MCU รุ่นใหม่</h3>
+            <div class="card-sub">Espressif · พฤษภาคม 2025</div>
+          </div>
+        </div>
+        <p>ESP32-P4 คือ SoC ตัวใหม่ล่าสุดจาก Espressif ที่เน้นงาน Multimedia และ Edge AI โดยเฉพาะ มาพร้อม Dual-core RISC-V ความเร็ว 400 MHz + AI coprocessor 48 MHz และ RAM สูงสุด 32–64 MB PSRAM ซึ่งทำให้สามารถรัน Vision Pipeline แบบ Real-time ได้บน MCU</p>
+        <p><strong>ESP32-P4-EYE</strong> เป็น Dev Board ที่เปิดตัวอย่างเป็นทางการ ออกแบบมาเพื่องาน Computer Vision โดยเฉพาะ รองรับ MIPI-DSI/CSI, USB 2.0 HS OTG และมี Waveshare ออก Board ย่อยอย่าง <strong>P4-NANO</strong> และ <strong>P4-WIFI6</strong> สำหรับงาน HMI + AI ที่กะทัดรัดขึ้น</p>
+        <p>ไฮไลต์พิเศษ: ทีม Demo สาธิตการรัน <strong>Quake 1 ที่ 60 FPS</strong> ใน Embedded World 2025 เพื่อแสดงพลังของ GPU 2D ในตัว — นอกจากนี้ยังรองรับ Rust Toolchain อย่างเป็นทางการ</p>
+        <div class="tag-row">
+          <span class="tag tag-blue">ESP32-P4</span>
+          <span class="tag tag-blue">MIPI-CSI</span>
+          <span class="tag tag-blue">Edge AI</span>
+          <span class="tag tag-blue">RISC-V 400MHz</span>
+          <span class="tag tag-teal">Rust</span>
+        </div>
+      </div>
+
+      <div class="card card-green">
+        <div class="card-header">
+          <div class="card-emoji">🏠</div>
+          <div>
+            <h3>ESP32-H2 Thread Certified — Matter สมบูรณ์แบบ</h3>
+            <div class="card-sub">Espressif · Thread 1.3 + Zigbee</div>
+          </div>
+        </div>
+        <p>ESP32-H2 ได้รับการรับรองอย่างเป็นทางการในฐานะ <strong>"Thread Certified Component"</strong> และ <strong>"Zigbee-Compliant Platform"</strong> ทำให้เป็น MCU ที่ดีที่สุดสำหรับสร้าง Smart Home Device ที่เชื่อมต่อกับ Apple Home, Google Home และ Amazon Alexa ผ่าน Matter Protocol</p>
+        <p>จุดเด่นสำคัญคือรองรับ <strong>ICD (Intermittently Connected Device)</strong> หรือ Sleepy End Device ซึ่งทำให้อุปกรณ์ที่ใช้แบตเตอรี่สามารถ Check-in ทุก 10 วินาทีและ Sleep ระหว่างนั้น ประหยัดพลังงานได้มากกว่า Wi-Fi ถึง 10x</p>
+        <p>sdk esp-matter version 1.4.2 ขึ้นไปรองรับ Thread 1.3 บน ESP32-H2 อย่างครบสมบูรณ์ พร้อม Board Support Package</p>
+        <div class="tag-row">
+          <span class="tag tag-green">ESP32-H2</span>
+          <span class="tag tag-green">Matter</span>
+          <span class="tag tag-green">Thread 1.3</span>
+          <span class="tag tag-green">Zigbee</span>
+          <span class="tag tag-teal">ICD Sleepy</span>
+          <span class="tag tag-teal">802.15.4</span>
+        </div>
+      </div>
+
+      <div class="card card-teal">
+        <div class="card-header">
+          <div class="card-emoji">💧</div>
+          <div>
+            <h3>Sub-$80 Multi-Parameter Water Quality System</h3>
+            <div class="card-sub">Springer Research 2025–2026 · ArXiv:2601.21595</div>
+          </div>
+        </div>
+        <p>งานวิจัยล่าสุดนำเสนอสถาปัตยกรรม Edge-Cloud สำหรับตรวจวัดคุณภาพน้ำแบบครบวงจร ด้วยต้นทุนต่ำกว่า <strong>$80 ต่อโหนด</strong> โดยใช้ ESP32 เป็นหัวใจหลัก วัดพารามิเตอร์ได้ 4 ตัว ได้แก่ pH, Turbidity, อุณหภูมิ และ TDS (Total Dissolved Solids)</p>
+        <p>ระบบสามารถส่งข้อมูลไปยัง Cloud เพื่อ Monitor แบบ Real-time และใช้ ML บน Edge สำหรับตรวจจับความผิดปกติ เหมาะสำหรับการ Deploy ในแหล่งน้ำธรรมชาติ บ่อเลี้ยงสัตว์น้ำ และระบบประปา</p>
+        <div class="tag-row">
+          <span class="tag tag-teal">Water Quality</span>
+          <span class="tag tag-teal">pH Sensor</span>
+          <span class="tag tag-teal">TDS</span>
+          <span class="tag tag-teal">Turbidity</span>
+          <span class="tag tag-blue">Edge-Cloud</span>
+        </div>
+      </div>
+
+      <div class="card card-purple">
+        <div class="card-header">
+          <div class="card-emoji">❤️</div>
+          <div>
+            <h3>Smart Life Band — Wearable ตรวจสุขภาพ IoT</h3>
+            <div class="card-sub">CircuitDigest / Academic 2026</div>
+          </div>
+        </div>
+        <p>โปรเจกต์ Wearable ที่รวม <strong>MAX30102</strong> (Heart Rate + SpO2) กับ <strong>MPU6050</strong> (Accelerometer + Gyroscope) บน ESP32 สำหรับตรวจสอบสุขภาพแบบ Continuous โดยระบบสามารถตรวจจับการล้มหัวข้อ (Fall Detection) และส่ง SOS แจ้งเตือนฉุกเฉินได้ทันที</p>
+        <p>งานวิจัยเพิ่มเติมยังนำ Embedded ML มา Classify ความเสี่ยง Cardiovascular บน Device โดยตรง ทำให้ไม่ต้องพึ่ง Server สำหรับการตัดสินใจ ผลลัพธ์แสดงบน OLED และส่งผ่าน MQTT ไปยัง Dashboard</p>
+        <div class="tag-row">
+          <span class="tag tag-purple">MAX30102</span>
+          <span class="tag tag-purple">MPU6050</span>
+          <span class="tag tag-purple">SpO2</span>
+          <span class="tag tag-purple">Fall Detection</span>
+          <span class="tag tag-blue">MQTT</span>
+          <span class="tag tag-teal">TinyML</span>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="highlight-box">
+      <h3>💡 ทำไม ESP32-P4 กับ ESP32-H2 ถึงเป็นคู่ที่สมบูรณ์แบบ?</h3>
+      <p>ใช้ <strong>ESP32-P4</strong> เป็น Main Controller สำหรับประมวลผลภาพและ AI ส่วน <strong>ESP32-H2</strong> ทำหน้าที่เป็น Wireless Co-processor ส่งข้อมูลผ่าน Thread/Matter ไปยัง Smart Home Hub — ชุดคู่นี้ทำให้สร้าง Matter-compatible Vision Device ได้โดยไม่ต้องพึ่ง Wi-Fi ซึ่งกินไฟมากกว่า</p>
+    </div>
+  </section>
+
+  <!-- ===== PROJECTS ===== -->
+  <section id="projects">
+    <div class="section-header">
+      <div class="section-icon icon-green">🛠️</div>
+      <h2>ไอเดียโปรเจกต์ที่น่าสร้าง</h2>
+      <span class="count">4 ไอเดีย</span>
+    </div>
+
+    <div class="project-card">
+      <div class="project-header">
+        <div class="project-title">🌱 Smart Soil NPK Monitor — ระบบวิเคราะห์ดินเพื่อ Precision Farming</div>
+        <span class="difficulty diff-intermediate">Intermediate</span>
+      </div>
+      <p style="font-size:0.9rem; color:var(--text-secondary); margin-bottom:0.75rem;">ระบบตรวจวัดธาตุอาหารในดิน (ไนโตรเจน ฟอสฟอรัส โพแทสเซียม) แบบ Real-time สำหรับเกษตรกรรมแม่นยำ ด้วยการส่งข้อมูลไปยัง Dashboard บน Grafana หรือ ThingSpeak เพื่อช่วยตัดสินใจว่าควรใส่ปุ๋ยชนิดใดและปริมาณเท่าไร</p>
+      <div class="components-box">
+        <h4>อุปกรณ์ที่ต้องใช้</h4>
+        <ul>
+          <li>ESP32-S2 หรือ ESP32-C6</li>
+          <li>JXCT NPK Soil Sensor (RS485/Modbus)</li>
+          <li>MAX485 RS485-to-TTL Module</li>
+          <li>Capacitive Soil Moisture Sensor</li>
+          <li>DS18B20 Temperature Sensor</li>
+          <li>OLED 0.96" SSD1306</li>
+          <li>Solar Panel 6V + LiPo 3.7V 2500mAh</li>
+        </ul>
+      </div>
+      <p style="font-size:0.85rem; color:var(--text-secondary);">
+        <strong style="color:var(--text-primary)">แนวคิด:</strong> ใช้ Modbus RTU ผ่าน RS485 อ่านค่า N/P/K ทุก 15 นาที ส่งข้อมูลผ่าน MQTT ไปยัง Home Assistant หรือ Node-RED — เพิ่มการแจ้งเตือนเมื่อค่าต่ำกว่าค่ากำหนด เช่น N < 50 mg/kg แจ้งเตือนให้ใส่ปุ๋ย
+      </p>
+      <div class="tag-row">
+        <span class="tag tag-green">Precision Farming</span>
+        <span class="tag tag-green">RS485 Modbus</span>
+        <span class="tag tag-green">MQTT</span>
+        <span class="tag tag-orange">Solar Powered</span>
+      </div>
+    </div>
+
+    <div class="project-card">
+      <div class="project-header">
+        <div class="project-title">💧 River & Aquaculture Water Quality Station — ตรวจวัดคุณภาพน้ำแบบ Multi-Parameter</div>
+        <span class="difficulty diff-advanced">Advanced</span>
+      </div>
+      <p style="font-size:0.9rem; color:var(--text-secondary); margin-bottom:0.75rem;">สถานีตรวจวัดคุณภาพน้ำสำหรับบ่อปลา/บ่อกุ้ง หรือแหล่งน้ำธรรมชาติ วัดได้ 4 พารามิเตอร์พร้อมกัน และส่งข้อมูลผ่าน LoRaWAN ไปยัง Cloud สำหรับการ Deploy ในพื้นที่ที่ไม่มี Wi-Fi</p>
+      <div class="components-box">
+        <h4>อุปกรณ์ที่ต้องใช้</h4>
+        <ul>
+          <li>ESP32 (WROOM-32)</li>
+          <li>Atlas Scientific EZO-pH Circuit + pH Probe</li>
+          <li>Atlas Scientific EZO-DO Circuit (Dissolved Oxygen)</li>
+          <li>TS300B Turbidity Sensor</li>
+          <li>DS18B20 Waterproof Temperature</li>
+          <li>Ra-02 LoRa SX1278 Module</li>
+          <li>IP67 Enclosure + Solar + LiPo</li>
+        </ul>
+      </div>
+      <p style="font-size:0.85rem; color:var(--text-secondary);">
+        <strong style="color:var(--text-primary)">ความแม่นยำเป้าหมาย:</strong> pH ±0.1, DO ±0.05 mg/L, Turbidity ±1 NTU — Atlas Scientific EZO สื่อสารผ่าน I2C โดยส่งคำสั่ง <code style="color:#a5d6ff">"R"</code> และรอ 300ms ก่อนอ่านผล เหมาะสำหรับ Aquaculture และการ Monitor สิ่งแวดล้อม
+      </p>
+      <div class="tag-row">
+        <span class="tag tag-teal">Water Quality</span>
+        <span class="tag tag-teal">Atlas Scientific</span>
+        <span class="tag tag-teal">LoRaWAN</span>
+        <span class="tag tag-blue">I2C</span>
+        <span class="tag tag-orange">Solar</span>
+      </div>
+    </div>
+
+    <div class="project-card">
+      <div class="project-header">
+        <div class="project-title">🏠 ESP32-H2 Smart Plug with Matter — ปลั๊กอัจฉริยะ Thread-Powered</div>
+        <span class="difficulty diff-intermediate">Intermediate</span>
+      </div>
+      <p style="font-size:0.9rem; color:var(--text-secondary); margin-bottom:0.75rem;">สร้าง Smart Plug ที่ใช้ ESP32-H2 ส่งข้อมูลผ่าน Thread แทน Wi-Fi — ประหยัดพลังงานกว่ามาก สามารถเชื่อมต่อกับ Apple Home, Google Home และ Amazon Alexa ผ่าน Matter Protocol โดยตรง โดยไม่ต้องใช้ Hub แยก</p>
+      <div class="components-box">
+        <h4>อุปกรณ์ที่ต้องใช้</h4>
+        <ul>
+          <li>ESP32-H2 Development Board</li>
+          <li>ACS712 Current Sensor (5A/20A/30A)</li>
+          <li>Relay 5V + Optocoupler</li>
+          <li>HLK-PM01 AC-DC 220V to 5V Module</li>
+          <li>Thread Border Router (Apple TV 4K หรือ HomePod)</li>
+        </ul>
+      </div>
+      <p style="font-size:0.85rem; color:var(--text-secondary);">
+        <strong style="color:var(--text-primary)">Feature พิเศษ:</strong> ใช้ ICD Mode ทำให้อุปกรณ์ Battery-powered ประหยัดพลังงาน Check-in ทุก 10 วินาที — เปิด esp-matter SDK v1.4.2 และ enable ICD manager ผ่าน menuconfig
+      </p>
+      <div class="tag-row">
+        <span class="tag tag-green">ESP32-H2</span>
+        <span class="tag tag-green">Matter</span>
+        <span class="tag tag-green">Thread</span>
+        <span class="tag tag-purple">ACS712</span>
+        <span class="tag tag-blue">Smart Home</span>
+      </div>
+    </div>
+
+    <div class="project-card">
+      <div class="project-header">
+        <div class="project-title">❤️ ESP32 Smart Life Band — Wearable ตรวจ HR, SpO2 และ Fall Detection</div>
+        <span class="difficulty diff-beginner">Beginner</span>
+      </div>
+      <p style="font-size:0.9rem; color:var(--text-secondary); margin-bottom:0.75rem;">สายรัดข้อมืออัจฉริยะสำหรับผู้สูงอายุหรือผู้ที่ต้องการ Monitor สุขภาพ วัด Heart Rate และ SpO2 ผ่าน MAX30102 พร้อม Fall Detection ด้วย MPU6050 กดปุ่ม SOS ส่ง LINE Notify หรือ Telegram Bot ทันที</p>
+      <div class="components-box">
+        <h4>อุปกรณ์ที่ต้องใช้</h4>
+        <ul>
+          <li>ESP32 (ขนาดเล็ก เช่น Wemos D1 Mini)</li>
+          <li>MAX30102 Pulse Oximeter Sensor</li>
+          <li>MPU6050 6-Axis IMU</li>
+          <li>OLED 0.49" หรือ 0.96"</li>
+          <li>Push Button (SOS)</li>
+          <li>LiPo 3.7V 400mAh + TP4056 Charger</li>
+          <li>3D-Printed Case / Wristband</li>
+        </ul>
+      </div>
+      <p style="font-size:0.85rem; color:var(--text-secondary);">
+        <strong style="color:var(--text-primary)">แนวทางพัฒนาเพิ่ม:</strong> Train TinyML model ด้วย Edge Impulse จาก IMU Data แยกแยะท่าทาง Walking / Sitting / Falling ได้แม่นยำมากกว่าการใช้ Threshold ธรรมดา
+      </p>
+      <div class="tag-row">
+        <span class="tag tag-purple">MAX30102</span>
+        <span class="tag tag-purple">MPU6050</span>
+        <span class="tag tag-purple">Wearable</span>
+        <span class="tag tag-teal">LINE Notify</span>
+        <span class="tag tag-blue">TinyML</span>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ===== SENSORS ===== -->
+  <section id="sensors">
+    <div class="section-header">
+      <div class="section-icon icon-purple">📡</div>
+      <h2>เซ็นเซอร์ที่น่าสนใจประจำวัน</h2>
+      <span class="count">4 ตัว</span>
+    </div>
+
+    <div class="sensor-grid">
+
+      <div class="sensor-card">
+        <div class="sensor-name"><span class="sensor-icon">❤️</span> MAX30102</div>
+        <table class="spec-table">
+          <tr><td>Interface</td><td>I2C (3.3 V, addr 0x57)</td></tr>
+          <tr><td>วัดอะไร</td><td>Heart Rate + SpO2</td></tr>
+          <tr><td>LED</td><td>Red 660 nm + IR 880 nm</td></tr>
+          <tr><td>ADC</td><td>18-bit resolution</td></tr>
+          <tr><td>กินไฟ</td><td>~1 mA (measurement mode)</td></tr>
+          <tr><td>Library</td><td>SparkFun MAX3010x</td></tr>
+          <tr><td>ราคา</td><td>~80–120 บาท</td></tr>
+        </table>
+        <div class="tag-row" style="margin-top:0.75rem">
+          <span class="tag tag-purple">Wearable</span>
+          <span class="tag tag-purple">Health Monitor</span>
+        </div>
+      </div>
+
+      <div class="sensor-card">
+        <div class="sensor-name"><span class="sensor-icon">💧</span> Atlas Scientific EZO-DO</div>
+        <table class="spec-table">
+          <tr><td>Interface</td><td>UART / I2C (addr 0x61)</td></tr>
+          <tr><td>วัดอะไร</td><td>Dissolved Oxygen</td></tr>
+          <tr><td>ช่วง</td><td>0 – 36 mg/L</td></tr>
+          <tr><td>ความแม่นยำ</td><td>±0.05 mg/L</td></tr>
+          <tr><td>Response Time</td><td>&lt;1 นาที (95% stable)</td></tr>
+          <tr><td>ราคา</td><td>~$200 USD (EZO + Probe)</td></tr>
+        </table>
+        <div class="tag-row" style="margin-top:0.75rem">
+          <span class="tag tag-teal">Aquaculture</span>
+          <span class="tag tag-teal">Water Quality</span>
+        </div>
+      </div>
+
+      <div class="sensor-card">
+        <div class="sensor-name"><span class="sensor-icon">🌱</span> JXCT NPK Soil Sensor</div>
+        <table class="spec-table">
+          <tr><td>Interface</td><td>RS485 / Modbus RTU</td></tr>
+          <tr><td>วัดอะไร</td><td>N, P, K ในดิน (mg/kg)</td></tr>
+          <tr><td>ช่วง</td><td>0 – 1999 mg/kg แต่ละธาตุ</td></tr>
+          <tr><td>ความแม่นยำ</td><td>±2% FS</td></tr>
+          <tr><td>Rating</td><td>IP68 (กันน้ำกันฝุ่น)</td></tr>
+          <tr><td>ราคา</td><td>~600–1200 บาท</td></tr>
+        </table>
+        <div class="tag-row" style="margin-top:0.75rem">
+          <span class="tag tag-green">Agriculture</span>
+          <span class="tag tag-green">Modbus</span>
+        </div>
+      </div>
+
+      <div class="sensor-card">
+        <div class="sensor-name"><span class="sensor-icon">🌊</span> TS300B Turbidity Sensor</div>
+        <table class="spec-table">
+          <tr><td>Interface</td><td>Analog (0–4.5 V) หรือ I2C</td></tr>
+          <tr><td>วัดอะไร</td><td>Turbidity (ความขุ่นของน้ำ)</td></tr>
+          <tr><td>ช่วง</td><td>0 – 4000 NTU</td></tr>
+          <tr><td>พิเศษ</td><td>Temperature-compensated</td></tr>
+          <tr><td>กินไฟ</td><td>5V DC, &lt;40 mA</td></tr>
+          <tr><td>ราคา</td><td>~200–400 บาท</td></tr>
+        </table>
+        <div class="tag-row" style="margin-top:0.75rem">
+          <span class="tag tag-teal">Water Quality</span>
+          <span class="tag tag-blue">Analog</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===== CODE SNIPPETS ===== -->
+  <section id="code" class="code-section">
+    <div class="section-header">
+      <div class="section-icon icon-orange">💻</div>
+      <h2>Code Snippets — เอาไปใช้ได้จริง</h2>
+      <span class="count">3 ตัวอย่าง</span>
+    </div>
+
+    <div class="code-block">
+      <div class="code-block-header">
+        <span class="code-lang">C++ / Arduino</span>
+        <span class="code-title">MAX30102 — อ่าน Heart Rate + SpO2</span>
+      </div>
+      <pre><span class="c">// Library: SparkFun MAX3010x Pulse and Proximity Sensor Library</span>
+<span class="kw">#include</span> <span class="st">&lt;Wire.h&gt;</span>
+<span class="kw">#include</span> <span class="st">"MAX30105.h"</span>
+<span class="kw">#include</span> <span class="st">"spo2_algorithm.h"</span>
+
+<span class="nm">MAX30105</span> particleSensor;
+
+<span class="kw">uint32_t</span> irBuffer[<span class="co">100</span>], redBuffer[<span class="co">100</span>];
+<span class="kw">int32_t</span> spo2, heartRate;
+<span class="kw">int8_t</span> validSPO2, validHeartRate;
+
+<span class="kw">void</span> <span class="fn">setup</span>() {
+  <span class="nm">Serial</span>.<span class="fn">begin</span>(<span class="co">115200</span>);
+  <span class="nm">Wire</span>.<span class="fn">begin</span>();
+  particleSensor.<span class="fn">begin</span>(<span class="nm">Wire</span>, <span class="nm">I2C_SPEED_FAST</span>);
+  particleSensor.<span class="fn">setup</span>(); <span class="c">// config: 60 mA LED, 400 Hz sample rate</span>
+  particleSensor.<span class="fn">setPulseAmplitudeRed</span>(<span class="co">0x0A</span>);
+  particleSensor.<span class="fn">setPulseAmplitudeGreen</span>(<span class="co">0</span>);
+}
+
+<span class="kw">void</span> <span class="fn">loop</span>() {
+  <span class="c">// เก็บ 100 samples ก่อน (25 seconds of data @ 25 sps)</span>
+  <span class="kw">for</span> (<span class="kw">byte</span> i = <span class="co">0</span>; i &lt; <span class="co">100</span>; i++) {
+    <span class="kw">while</span> (particleSensor.<span class="fn">available</span>() == <span class="co">false</span>)
+      particleSensor.<span class="fn">check</span>();
+    redBuffer[i] = particleSensor.<span class="fn">getRed</span>();
+    irBuffer[i]  = particleSensor.<span class="fn">getIR</span>();
+    particleSensor.<span class="fn">nextSample</span>();
+  }
+  <span class="c">// คำนวณ SpO2 และ Heart Rate</span>
+  <span class="fn">maxim_heart_rate_and_oxygen_saturation</span>(
+    irBuffer, <span class="co">100</span>, redBuffer,
+    &spo2, &validSPO2, &heartRate, &validHeartRate
+  );
+  <span class="kw">if</span> (validHeartRate && validSPO2) {
+    <span class="nm">Serial</span>.<span class="fn">printf</span>(<span class="st">"HR: %d bpm, SpO2: %d%%\n"</span>, heartRate, spo2);
+  }
+}</pre>
+    </div>
+
+    <div class="code-block">
+      <div class="code-block-header">
+        <span class="code-lang">C++ / Arduino</span>
+        <span class="code-title">JXCT NPK Sensor — อ่านผ่าน Modbus RS485</span>
+      </div>
+      <pre><span class="c">// Library: ModbusMaster by Doc Walker</span>
+<span class="kw">#include</span> <span class="st">&lt;ModbusMaster.h&gt;</span>
+
+<span class="kw">#define</span> MAX485_DE_RE  <span class="co">4</span>   <span class="c">// GPIO ควบคุม RS485 direction</span>
+<span class="nm">ModbusMaster</span> node;
+<span class="nm">HardwareSerial</span> RS485Serial(<span class="co">2</span>); <span class="c">// UART2: GPIO16=RX, GPIO17=TX</span>
+
+<span class="kw">void</span> <span class="fn">preTransmission</span>()  { <span class="nm">digitalWrite</span>(<span class="nm">MAX485_DE_RE</span>, <span class="co">1</span>); }
+<span class="kw">void</span> <span class="fn">postTransmission</span>() { <span class="nm">digitalWrite</span>(<span class="nm">MAX485_DE_RE</span>, <span class="co">0</span>); }
+
+<span class="kw">void</span> <span class="fn">setup</span>() {
+  <span class="nm">Serial</span>.<span class="fn">begin</span>(<span class="co">115200</span>);
+  <span class="nm">RS485Serial</span>.<span class="fn">begin</span>(<span class="co">9600</span>, <span class="nm">SERIAL_8N1</span>, <span class="co">16</span>, <span class="co">17</span>);
+  <span class="nm">pinMode</span>(<span class="nm">MAX485_DE_RE</span>, <span class="nm">OUTPUT</span>);
+  <span class="nm">digitalWrite</span>(<span class="nm">MAX485_DE_RE</span>, <span class="co">0</span>);
+  node.<span class="fn">begin</span>(<span class="co">1</span>, <span class="nm">RS485Serial</span>); <span class="c">// Slave ID = 1</span>
+  node.<span class="fn">preTransmission</span>(preTransmission);
+  node.<span class="fn">postTransmission</span>(postTransmission);
+}
+
+<span class="kw">void</span> <span class="fn">loop</span>() {
+  <span class="kw">uint8_t</span> result = node.<span class="fn">readHoldingRegisters</span>(<span class="co">0x0000</span>, <span class="co">3</span>);
+  <span class="kw">if</span> (result == node.ku8MBSuccess) {
+    <span class="kw">float</span> N = node.<span class="fn">getResponseBuffer</span>(<span class="co">0</span>) * <span class="co">1.0f</span>;
+    <span class="kw">float</span> P = node.<span class="fn">getResponseBuffer</span>(<span class="co">1</span>) * <span class="co">1.0f</span>;
+    <span class="kw">float</span> K = node.<span class="fn">getResponseBuffer</span>(<span class="co">2</span>) * <span class="co">1.0f</span>;
+    <span class="nm">Serial</span>.<span class="fn">printf</span>(<span class="st">"N: %.0f mg/kg, P: %.0f mg/kg, K: %.0f mg/kg\n"</span>, N, P, K);
+  }
+  <span class="nm">delay</span>(<span class="co">5000</span>); <span class="c">// อ่านทุก 5 วินาที</span>
+}</pre>
+    </div>
+
+    <div class="code-block">
+      <div class="code-block-header">
+        <span class="code-lang">C++ / Arduino</span>
+        <span class="code-title">Atlas Scientific EZO-DO — อ่าน Dissolved Oxygen ผ่าน I2C</span>
+      </div>
+      <pre><span class="c">// Atlas Scientific EZO-DO ที่ I2C address 0x61</span>
+<span class="kw">#include</span> <span class="st">&lt;Wire.h&gt;</span>
+
+<span class="kw">#define</span> EZO_DO_ADDR  <span class="co">0x61</span>
+
+<span class="kw">float</span> <span class="fn">readDissolvedOxygen</span>() {
+  <span class="nm">Wire</span>.<span class="fn">beginTransmission</span>(<span class="nm">EZO_DO_ADDR</span>);
+  <span class="nm">Wire</span>.<span class="fn">write</span>(<span class="st">'R'</span>);  <span class="c">// ส่งคำสั่ง Read</span>
+  <span class="nm">Wire</span>.<span class="fn">endTransmission</span>();
+  <span class="nm">delay</span>(<span class="co">600</span>); <span class="c">// EZO-DO ต้องการ 600ms สำหรับ measurement</span>
+
+  <span class="nm">Wire</span>.<span class="fn">requestFrom</span>(<span class="nm">EZO_DO_ADDR</span>, (<span class="kw">uint8_t</span>)<span class="co">20</span>);
+  <span class="kw">char</span> response[<span class="co">20</span>];
+  <span class="kw">uint8_t</span> i = <span class="co">0</span>;
+  <span class="kw">while</span> (<span class="nm">Wire</span>.<span class="fn">available</span>()) {
+    <span class="kw">char</span> c = <span class="nm">Wire</span>.<span class="fn">read</span>();
+    <span class="kw">if</span> (c != <span class="co">0</span> && c != <span class="co">1</span>) response[i++] = c; <span class="c">// byte แรกคือ status code</span>
+    <span class="kw">if</span> (i >= <span class="co">19</span>) <span class="kw">break</span>;
+  }
+  response[i] = <span class="st">'\0'</span>;
+  <span class="kw">return</span> <span class="fn">atof</span>(response);
+}
+
+<span class="kw">void</span> <span class="fn">setup</span>() {
+  <span class="nm">Serial</span>.<span class="fn">begin</span>(<span class="co">115200</span>);
+  <span class="nm">Wire</span>.<span class="fn">begin</span>();
+}
+
+<span class="kw">void</span> <span class="fn">loop</span>() {
+  <span class="kw">float</span> do_mgl = <span class="fn">readDissolvedOxygen</span>();
+  <span class="nm">Serial</span>.<span class="fn">printf</span>(<span class="st">"Dissolved O2: %.2f mg/L\n"</span>, do_mgl);
+  <span class="kw">if</span> (do_mgl &lt; <span class="co">5.0</span>) {
+    <span class="nm">Serial</span>.<span class="fn">println</span>(<span class="st">"⚠️ WARNING: DO ต่ำเกินไป! ควรเปิดเครื่องเติมออกซิเจน"</span>);
+  }
+  <span class="nm">delay</span>(<span class="co">10000</span>);
+}</pre>
+    </div>
+
+  </section>
+
+  <!-- ===== RESOURCES ===== -->
+  <section id="resources">
+    <div class="section-header">
+      <div class="section-icon icon-blue">🔗</div>
+      <h2>แหล่งข้อมูลและลิงก์อ้างอิง</h2>
+      <span class="count">6 แหล่ง</span>
+    </div>
+    <div class="resource-list">
+
+      <div class="resource-item">
+        <div class="resource-icon">🔵</div>
+        <div>
+          <div class="resource-name">ESP32-P4-EYE Official Launch — Espressif Developer Blog</div>
+          <div class="resource-desc">รายละเอียด Spec และ Getting Started Guide สำหรับ ESP32-P4-EYE Development Board</div>
+          <div class="resource-url">developer.espressif.com/blog/2025/05/introducing-p4-eye/</div>
+        </div>
+      </div>
+
+      <div class="resource-item">
+        <div class="resource-icon">🟢</div>
+        <div>
+          <div class="resource-name">ESP32-H2 Thread Certified — Espressif News</div>
+          <div class="resource-desc">ประกาศ Certification อย่างเป็นทางการของ ESP32-H2 ในฐานะ Thread Certified Component</div>
+          <div class="resource-url">espressif.com/en/media_overview/news/esp32-h2-officially-recognized</div>
+        </div>
+      </div>
+
+      <div class="resource-item">
+        <div class="resource-icon">🔬</div>
+        <div>
+          <div class="resource-name">Multi-Parameter Water Quality IoT System — ArXiv Research</div>
+          <div class="resource-desc">งานวิจัย Edge-Cloud Water Quality Monitoring ต้นทุนต่ำด้วย ESP32</div>
+          <div class="resource-url">arxiv.org/pdf/2601.21595v1</div>
+        </div>
+      </div>
+
+      <div class="resource-item">
+        <div class="resource-icon">💜</div>
+        <div>
+          <div class="resource-name">Smart Life Band Tutorial — CircuitDigest</div>
+          <div class="resource-desc">Tutorial ครบขั้นตอน สร้าง Wearable Health Monitor ด้วย MAX30102 + MPU6050 + ESP32</div>
+          <div class="resource-url">circuitdigest.com/microcontroller-projects/smart-life-band-iot-health-sleep-safety-monitoring-wearable</div>
+        </div>
+      </div>
+
+      <div class="resource-item">
+        <div class="resource-icon">📘</div>
+        <div>
+          <div class="resource-name">esp-matter SDK Documentation — Espressif</div>
+          <div class="resource-desc">Official SDK สำหรับพัฒนา Matter Device ด้วย ESP32-H2 รองรับ Thread 1.3 + ICD</div>
+          <div class="resource-url">docs.espressif.com/projects/esp-matter/en/release-v1.4.2/esp32h2/introduction.html</div>
+        </div>
+      </div>
+
+      <div class="resource-item">
+        <div class="resource-icon">🌊</div>
+        <div>
+          <div class="resource-name">ESP32 Water Quality Analyzer — Hackster.io</div>
+          <div class="resource-desc">โปรเจกต์ Open-Source สร้างเครื่องวิเคราะห์คุณภาพน้ำด้วย Atlas Scientific + ESP32</div>
+          <div class="resource-url">hackster.io/lucasfernando/build-a-water-quality-analyzer-from-esp32-dd317a</div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <strong>ESP32 & Sensor Innovations Daily</strong><br>
+  สร้างโดย AI Research Agent · 3 ธันวาคม 2026<br><br>
+  <div class="footer-tags">
+    <span class="tag">ESP32-P4</span>
+    <span class="tag">ESP32-H2</span>
+    <span class="tag">Matter/Thread</span>
+    <span class="tag">Water Quality</span>
+    <span class="tag">Precision Farming</span>
+    <span class="tag">MAX30102</span>
+    <span class="tag">NPK Sensor</span>
+    <span class="tag">Atlas Scientific</span>
+    <span class="tag">LoRaWAN</span>
+    <span class="tag">Wearable IoT</span>
+  </div>
+</footer>
+
+</body>
+</html>
