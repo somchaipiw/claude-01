@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESP32 & Sensor Innovations - 4 ธันวาคม 2569</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,300;0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0f172a;
+    --bg2: #1e293b;
+    --bg3: #263348;
+    --accent1: #38bdf8;
+    --accent2: #818cf8;
+    --accent3: #34d399;
+    --accent4: #fb923c;
+    --accent5: #f472b6;
+    --text: #e2e8f0;
+    --text-muted: #94a3b8;
+    --border: #334155;
+    --card-shadow: 0 4px 24px rgba(0,0,0,0.4);
+  }
+  body {
+    font-family: 'Sarabun', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.8;
+    min-height: 100vh;
+  }
+
+  /* ===== HEADER ===== */
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 40%, #0c1a3a 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 2.5rem 1rem 2rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 60% 80% at 50% -20%, rgba(56,189,248,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .header-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: rgba(56,189,248,0.1);
+    border: 1px solid rgba(56,189,248,0.3);
+    border-radius: 999px;
+    padding: 0.25rem 0.9rem;
+    font-size: 0.78rem;
+    color: var(--accent1);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+  header h1 {
+    font-size: clamp(1.5rem, 4vw, 2.4rem);
+    font-weight: 700;
+    background: linear-gradient(90deg, var(--accent1) 0%, var(--accent2) 50%, var(--accent3) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 0.5rem;
+    line-height: 1.3;
+  }
+  header p {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+  }
+  .header-stats {
+    display: flex;
+    justify-content: center;
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .stat-pill {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 0.3rem 1rem;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+  .stat-pill span { color: var(--accent1); font-weight: 600; }
+
+  /* ===== LAYOUT ===== */
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2rem 1rem 4rem;
+    display: flex;
+    flex-direction: column;
+    gap: 3rem;
+  }
+  section > .section-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+  }
+  .section-icon {
+    font-size: 1.4rem;
+    width: 2.4rem;
+    height: 2.4rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    flex-shrink: 0;
+  }
+  .section-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .section-subtitle {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    margin-top: 0.1rem;
+  }
+
+  /* ===== CARDS ===== */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.25rem;
+  }
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.4rem;
+    box-shadow: var(--card-shadow);
+    transition: transform 0.2s, border-color 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(56,189,248,0.4);
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    border-radius: 14px 14px 0 0;
+  }
+  .card.blue::before  { background: linear-gradient(90deg, var(--accent1), var(--accent2)); }
+  .card.green::before { background: linear-gradient(90deg, var(--accent3), var(--accent1)); }
+  .card.orange::before{ background: linear-gradient(90deg, var(--accent4), var(--accent5)); }
+  .card.purple::before{ background: linear-gradient(90deg, var(--accent2), var(--accent5)); }
+  .card.teal::before  { background: linear-gradient(90deg, var(--accent3), var(--accent2)); }
+
+  .card-emoji { font-size: 1.8rem; margin-bottom: 0.6rem; }
+  .card h3 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 0.5rem;
+    line-height: 1.4;
+  }
+  .card p {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    line-height: 1.7;
+  }
+  .tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.9rem;
+  }
+  .tag {
+    font-size: 0.72rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    border: 1px solid;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+  }
+  .tag-blue   { color: var(--accent1); border-color: rgba(56,189,248,0.4);  background: rgba(56,189,248,0.07); }
+  .tag-green  { color: var(--accent3); border-color: rgba(52,211,153,0.4);  background: rgba(52,211,153,0.07); }
+  .tag-orange { color: var(--accent4); border-color: rgba(251,146,60,0.4);  background: rgba(251,146,60,0.07); }
+  .tag-purple { color: var(--accent2); border-color: rgba(129,140,248,0.4); background: rgba(129,140,248,0.07); }
+
+  /* ===== HIGHLIGHT CARD (wide) ===== */
+  .highlight-card {
+    background: linear-gradient(135deg, #1a2744 0%, #1e293b 100%);
+    border: 1px solid rgba(56,189,248,0.3);
+    border-radius: 16px;
+    padding: 1.75rem;
+    box-shadow: 0 0 40px rgba(56,189,248,0.07);
+  }
+  .highlight-card h3 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--accent1);
+    margin-bottom: 0.5rem;
+  }
+  .highlight-card p {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    line-height: 1.8;
+  }
+  .chip-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 0.75rem;
+    margin-top: 1rem;
+  }
+  .chip-box {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.75rem 1rem;
+    text-align: center;
+  }
+  .chip-box .val {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--accent3);
+    display: block;
+    line-height: 1;
+    margin-bottom: 0.3rem;
+  }
+  .chip-box .lbl {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  /* ===== CODE BLOCK ===== */
+  .code-wrap {
+    background: #0d1117;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 0.75rem;
+  }
+  .code-header {
+    background: var(--bg3);
+    padding: 0.4rem 1rem;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .code-header span { color: var(--accent1); font-weight: 600; }
+  pre {
+    padding: 1rem 1.2rem;
+    font-size: 0.8rem;
+    line-height: 1.65;
+    overflow-x: auto;
+    color: #cdd9e5;
+    font-family: 'Courier New', monospace;
+  }
+  .kw  { color: #ff7b72; }
+  .fn  { color: #d2a8ff; }
+  .str { color: #a5d6ff; }
+  .num { color: #79c0ff; }
+  .cmt { color: #8b949e; font-style: italic; }
+  .def { color: #ffa657; }
+
+  /* ===== SENSOR TABLE ===== */
+  .sensor-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.87rem;
+  }
+  .sensor-table th {
+    background: var(--bg3);
+    color: var(--accent1);
+    font-weight: 600;
+    padding: 0.65rem 1rem;
+    text-align: left;
+    border-bottom: 2px solid var(--border);
+  }
+  .sensor-table td {
+    padding: 0.6rem 1rem;
+    border-bottom: 1px solid rgba(51,65,85,0.6);
+    color: var(--text-muted);
+    vertical-align: top;
+  }
+  .sensor-table tr:hover td { background: rgba(255,255,255,0.02); }
+  .sensor-table td:first-child { color: var(--text); font-weight: 600; }
+  .sensor-table .badge {
+    display: inline-block;
+    font-size: 0.65rem;
+    padding: 0.1rem 0.5rem;
+    border-radius: 999px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .badge-new    { background: rgba(52,211,153,0.15); color: var(--accent3); border: 1px solid rgba(52,211,153,0.4); }
+  .badge-pop    { background: rgba(56,189,248,0.15); color: var(--accent1); border: 1px solid rgba(56,189,248,0.4); }
+  .badge-adv    { background: rgba(129,140,248,0.15); color: var(--accent2); border: 1px solid rgba(129,140,248,0.4); }
+
+  /* ===== RESOURCES ===== */
+  .resource-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 1rem;
+  }
+  .resource-link {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem 1.1rem;
+    text-decoration: none;
+    color: var(--text);
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .resource-link:hover {
+    border-color: rgba(56,189,248,0.5);
+    transform: translateY(-2px);
+  }
+  .resource-link .rl-icon {
+    font-size: 1.5rem;
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+  }
+  .resource-link .rl-title {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--text);
+    display: block;
+    margin-bottom: 0.25rem;
+  }
+  .resource-link .rl-desc {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  /* ===== ALERT BOX ===== */
+  .alert {
+    display: flex;
+    gap: 0.75rem;
+    padding: 1rem 1.25rem;
+    border-radius: 10px;
+    font-size: 0.88rem;
+    line-height: 1.65;
+    margin-top: 1rem;
+  }
+  .alert-info {
+    background: rgba(56,189,248,0.07);
+    border: 1px solid rgba(56,189,248,0.25);
+    color: #bae6fd;
+  }
+  .alert-info::before { content: 'ℹ️'; font-size: 1rem; flex-shrink: 0; margin-top: 0.1rem; }
+
+  /* ===== FOOTER ===== */
+  footer {
+    text-align: center;
+    padding: 2rem 1rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    background: var(--bg2);
+  }
+  footer strong { color: var(--accent1); }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 600px) {
+    .chip-row { grid-template-columns: repeat(2, 1fr); }
+    .sensor-table th:nth-child(3),
+    .sensor-table td:nth-child(3) { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-badge">🗓 ประจำวันที่ 4 ธันวาคม 2569</div>
+  <h1>ESP32 &amp; Sensor Innovations</h1>
+  <p>LoRa · Meshtastic · Ultra-Low Power · ESP32-C6 Smart Home · Sensors ใหม่</p>
+  <div class="header-stats">
+    <div class="stat-pill">นวัตกรรม <span>4</span> เรื่อง</div>
+    <div class="stat-pill">ไอเดียโปรเจกต์ <span>5</span> ชิ้น</div>
+    <div class="stat-pill">Sensors <span>6</span> ตัว</div>
+    <div class="stat-pill">Code Snippets <span>2</span> ตัวอย่าง</div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ===== SECTION 1: INNOVATIONS ===== -->
+  <section id="innovations">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(56,189,248,0.12);">🔥</div>
+      <div>
+        <div class="section-title">นวัตกรรมและข่าวสารล่าสุด</div>
+        <div class="section-subtitle">LoRa, Meshtastic, ESP32-H21, ESP32-C6 × Alexa Matter — ธ.ค. 2569</div>
+      </div>
+    </div>
+
+    <div class="card-grid">
+
+      <div class="card blue">
+        <div class="card-emoji">📡</div>
+        <h3>Meshtastic 2.8 — LoRa Mesh ที่สมบูรณ์แบบที่สุด</h3>
+        <p>
+          Meshtastic รุ่นล่าสุด (2.6–2.8) ปรับปรุงใหญ่: <strong>Meshtastic UI (MUI)</strong> สำหรับอุปกรณ์ standalone,
+          <strong>LAN Mesh ผ่าน UDP</strong> บน ESP32 Wi-Fi, routing algorithm ใหม่สำหรับ Direct Messages,
+          และ role <strong>ROUTER_LATE</strong> สำหรับโหนดที่ตื่นช้า ตอนนี้ Meshtastic 2.8 มี
+          ham/narrow region ใหม่และ Traffic Management ที่ชาญฉลาดขึ้น
+        </p>
+        <div class="tag-row">
+          <span class="tag tag-blue">LoRa</span>
+          <span class="tag tag-blue">Mesh</span>
+          <span class="tag tag-green">Off-Grid</span>
+          <span class="tag tag-orange">2.8</span>
+        </div>
+      </div>
+
+      <div class="card green">
+        <div class="card-emoji">⚡</div>
+        <h3>ESP32-H21 — Ultra-Low Power Thread &amp; BLE รุ่นใหม่</h3>
+        <p>
+          Espressif เปิดตัว <strong>ESP32-H21</strong> (มีนาคม 2569) ออกแบบสำหรับอุปกรณ์
+          Thread/Bluetooth LE พลังงานต่ำมาก รองรับ <strong>IEEE 802.15.4</strong> + BLE 5.x
+          และ <strong>ESP-BLE-MESH v1.1</strong>
+        </p>
+        <div class="chip-row" style="margin-top:0.75rem;">
+          <div class="chip-box">
+            <span class="val">9 µA</span>
+            <span class="lbl">Light Sleep</span>
+          </div>
+          <div class="chip-box">
+            <span class="val">5 µA</span>
+            <span class="lbl">Deep Sleep</span>
+          </div>
+          <div class="chip-box">
+            <span class="val">802.15.4</span>
+            <span class="lbl">Thread 1.3</span>
+          </div>
+          <div class="chip-box">
+            <span class="val">BLE 5.x</span>
+            <span class="lbl">Mesh v1.1</span>
+          </div>
+        </div>
+        <div class="tag-row">
+          <span class="tag tag-green">Ultra-Low Power</span>
+          <span class="tag tag-blue">Thread</span>
+          <span class="tag tag-purple">BLE Mesh</span>
+        </div>
+      </div>
+
+      <div class="card purple">
+        <div class="card-emoji">🏠</div>
+        <h3>ESP32-C6 × Amazon Alexa ACK SDK for Matter</h3>
+        <p>
+          Amazon ประกาศ (มีนาคม 2569) รองรับ <strong>Alexa Connect Kit (ACK) SDK for Matter</strong>
+          บน ESP32-C6 แล้ว ทำให้ผู้พัฒนาสร้างอุปกรณ์ Matter ที่เข้ากับ Alexa ได้โดยตรง
+          ESP32-C6 รองรับ 2.4 GHz Wi-Fi 6, BLE 5.0, Zigbee 3.0 และ Thread 1.3
+          ในชิปเดียว — เหมาะสำหรับ Smart Home Sensor ที่ต้องการ interoperability สูงสุด
+        </p>
+        <div class="tag-row">
+          <span class="tag tag-purple">Matter</span>
+          <span class="tag tag-blue">Wi-Fi 6</span>
+          <span class="tag tag-green">Thread 1.3</span>
+          <span class="tag tag-orange">Alexa</span>
+        </div>
+      </div>
+
+      <div class="card orange">
+        <div class="card-emoji">🛰</div>
+        <h3>DFRobot LoRaWAN ESP32-S3 Board + SX1262</h3>
+        <p>
+          DFRobot เปิดตัวบอร์ด LoRaWAN อย่างเป็นทางการ ใช้ชิป <strong>SX1262</strong> รุ่นใหม่
+          รองรับ Dual-band (410–525 MHz และ 820–1050 MHz) พร้อม Meshtastic built-in
+          เข้ากันได้กับ Home Assistant ผ่าน LoRaWAN gateway ราคา ~$18.50 USD
+          ทำให้การสร้าง sensor node ระยะไกลง่ายขึ้นมาก
+        </p>
+        <div class="tag-row">
+          <span class="tag tag-orange">SX1262</span>
+          <span class="tag tag-blue">LoRaWAN</span>
+          <span class="tag tag-green">Meshtastic</span>
+          <span class="tag tag-purple">Home Assistant</span>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="highlight-card" style="margin-top:1.25rem;">
+      <h3>🔑 ทำไม LoRa + ESP32 ถึงยังเป็นคำตอบสำหรับ Off-Grid IoT ในปี 2569?</h3>
+      <p>
+        ในขณะที่ NB-IoT และ LTE-M ต้องพึ่งโครงสร้างพื้นฐานของ operator, LoRa + ESP32 ให้ความเป็นอิสระ 100%:
+        สร้าง gateway เอง, ใช้ spectrum ฟรี (ISM band), ไม่มี subscription fee และส่งข้อมูลได้
+        <strong>สูงสุด 25+ ไมล์</strong> ในพื้นที่โล่ง Meshtastic ทำให้ ESP32 กลายเป็น
+        backbone ของ mesh network แบบ community-owned ที่ปัจจุบันมีโหนดมากกว่า 100,000 จุดทั่วโลก
+      </p>
+    </div>
+  </section>
+
+  <!-- ===== SECTION 2: PROJECTS ===== -->
+  <section id="projects">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(52,211,153,0.12);">🛠</div>
+      <div>
+        <div class="section-title">ไอเดียโปรเจกต์ที่น่าสร้าง</div>
+        <div class="section-subtitle">จาก Hackster, GitHub, และ community project — เนื้อหาใหม่ ไม่ซ้ำเดิม</div>
+      </div>
+    </div>
+
+    <div class="card-grid">
+
+      <div class="card green">
+        <div class="card-emoji">🌦</div>
+        <h3>LokoHUB — Off-Grid Weather Sensor Platform</h3>
+        <p>
+          แพลตฟอร์ม sensor hub ใช้ ESP32 + LoRa transceiver (Semtech)
+          รับข้อมูลจาก sensor node ระยะไกลได้สูงสุด <strong>25 ไมล์</strong>
+          เหมาะสำหรับพื้นที่เกษตรกรรม ป่า หรือภูเขาที่ไม่มีสัญญาณ
+          ติดตั้งได้บนแบตเตอรี่ + solar panel ทำงานได้หลายเดือน
+        </p>
+        <div class="tag-row">
+          <span class="tag tag-green">LoRa</span>
+          <span class="tag tag-green">Solar</span>
+          <span class="tag tag-blue">25 miles</span>
+        </div>
+      </div>
+
+      <div class="card blue">
+        <div class="card-emoji">🔍</div>
+        <h3>ESP32 Bit Pirate — LoRa &amp; Meshtastic Packet Analyzer</h3>
+        <p>
+          เครื่องมือ ESP32 สำหรับ <strong>วิเคราะห์สัญญาณ LoRa</strong>: ส่ง/รับ packet,
+          ดู RSSI, สแกน frequency activity, waterfall view และ
+          Channel Activity Detection (CAD) รองรับ Meshtastic packet inspection
+          สุดยอดสำหรับ debugging เครือข่าย LoRa ของตัวเอง
+        </p>
+        <div class="tag-row">
+          <span class="tag tag-blue">Packet Analyzer</span>
+          <span class="tag tag-orange">Debug</span>
+          <span class="tag tag-blue">RSSI</span>
+        </div>
+      </div>
+
+      <div class="card teal">
+        <div class="card-emoji">🌱</div>
+        <h3>LoRaWAN Environmental Sensor Node — เกษตรอัจฉริยะ</h3>
+        <p>
+          ใช้ <strong>ESP32-S3 + E22-900M22S + BME280</strong>
+          วัดอุณหภูมิ ความชื้นอากาศ และความดันบรรยากาศ ส่งผ่าน LoRaWAN gateway ไป cloud
+          <strong>Deep Sleep</strong> ระหว่างรอบวัดช่วยลดพลังงานได้มาก
+          node หนึ่งตัวทำงานบน AA battery ได้นานหลายเดือน
+        </p>
+        <div class="tag-row">
+          <span class="tag tag-green">Agriculture</span>
+          <span class="tag tag-blue">LoRaWAN</span>
+          <span class="tag tag-green">Deep Sleep</span>
+        </div>
+      </div>
+
+      <div class="card purple">
+        <div class="card-emoji">🏡</div>
+        <h3>XIAO ESP32C6 Matter Sensor Node — Smart Home 2026</h3>
+        <p>
+          Seeed XIAO ESP32C6 (ขนาดเล็กมาก 21×17.5mm) รองรับ
+          <strong>Matter over Thread</strong> + Zigbee 3.0 + Wi-Fi 6
+          ต่อ sensor ได้ทั้ง temperature, humidity, door/window, occupancy
+          เข้า ecosystem ได้ทั้ง Apple HomeKit, Google Home, Amazon Alexa
+          โดยไม่ต้องแก้ code
+        </p>
+        <div class="tag-row">
+          <span class="tag tag-purple">Matter</span>
+          <span class="tag tag-blue">Thread</span>
+          <span class="tag tag-green">Zigbee 3.0</span>
+          <span class="tag tag-orange">Wi-Fi 6</span>
+        </div>
+      </div>
+
+      <div class="card orange">
+        <div class="card-emoji">📶</div>
+        <h3>RAK11160 — ESP32-C2 + STM32WLE5 Hybrid Module</h3>
+        <p>
+          RAKwireless สร้าง module ที่รวม <strong>ESP32-C2</strong> (Wi-Fi/BLE) กับ
+          <strong>STM32WLE5</strong> (LoRa sub-GHz) ในโมดูลเดียว
+          ให้ประโยชน์ของทั้งสองโลก: Wi-Fi provisioning + LoRa long-range transmission
+          เหมาะสำหรับ industrial IoT ที่ต้องการ redundant connectivity
+        </p>
+        <div class="tag-row">
+          <span class="tag tag-orange">Hybrid</span>
+          <span class="tag tag-blue">LoRa</span>
+          <span class="tag tag-green">Wi-Fi + BLE</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===== SECTION 3: SENSORS ===== -->
+  <section id="sensors">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(129,140,248,0.12);">🔬</div>
+      <div>
+        <div class="section-title">Sensors ที่น่าสนใจประจำวัน</div>
+        <div class="section-subtitle">LoRa radio, UV, soil, vibration — พร้อม library สำหรับ ESP32</div>
+      </div>
+    </div>
+
+    <div style="overflow-x:auto; border-radius:12px; border:1px solid var(--border);">
+      <table class="sensor-table">
+        <thead>
+          <tr>
+            <th>Sensor / Module</th>
+            <th>หน้าที่</th>
+            <th>Protocol</th>
+            <th>Library / Note</th>
+            <th>สถานะ</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>SX1262</td>
+            <td>LoRa Transceiver (410–525 MHz &amp; 820–1050 MHz)</td>
+            <td>SPI</td>
+            <td>RadioLib, arduino-LoRa (Sandeep Mistry)</td>
+            <td><span class="badge badge-new">ใหม่</span></td>
+          </tr>
+          <tr>
+            <td>VEML6075</td>
+            <td>UV Index Sensor (UVA + UVB)</td>
+            <td>I2C</td>
+            <td>SparkFun VEML6075 Arduino Library</td>
+            <td><span class="badge badge-pop">นิยม</span></td>
+          </tr>
+          <tr>
+            <td>Capacitive Soil Sensor v2.0</td>
+            <td>วัดความชื้นดิน (ไม่กัดกร่อน)</td>
+            <td>Analog (ADC)</td>
+            <td>NuaSense (Nov 2026) — ให้ค่าเป็น A–D grade</td>
+            <td><span class="badge badge-new">ใหม่</span></td>
+          </tr>
+          <tr>
+            <td>ADXL345 / MPU-6050</td>
+            <td>Accelerometer / Vibration Detection</td>
+            <td>I2C / SPI</td>
+            <td>Adafruit ADXL345, MPU6050 by Electronic Cats</td>
+            <td><span class="badge badge-pop">นิยม</span></td>
+          </tr>
+          <tr>
+            <td>E22-900M22S</td>
+            <td>LoRa Module (SX1262) พร้อม antenna + PA</td>
+            <td>UART / SPI</td>
+            <td>EByte LoRa E22 Library (Andrea Ciotta)</td>
+            <td><span class="badge badge-new">ใหม่</span></td>
+          </tr>
+          <tr>
+            <td>BME280</td>
+            <td>Temp + Humidity + Pressure</td>
+            <td>I2C / SPI</td>
+            <td>Adafruit BME280, Bosch BME280 Driver</td>
+            <td><span class="badge badge-pop">นิยม</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="alert alert-info">
+      <strong>NuaSense Library (พ.ย. 2569)</strong>: Library ใหม่สำหรับ ESP32/ESP8266 ที่ให้คะแนน
+      sensor accuracy ระดับ A–D และแปลค่าเป็น frost risk, irrigation need, และ crop disease risk
+      เหมาะสำหรับโปรเจกต์ precision agriculture
+    </div>
+  </section>
+
+  <!-- ===== SECTION 4: CODE ===== -->
+  <section id="code">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(251,146,60,0.12);">💻</div>
+      <div>
+        <div class="section-title">Code Snippets — เอาไปใช้ได้จริง</div>
+        <div class="section-subtitle">ตัวอย่าง LoRa Sender และ ESP32-H21 Ultra-Low Power Deep Sleep</div>
+      </div>
+    </div>
+
+    <div class="card-grid">
+
+      <div class="card blue" style="grid-column: span 1;">
+        <div class="card-emoji">📡</div>
+        <h3>LoRa Sensor Node — ส่งค่า BME280 ทุก 5 นาที</h3>
+        <p style="margin-bottom:0.75rem;">ใช้ RadioLib + SX1262 + Deep Sleep ทำให้แบตอยู่ได้นานหลายเดือน</p>
+        <div class="code-wrap">
+          <div class="code-header">
+            <span>Arduino / ESP32-S3</span>
+            <span>LoRa Sender</span>
+          </div>
+          <pre><span class="kw">#include</span> <span class="str">&lt;RadioLib.h&gt;</span>
+<span class="kw">#include</span> <span class="str">&lt;Adafruit_BME280.h&gt;</span>
+
+<span class="cmt">// SX1262 pins: NSS, DIO1, RESET, BUSY</span>
+<span class="def">SX1262</span> radio = <span class="fn">new Module</span>(<span class="num">10</span>, <span class="num">1</span>, <span class="num">0</span>, <span class="num">3</span>);
+<span class="def">Adafruit_BME280</span> bme;
+
+<span class="kw">void</span> <span class="fn">setup</span>() {
+  bme.<span class="fn">begin</span>(<span class="num">0x76</span>);
+  radio.<span class="fn">begin</span>(<span class="num">915.0</span>); <span class="cmt">// MHz</span>
+
+  <span class="cmt">// สร้าง payload: temp|hum|press</span>
+  <span class="kw">float</span> t = bme.<span class="fn">readTemperature</span>();
+  <span class="kw">float</span> h = bme.<span class="fn">readHumidity</span>();
+  <span class="kw">String</span> msg = <span class="fn">String</span>(t) + <span class="str">"|"</span> + <span class="fn">String</span>(h);
+
+  radio.<span class="fn">transmit</span>(msg);
+
+  <span class="cmt">// Deep Sleep 5 นาที → ประหยัดแบต</span>
+  esp_sleep_enable_timer_wakeup(<span class="num">5</span> * <span class="num">60</span> * <span class="num">1000000ULL</span>);
+  esp_deep_sleep_start();
+}
+
+<span class="kw">void</span> <span class="fn">loop</span>() {} <span class="cmt">// ไม่มี loop — ใช้ Deep Sleep</span></pre>
+        </div>
+      </div>
+
+      <div class="card green" style="grid-column: span 1;">
+        <div class="card-emoji">🏡</div>
+        <h3>ESP32-C6 Matter Sensor — Alexa / HomeKit</h3>
+        <p style="margin-bottom:0.75rem;">ใช้ ESP-Matter SDK สร้าง occupancy sensor ที่เข้า ecosystem ได้ทุก platform</p>
+        <div class="code-wrap">
+          <div class="code-header">
+            <span>ESP-IDF + ESP-Matter SDK</span>
+            <span>Matter Occupancy</span>
+          </div>
+          <pre><span class="kw">#include</span> <span class="str">&lt;esp_matter.h&gt;</span>
+
+<span class="cmt">// สร้าง Matter endpoint: Occupancy Sensor</span>
+<span class="kw">static</span> <span class="kw">void</span> <span class="fn">app_driver_init</span>() {
+  node::config_t node_config;
+  node_t *node = node::<span class="fn">create</span>(&amp;node_config,
+                               app_attribute_update_cb,
+                               NULL);
+
+  occupancy_sensor::config_t occ_config;
+  endpoint_t *ep = occupancy_sensor::<span class="fn">create</span>(
+      node, &amp;occ_config,
+      ENDPOINT_FLAG_NONE, NULL);
+
+  <span class="cmt">// รายงานค่า occupied/unoccupied</span>
+  attribute_t *attr =
+    attribute::<span class="fn">get</span>(cluster::<span class="fn">get</span>(ep,
+      OccupancySensing::Id),
+      OccupancySensing::Attributes::Occupancy::Id);
+
+  val_t val = val_t(<span class="num">1</span>); <span class="cmt">// 1 = occupied</span>
+  attribute::<span class="fn">set_val</span>(attr, &amp;val);
+}</pre>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===== SECTION 5: RESOURCES ===== -->
+  <section id="resources">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(52,211,153,0.12);">🔗</div>
+      <div>
+        <div class="section-title">แหล่งข้อมูลและลิงก์อ้างอิง</div>
+        <div class="section-subtitle">Official docs, community และบทความที่ใช้สร้างเนื้อหาวันนี้</div>
+      </div>
+    </div>
+
+    <div class="resource-grid">
+
+      <a href="https://meshtastic.org/blog/" class="resource-link">
+        <span class="rl-icon">📡</span>
+        <span>
+          <span class="rl-title">Meshtastic Official Blog</span>
+          <span class="rl-desc">ข่าว Meshtastic 2.6–2.8, MUI, BaseUI, LAN Mesh บน ESP32</span>
+        </span>
+      </a>
+
+      <a href="https://www.espressif.com/en/news/ESP32_H21" class="resource-link">
+        <span class="rl-icon">⚡</span>
+        <span>
+          <span class="rl-title">Espressif — ESP32-H21 Announcement</span>
+          <span class="rl-desc">Ultra-low power Thread/BLE chip ใหม่ 5µA Deep Sleep</span>
+        </span>
+      </a>
+
+      <a href="https://developer.amazon.com/en-US/blogs/alexa/device-makers/2026/03/enhanced-device-development-capabilities" class="resource-link">
+        <span class="rl-icon">🏠</span>
+        <span>
+          <span class="rl-title">Amazon ACK SDK for Matter + ESP32-C6</span>
+          <span class="rl-desc">ประกาศรองรับ Alexa ACK SDK บน ESP32-C6 (มี.ค. 2569)</span>
+        </span>
+      </a>
+
+      <a href="https://www.seeedstudio.com/blog/2026/05/26/esp32-lora-guide/" class="resource-link">
+        <span class="rl-icon">📶</span>
+        <span>
+          <span class="rl-title">Seeed — ESP32 LoRa Hardware Guide 2026</span>
+          <span class="rl-desc">ครอบคลุม SX1262, range, library, project use cases</span>
+        </span>
+      </a>
+
+      <a href="https://www.hackster.io/news/the-lokohub-lora-sensor-platform-aims-to-deliver-off-grid-weather-data-absolutely-anywhere-550e2c604195" class="resource-link">
+        <span class="rl-icon">🌦</span>
+        <span>
+          <span class="rl-title">LokoHUB on Hackster.io</span>
+          <span class="rl-desc">Off-grid LoRa weather platform ระยะ 25 ไมล์</span>
+        </span>
+      </a>
+
+      <a href="https://www.rtl-sdr.com/esp32-bit-pirate-updates-new-lora-and-meshtastic-analysis-features/" class="resource-link">
+        <span class="rl-icon">🔍</span>
+        <span>
+          <span class="rl-title">ESP32 Bit Pirate — LoRa Analyzer</span>
+          <span class="rl-desc">อัปเดต firmware: Meshtastic packet inspector, waterfall</span>
+        </span>
+      </a>
+
+      <a href="https://esp32.co.uk/full-comparison-of-all-esp32-c6-versions-and-development-boards-2026-guide/" class="resource-link">
+        <span class="rl-icon">🔧</span>
+        <span>
+          <span class="rl-title">ESP32-C6 Dev Boards Comparison 2026</span>
+          <span class="rl-desc">เปรียบเทียบบอร์ด C6 ทั้งหมด: DevKitC-1, DevKitM-1, XIAO</span>
+        </span>
+      </a>
+
+      <a href="https://www.arduinolibraries.info/libraries/nua-sense" class="resource-link">
+        <span class="rl-icon">🌱</span>
+        <span>
+          <span class="rl-title">NuaSense Arduino Library</span>
+          <span class="rl-desc">Sensor accuracy grading A–D + agriculture risk assessment (พ.ย. 2569)</span>
+        </span>
+      </a>
+
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <p>สร้างเมื่อ <strong>4 ธันวาคม 2569</strong> · ESP32 &amp; Sensor Innovations Daily</p>
+  <p style="margin-top:0.4rem; font-size:0.75rem;">เนื้อหาอ้างอิงจาก Espressif, Meshtastic, Seeed Studio, Hackster.io, Amazon Developer, Mouser, RTL-SDR</p>
+</footer>
+
+</body>
+</html>
