@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESP32 & Sensor Innovations - 5 ธันวาคม 2569</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,300;0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Sarabun', sans-serif; background: #0f172a; color: #e2e8f0; line-height: 1.8; }
+
+  /* Header */
+  header {
+    background: linear-gradient(135deg, #1e3a5f 0%, #0f4c75 50%, #1b2838 100%);
+    padding: 2.5rem 1rem;
+    text-align: center;
+    border-bottom: 2px solid #2563eb;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 20% 50%, rgba(99,102,241,0.15) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 50%, rgba(16,185,129,0.1) 0%, transparent 60%);
+  }
+  header .badge {
+    display: inline-block;
+    background: rgba(16,185,129,0.15);
+    border: 1px solid #10b981;
+    color: #10b981;
+    font-size: 0.8rem;
+    padding: 0.2rem 0.9rem;
+    border-radius: 20px;
+    margin-bottom: 0.8rem;
+    letter-spacing: 1px;
+  }
+  header h1 {
+    font-size: clamp(1.6rem, 4vw, 2.4rem);
+    font-weight: 700;
+    color: #fff;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+    position: relative;
+  }
+  header h1 span { color: #60a5fa; }
+  header .subtitle {
+    color: #94a3b8;
+    margin-top: 0.5rem;
+    font-size: 1rem;
+    position: relative;
+  }
+  .header-stats {
+    display: flex;
+    justify-content: center;
+    gap: 1.5rem;
+    margin-top: 1.2rem;
+    flex-wrap: wrap;
+    position: relative;
+  }
+  .stat-pill {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 20px;
+    padding: 0.3rem 1rem;
+    font-size: 0.85rem;
+    color: #cbd5e1;
+  }
+  .stat-pill strong { color: #60a5fa; }
+
+  /* Navigation */
+  nav {
+    background: #1e293b;
+    border-bottom: 1px solid #334155;
+    padding: 0;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  nav a {
+    display: inline-block;
+    padding: 0.9rem 1.2rem;
+    color: #94a3b8;
+    text-decoration: none;
+    font-size: 0.9rem;
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s;
+  }
+  nav a:hover { color: #60a5fa; border-bottom-color: #60a5fa; }
+
+  /* Layout */
+  main { max-width: 960px; margin: 0 auto; padding: 2rem 1rem; }
+
+  /* Section headers */
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+    margin-top: 2.5rem;
+  }
+  .section-header:first-child { margin-top: 0; }
+  .section-icon {
+    width: 2.4rem; height: 2.4rem;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+  .icon-blue { background: rgba(59,130,246,0.2); border: 1px solid #3b82f6; }
+  .icon-green { background: rgba(16,185,129,0.2); border: 1px solid #10b981; }
+  .icon-purple { background: rgba(139,92,246,0.2); border: 1px solid #8b5cf6; }
+  .icon-orange { background: rgba(249,115,22,0.2); border: 1px solid #f97316; }
+  .icon-pink { background: rgba(236,72,153,0.2); border: 1px solid #ec4899; }
+  .section-header h2 {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #f1f5f9;
+  }
+  .section-divider {
+    flex: 1; height: 1px;
+    background: linear-gradient(to right, #334155, transparent);
+  }
+
+  /* Cards */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.2rem;
+    margin-bottom: 1rem;
+  }
+  .card {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    padding: 1.4rem;
+    transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+  }
+  .card:hover {
+    transform: translateY(-3px);
+    border-color: #475569;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+  }
+  .card.featured {
+    grid-column: 1 / -1;
+    border-color: #3b82f6;
+    background: linear-gradient(135deg, #1e293b, #1e3a5f);
+  }
+  .card-tag {
+    display: inline-block;
+    font-size: 0.72rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 6px;
+    margin-bottom: 0.6rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .tag-new { background: rgba(16,185,129,0.15); color: #10b981; border: 1px solid #10b981; }
+  .tag-hot { background: rgba(239,68,68,0.15); color: #f87171; border: 1px solid #ef4444; }
+  .tag-project { background: rgba(139,92,246,0.15); color: #a78bfa; border: 1px solid #8b5cf6; }
+  .tag-sensor { background: rgba(249,115,22,0.15); color: #fb923c; border: 1px solid #f97316; }
+  .tag-tutorial { background: rgba(59,130,246,0.15); color: #60a5fa; border: 1px solid #3b82f6; }
+  .tag-ai { background: rgba(236,72,153,0.15); color: #f472b6; border: 1px solid #ec4899; }
+
+  .card h3 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #f1f5f9;
+    margin-bottom: 0.5rem;
+    line-height: 1.4;
+  }
+  .card p { color: #94a3b8; font-size: 0.92rem; }
+  .card .meta {
+    display: flex; gap: 0.5rem; flex-wrap: wrap;
+    margin-top: 0.9rem;
+  }
+  .chip {
+    background: #0f172a;
+    border: 1px solid #475569;
+    border-radius: 6px;
+    padding: 0.15rem 0.6rem;
+    font-size: 0.75rem;
+    color: #94a3b8;
+  }
+  .chip.chip-green { border-color: #059669; color: #34d399; }
+  .chip.chip-blue { border-color: #2563eb; color: #60a5fa; }
+  .chip.chip-purple { border-color: #7c3aed; color: #a78bfa; }
+
+  .card .highlight-box {
+    background: rgba(59,130,246,0.1);
+    border-left: 3px solid #3b82f6;
+    border-radius: 0 6px 6px 0;
+    padding: 0.6rem 0.9rem;
+    margin-top: 0.9rem;
+    font-size: 0.88rem;
+    color: #93c5fd;
+  }
+
+  /* Sensor table */
+  .sensor-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 1rem;
+    font-size: 0.9rem;
+  }
+  .sensor-table th {
+    background: #1e293b;
+    color: #60a5fa;
+    padding: 0.7rem 1rem;
+    text-align: left;
+    border-bottom: 2px solid #334155;
+    font-weight: 600;
+  }
+  .sensor-table td {
+    padding: 0.65rem 1rem;
+    border-bottom: 1px solid #1e293b;
+    color: #cbd5e1;
+  }
+  .sensor-table tr:nth-child(even) td { background: #0f172a; }
+  .sensor-table tr:hover td { background: rgba(59,130,246,0.05); }
+  .price-tag { color: #34d399; font-weight: 600; }
+
+  /* Code block */
+  .code-container {
+    background: #0d1117;
+    border: 1px solid #30363d;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 1.2rem;
+  }
+  .code-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #161b22;
+    padding: 0.6rem 1rem;
+    border-bottom: 1px solid #30363d;
+  }
+  .code-header span { color: #58a6ff; font-size: 0.85rem; font-weight: 600; }
+  .code-lang {
+    font-size: 0.75rem;
+    color: #8b949e;
+    background: #21262d;
+    padding: 0.1rem 0.5rem;
+    border-radius: 4px;
+  }
+  pre {
+    padding: 1.2rem;
+    overflow-x: auto;
+    font-size: 0.82rem;
+    line-height: 1.7;
+    color: #c9d1d9;
+  }
+  .kw { color: #ff7b72; }
+  .str { color: #a5d6ff; }
+  .cmt { color: #8b949e; font-style: italic; }
+  .num { color: #79c0ff; }
+  .fn { color: #d2a8ff; }
+  .var { color: #ffa657; }
+  .key { color: #7ee787; }
+
+  /* Resource links */
+  .resource-list { display: grid; gap: 0.8rem; }
+  .resource-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 1rem 1.2rem;
+    text-decoration: none;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .resource-item:hover {
+    border-color: #3b82f6;
+    transform: translateX(4px);
+  }
+  .resource-icon {
+    width: 2.2rem; height: 2.2rem;
+    background: rgba(59,130,246,0.15);
+    border: 1px solid #3b82f6;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+  }
+  .resource-title { color: #f1f5f9; font-weight: 600; font-size: 0.95rem; }
+  .resource-desc { color: #64748b; font-size: 0.83rem; margin-top: 0.1rem; }
+
+  /* Insight box */
+  .insight-box {
+    background: linear-gradient(135deg, rgba(99,102,241,0.1), rgba(16,185,129,0.1));
+    border: 1px solid rgba(99,102,241,0.3);
+    border-radius: 12px;
+    padding: 1.4rem;
+    margin: 1.5rem 0;
+  }
+  .insight-box h4 { color: #818cf8; font-size: 1rem; margin-bottom: 0.6rem; }
+  .insight-box p { color: #94a3b8; font-size: 0.92rem; }
+
+  /* Step list */
+  .steps { list-style: none; counter-reset: step; }
+  .steps li {
+    counter-increment: step;
+    display: flex; gap: 1rem;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid #1e293b;
+    color: #94a3b8;
+    font-size: 0.92rem;
+  }
+  .steps li::before {
+    content: counter(step);
+    background: #3b82f6;
+    color: #fff;
+    width: 1.6rem; height: 1.6rem;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+  }
+
+  /* Footer */
+  footer {
+    background: #1e293b;
+    border-top: 1px solid #334155;
+    padding: 2rem 1rem;
+    text-align: center;
+  }
+  footer .footer-title { color: #60a5fa; font-weight: 700; margin-bottom: 0.4rem; }
+  footer p { color: #64748b; font-size: 0.85rem; }
+  footer .refs { margin-top: 1rem; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+  footer .ref-link {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 6px;
+    padding: 0.2rem 0.7rem;
+    color: #60a5fa;
+    text-decoration: none;
+    font-size: 0.78rem;
+    transition: border-color 0.2s;
+  }
+  footer .ref-link:hover { border-color: #60a5fa; }
+
+  @media (max-width: 600px) {
+    .cards-grid { grid-template-columns: 1fr; }
+    .sensor-table { font-size: 0.8rem; }
+    .sensor-table th, .sensor-table td { padding: 0.5rem 0.6rem; }
+    nav a { padding: 0.7rem 0.9rem; font-size: 0.82rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="badge">🤖 AI RESEARCHER DAILY</div>
+  <h1>⚡ ESP32 &amp; <span>Sensor</span> Innovations</h1>
+  <p class="subtitle">5 ธันวาคม 2569 &nbsp;•&nbsp; Zigbee, mmWave Radar &amp; Robotics Edition</p>
+  <div class="header-stats">
+    <div class="stat-pill">🏠 Smart Home <strong>Zigbee</strong></div>
+    <div class="stat-pill">📡 mmWave <strong>Radar</strong></div>
+    <div class="stat-pill">🤖 AI <strong>Robotics</strong></div>
+    <div class="stat-pill">⚙️ <strong>5</strong> ไอเดียหลัก</div>
+  </div>
+</header>
+
+<nav>
+  <a href="#innovations">🔬 นวัตกรรม</a>
+  <a href="#projects">🛠️ โปรเจกต์</a>
+  <a href="#sensors">📡 Sensors</a>
+  <a href="#code">💻 Code</a>
+  <a href="#resources">🔗 แหล่งข้อมูล</a>
+</nav>
+
+<main>
+
+  <!-- SECTION 1: INNOVATIONS -->
+  <div class="section-header" id="innovations">
+    <div class="section-icon icon-blue">🔬</div>
+    <h2>นวัตกรรมและข่าวสารล่าสุด</h2>
+    <div class="section-divider"></div>
+  </div>
+
+  <div class="cards-grid">
+
+    <div class="card featured">
+      <span class="card-tag tag-new">NEW — ESPHome 2026.5.0</span>
+      <h3>ESPHome Native Zigbee Support — ESP32-C6/H2 เป็น Zigbee End Device ได้แล้ว!</h3>
+      <p>หนึ่งในการอัปเดตที่ใหญ่ที่สุดของ ESPHome ในปี 2569: Zigbee component เข้า mainline แล้ว! ตั้งแต่ release 2026.5.0 (พฤษภาคม 2569) ESP32-C6 และ ESP32-H2 สามารถทำงานเป็น Zigbee End Device ได้โดยตรง ผ่าน YAML config ง่ายๆ โดยไม่ต้องใช้ custom firmware ภายนอก</p>
+      <div class="highlight-box">
+        🔑 <strong>ทำไมถึงสำคัญ?</strong> เปิดประตูให้ Maker สร้าง DIY Zigbee sensor ที่ integrate กับ Home Assistant (ZHA/Zigbee2MQTT) ได้ทันที ใช้ ESP32-C6 ราคา ~$3 แทนที่จะซื้อ Zigbee sensor สำเร็จรูปราคา $20+
+      </div>
+      <div class="meta">
+        <span class="chip chip-blue">ESP32-C6</span>
+        <span class="chip chip-blue">ESP32-H2</span>
+        <span class="chip chip-green">Home Assistant</span>
+        <span class="chip">ZHA / Zigbee2MQTT</span>
+        <span class="chip">IEEE 802.15.4</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="card-tag tag-hot">DIY PROJECT</span>
+      <h3>ESP32-C6 + mmWave 2D Spatial Tracking Presence Sensor</h3>
+      <p>โปรเจกต์ open-source ที่ใช้ ESP32-C6 คู่กับ mmWave radar module สร้าง presence sensor ที่ไม่ใช่แค่รู้ว่ามีคนอยู่ แต่ติดตาม <strong>ตำแหน่ง 2D</strong> ของคนในห้องได้ด้วย เหมาะสำหรับ smart lighting ที่ตามคน</p>
+      <div class="meta">
+        <span class="chip chip-blue">ESP32-C6</span>
+        <span class="chip chip-purple">24 GHz mmWave</span>
+        <span class="chip">Wi-Fi + Zigbee</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="card-tag tag-ai">AI ROBOT</span>
+      <h3>FOFOCA — ESP32-Based Household AI Robot Reference Design</h3>
+      <p>Espressif เปิดตัว reference design หุ่นยนต์บ้าน "FOFOCA" ในเดือนพฤษภาคม 2569 ที่ใช้ ESP32 ควบคุม motor และ sensors แบบ real-time ส่วน Raspberry Pi 5 ทำหน้าที่เป็น brain เชื่อมต่อ NVIDIA Nemotron Nano 8B สำหรับ edge AI inference แบบ local</p>
+      <div class="meta">
+        <span class="chip chip-green">ESP32 (Motor Control)</span>
+        <span class="chip">ESP32-C3 (Display)</span>
+        <span class="chip chip-purple">Raspberry Pi 5</span>
+        <span class="chip">Edge AI</span>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="insight-box">
+    <h4>💡 ทำไม ESP32-C6 ถึงเป็น "Swiss Army Knife" ของ Smart Home 2026?</h4>
+    <p>ESP32-C6 รองรับ Wi-Fi 6, Bluetooth 5.3, Zigbee และ Thread/Matter ในชิปตัวเดียว ทำให้นักพัฒนา IoT สามารถสร้างอุปกรณ์ที่ยืดหยุ่นสูง — ใช้ Wi-Fi ระหว่าง development แล้วเปลี่ยนเป็น Zigbee เมื่อ deploy จริง โดยไม่ต้องเปลี่ยน hardware ราคาอยู่ที่ ~$3-5 ต่อตัว และ ESPHome Native Zigbee support ที่เพิ่งเข้า mainline ทำให้ ecosystem สมบูรณ์ยิ่งขึ้น</p>
+  </div>
+
+  <!-- SECTION 2: PROJECTS -->
+  <div class="section-header" id="projects">
+    <div class="section-icon icon-purple">🛠️</div>
+    <h2>ไอเดียโปรเจกต์ที่น่าสร้าง</h2>
+    <div class="section-divider"></div>
+  </div>
+
+  <div class="cards-grid">
+
+    <div class="card">
+      <span class="card-tag tag-project">SMART HOME</span>
+      <h3>Smart Room Presence Hub: ESP32-C6 + LD2412 + Zigbee</h3>
+      <p>สร้าง presence sensor สำหรับห้องแบบ professional ด้วย ESP32-C6 + HLK-LD2412 (mmWave 24GHz) แล้ว expose เป็น Zigbee device เข้า Home Assistant โดยตรง ตรวจจับคนนิ่งได้ แม้แต่การหายใจก็รู้</p>
+      <div class="meta">
+        <span class="chip chip-blue">ESP32-C6</span>
+        <span class="chip">HLK-LD2412</span>
+        <span class="chip chip-green">ESPHome YAML</span>
+      </div>
+      <ul style="margin-top:0.9rem; color:#94a3b8; font-size:0.88rem; padding-left:1.2rem;">
+        <li>Static presence detection ระยะ 10 เมตร</li>
+        <li>Moving target tracking + ระยะห่าง</li>
+        <li>Pair กับ Zigbee2MQTT ผ่าน ESPHome</li>
+        <li>งบประมาณรวม ~300 บาท</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <span class="card-tag tag-project">SECURITY</span>
+      <h3>Radar-Based Intruder Detection: ESP32-C6 + RD-03D</h3>
+      <p>ระบบรักษาความปลอดภัยด้วย radar 24GHz ที่ไม่ใช่ PIR — ตรวจจับการเคลื่อนไหวในมุม 120° ระยะ 8 เมตร ไม่ถูกรบกวนจากแมลง อุณหภูมิ หรือแสง ส่งแจ้งเตือน MQTT ไปยัง Home Assistant</p>
+      <div class="meta">
+        <span class="chip chip-blue">ESP32-C6</span>
+        <span class="chip">RD-03D Radar</span>
+        <span class="chip">MQTT Alert</span>
+      </div>
+      <div class="highlight-box">
+        📐 FoV: 120° · ระยะ: 8m · ความถี่: 24GHz ISM Band
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="card-tag tag-ai">AI ROBOTICS</span>
+      <h3>Mini FOFOCA-Inspired Robot: ESP32 + Pi 5 + Edge LLM</h3>
+      <p>สร้าง household robot ต้นแบบขนาดเล็กตาม architecture ของ FOFOCA: ESP32 จัดการ motor/sensor real-time, Raspberry Pi 5 เชื่อม local LLM (Ollama หรือ Nemotron Nano) ควบคุมผ่าน voice command โดยไม่ต้องพึ่ง cloud</p>
+      <div class="meta">
+        <span class="chip chip-blue">ESP32 (RT Control)</span>
+        <span class="chip chip-green">Raspberry Pi 5</span>
+        <span class="chip chip-purple">Ollama LLM</span>
+        <span class="chip">BLE + MQTT</span>
+      </div>
+      <ul style="margin-top:0.9rem; color:#94a3b8; font-size:0.88rem; padding-left:1.2rem;">
+        <li>ESP32-C3: OLED status display + BLE link</li>
+        <li>ESP32: MCPWM motor control + IMU polling</li>
+        <li>Pi 5: Inference + Navigation planning</li>
+        <li>No cloud dependency required</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <span class="card-tag tag-project">HOME AUTOMATION</span>
+      <h3>DIY Zigbee Temperature/Humidity Sensor: ESP32-H2 + SHT45</h3>
+      <p>ใช้ ESPHome native Zigbee component บน ESP32-H2 สร้าง Zigbee temperature sensor ที่ทำงานเป็น End Device เชื่อมต่อ Zigbee2MQTT โดยตรง ใช้พลังงานต่ำมาก สามารถรันได้นานด้วยแบตเตอรี่ CR2032</p>
+      <div class="meta">
+        <span class="chip chip-blue">ESP32-H2</span>
+        <span class="chip">SHT45 Sensor</span>
+        <span class="chip chip-green">Zigbee End Device</span>
+        <span class="chip">CR2032 Battery</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="card-tag tag-project">SMART LIGHTING</span>
+      <h3>Everything Presence Lite-Style: ESP32 + LD2450 + 3-Target Tracking</h3>
+      <p>สร้าง presence sensor ที่ track คนได้ 3 คนพร้อมกัน โดยใช้ HLK-LD2450 24GHz radar กับ ESP32 รู้ทั้งระยะ ความเร็ว และ zone ของแต่ละคน เหมาะสำหรับห้องนั่งเล่นที่ต้องการ smart lighting อัตโนมัติ</p>
+      <div class="meta">
+        <span class="chip">HLK-LD2450</span>
+        <span class="chip chip-blue">ESP32</span>
+        <span class="chip">3-Target Tracking</span>
+        <span class="chip chip-green">Home Assistant</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- SECTION 3: SENSORS -->
+  <div class="section-header" id="sensors">
+    <div class="section-icon icon-orange">📡</div>
+    <h2>Sensors ที่น่าสนใจประจำวัน — mmWave Radar Focus</h2>
+    <div class="section-divider"></div>
+  </div>
+
+  <div style="overflow-x:auto; margin-bottom:1.5rem;">
+    <table class="sensor-table">
+      <thead>
+        <tr>
+          <th>Sensor Module</th>
+          <th>ความถี่</th>
+          <th>ระยะ</th>
+          <th>ความสามารถพิเศษ</th>
+          <th>ราคาโดยประมาณ</th>
+          <th>เหมาะกับ</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>DFRobot C4002 (SEN0691)</strong></td>
+          <td>24 GHz</td>
+          <td>10 เมตร</td>
+          <td>Static + Moving presence, Arduino/MicroPython lib</td>
+          <td><span class="price-tag">~280 บาท</span></td>
+          <td>ห้องนอน, ห้องนั่งเล่น</td>
+        </tr>
+        <tr>
+          <td><strong>HLK-LD2412 (Hi-Link)</strong></td>
+          <td>24 GHz</td>
+          <td>8 เมตร</td>
+          <td>Static detection รุ่นล่าสุดจาก Hi-Link, UART</td>
+          <td><span class="price-tag">~180 บาท</span></td>
+          <td>ห้องทำงาน, smart lighting</td>
+        </tr>
+        <tr>
+          <td><strong>HLK-LD2450 (Hi-Link)</strong></td>
+          <td>24 GHz</td>
+          <td>6 เมตร</td>
+          <td>Multi-target tracking สูงสุด 3 คน + ตำแหน่ง X/Y</td>
+          <td><span class="price-tag">~250 บาท</span></td>
+          <td>ห้องรับแขก, coworking</td>
+        </tr>
+        <tr>
+          <td><strong>RD-03D (AI-Thinker)</strong></td>
+          <td>24 GHz</td>
+          <td>8 เมตร</td>
+          <td>120° FoV, intruder detection mode, compact</td>
+          <td><span class="price-tag">~200 บาท</span></td>
+          <td>Security, entrance detection</td>
+        </tr>
+        <tr>
+          <td><strong>HLK-LD2410B (Hi-Link)</strong></td>
+          <td>24 GHz</td>
+          <td>5 เมตร</td>
+          <td>Breathing detection, Bluetooth config app</td>
+          <td><span class="price-tag">~150 บาท</span></td>
+          <td>ห้องนอน, monitor ผู้สูงอายุ</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="cards-grid">
+    <div class="card">
+      <span class="card-tag tag-sensor">mmWave vs PIR</span>
+      <h3>ทำไม mmWave Radar ถึงดีกว่า PIR Sensor?</h3>
+      <ul style="color:#94a3b8; font-size:0.88rem; padding-left:1.2rem; margin-top:0.4rem;">
+        <li>✅ ตรวจจับคน <strong>นิ่ง</strong> ได้ (นั่งทำงาน, นอนหลับ)</li>
+        <li>✅ ไม่ถูกรบกวนจากแสง อุณหภูมิ ลม หรือสัตว์เล็ก</li>
+        <li>✅ รู้ระยะห่างและโซนได้</li>
+        <li>✅ ทำงานผ่านผนัง thin partition ได้บางส่วน</li>
+        <li>⚠️ ราคาสูงกว่า PIR (3-5x)</li>
+        <li>⚠️ ต้องการ UART parsing หรือ ESPHome config</li>
+      </ul>
+    </div>
+    <div class="card">
+      <span class="card-tag tag-sensor">ZIGBEE + mmWave</span>
+      <h3>Ultimate Combo: ESP32-C6 ทำ Zigbee mmWave Sensor</h3>
+      <p style="margin-bottom:0.7rem;">ต่อ LD2410C กับ ESP32-C6 แล้วเปิด Zigbee ผ่าน ESPHome เพื่อได้ presence sensor ที่ไม่ต้องการ Wi-Fi ในบ้าน ใช้พลังงานน้อยกว่าเดิม และ pair กับ ZHA ได้เลย</p>
+      <div class="meta">
+        <span class="chip chip-blue">ESP32-C6</span>
+        <span class="chip">LD2410C</span>
+        <span class="chip chip-green">Zigbee End Device</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 4: CODE -->
+  <div class="section-header" id="code">
+    <div class="section-icon icon-green">💻</div>
+    <h2>Code Snippets — เอาไปใช้ได้จริง</h2>
+    <div class="section-divider"></div>
+  </div>
+
+  <div class="code-container">
+    <div class="code-header">
+      <span>ESPHome YAML: ESP32-C6 Zigbee Temperature Sensor</span>
+      <span class="code-lang">YAML</span>
+    </div>
+    <pre><span class="cmt"># esphome/my-zigbee-sensor.yaml</span>
+<span class="cmt"># ต้องใช้ ESP32-C6 หรือ ESP32-H2 เท่านั้น</span>
+
+<span class="key">esphome</span>:
+  <span class="key">name</span>: <span class="str">my-zigbee-temp</span>
+  <span class="key">platformio_options</span>:
+    <span class="key">board_build.flash_mode</span>: <span class="str">dio</span>
+
+<span class="key">esp32</span>:
+  <span class="key">board</span>: <span class="str">esp32-c6-devkitc-1</span>
+  <span class="key">variant</span>: <span class="str">esp32c6</span>
+  <span class="key">framework</span>:
+    <span class="key">type</span>: <span class="str">esp-idf</span>  <span class="cmt"># Zigbee requires ESP-IDF</span>
+
+<span class="key">zigbee</span>:
+  <span class="key">ieee_address</span>: <span class="str">01:02:03:04:05:06:07:08</span>
+
+<span class="key">sensor</span>:
+  - <span class="key">platform</span>: <span class="str">sht4x</span>
+    <span class="key">temperature</span>:
+      <span class="key">name</span>: <span class="str">"Room Temperature"</span>
+      <span class="key">zigbee_endpoint</span>: <span class="num">1</span>
+    <span class="key">humidity</span>:
+      <span class="key">name</span>: <span class="str">"Room Humidity"</span>
+      <span class="key">zigbee_endpoint</span>: <span class="num">2</span>
+    <span class="key">update_interval</span>: <span class="str">60s</span>
+
+<span class="key">i2c</span>:
+  <span class="key">sda</span>: <span class="num">22</span>
+  <span class="key">scl</span>: <span class="num">23</span>
+
+<span class="cmt"># Flash แล้ว pair กับ Zigbee2MQTT หรือ ZHA ได้ทันที</span></pre>
+  </div>
+
+  <div class="code-container">
+    <div class="code-header">
+      <span>Arduino C++: ESP32 + LD2412 mmWave Presence Detection</span>
+      <span class="code-lang">C++</span>
+    </div>
+    <pre><span class="cmt">// ESP32 + HLK-LD2412 mmWave Radar — Basic Presence Detection</span>
+<span class="kw">#include</span> <span class="str">&lt;HardwareSerial.h&gt;</span>
+
+<span class="kw">#define</span> <span class="var">RADAR_RX</span> <span class="num">16</span>
+<span class="kw">#define</span> <span class="var">RADAR_TX</span> <span class="num">17</span>
+<span class="kw">#define</span> <span class="var">RADAR_BAUD</span> <span class="num">256000</span>
+
+HardwareSerial <span class="fn">radarSerial</span>(<span class="num">2</span>);
+
+<span class="kw">struct</span> RadarData {
+  <span class="kw">bool</span>    hasMoving;
+  <span class="kw">bool</span>    hasStatic;
+  <span class="kw">uint16_t</span> movingDist;   <span class="cmt">// cm</span>
+  <span class="kw">uint16_t</span> staticDist;   <span class="cmt">// cm</span>
+  <span class="kw">uint8_t</span>  movingEnergy;
+  <span class="kw">uint8_t</span>  staticEnergy;
+};
+
+RadarData <span class="fn">parseLD2412Frame</span>(<span class="kw">uint8_t</span>* buf, <span class="kw">int</span> len) {
+  RadarData data = {};
+  <span class="cmt">// Header: AA FF 03 00 (4 bytes)</span>
+  <span class="kw">if</span> (len &lt; <span class="num">12</span> || buf[<span class="num">0</span>] != <span class="num">0xAA</span> || buf[<span class="num">1</span>] != <span class="num">0xFF</span>) <span class="kw">return</span> data;
+
+  data.hasMoving  = buf[<span class="num">4</span>] == <span class="num">0x01</span> || buf[<span class="num">4</span>] == <span class="num">0x03</span>;
+  data.hasStatic  = buf[<span class="num">4</span>] == <span class="num">0x02</span> || buf[<span class="num">4</span>] == <span class="num">0x03</span>;
+  data.movingDist = (buf[<span class="num">6</span>] &lt;&lt; <span class="num">8</span>) | buf[<span class="num">5</span>];
+  data.movingEnergy = buf[<span class="num">7</span>];
+  data.staticDist = (buf[<span class="num">9</span>] &lt;&lt; <span class="num">8</span>) | buf[<span class="num">8</span>];
+  data.staticEnergy = buf[<span class="num">10</span>];
+  <span class="kw">return</span> data;
+}
+
+<span class="kw">void</span> <span class="fn">setup</span>() {
+  Serial.<span class="fn">begin</span>(<span class="num">115200</span>);
+  radarSerial.<span class="fn">begin</span>(<span class="var">RADAR_BAUD</span>, SERIAL_8N1, <span class="var">RADAR_RX</span>, <span class="var">RADAR_TX</span>);
+  Serial.<span class="fn">println</span>(<span class="str">"LD2412 mmWave Radar Ready"</span>);
+}
+
+<span class="kw">void</span> <span class="fn">loop</span>() {
+  <span class="kw">static uint8_t</span> buf[<span class="num">64</span>];
+  <span class="kw">static int</span> idx = <span class="num">0</span>;
+
+  <span class="kw">while</span> (radarSerial.<span class="fn">available</span>()) {
+    buf[idx++] = radarSerial.<span class="fn">read</span>();
+    <span class="kw">if</span> (idx &gt;= <span class="num">12</span>) {
+      RadarData d = <span class="fn">parseLD2412Frame</span>(buf, idx);
+      <span class="kw">if</span> (d.hasMoving || d.hasStatic) {
+        Serial.<span class="fn">printf</span>(<span class="str">"[PRESENCE] Moving:%s(%dcm) Static:%s(%dcm)\n"</span>,
+          d.hasMoving ? <span class="str">"YES"</span> : <span class="str">"NO"</span>, d.movingDist,
+          d.hasStatic ? <span class="str">"YES"</span> : <span class="str">"NO"</span>, d.staticDist);
+      }
+      idx = <span class="num">0</span>;
+    }
+  }
+}</pre>
+  </div>
+
+  <!-- SECTION 5: RESOURCES -->
+  <div class="section-header" id="resources">
+    <div class="section-icon icon-pink">🔗</div>
+    <h2>แหล่งข้อมูลและลิงก์อ้างอิง</h2>
+    <div class="section-divider"></div>
+  </div>
+
+  <div class="resource-list">
+    <a href="https://esphome.io/components/zigbee/" class="resource-item" target="_blank" rel="noopener">
+      <div class="resource-icon">📄</div>
+      <div>
+        <div class="resource-title">ESPHome Zigbee Component — Official Docs</div>
+        <div class="resource-desc">เอกสารทางการ: วิธี config ESP32-C6/H2 เป็น Zigbee device ผ่าน ESPHome YAML</div>
+      </div>
+    </a>
+    <a href="https://circuitdigest.com/news/this-diy-open-source-mmwave-presence-sensor-features-esp32-c6-with-precision-2d-spatial-tracking" class="resource-item" target="_blank" rel="noopener">
+      <div class="resource-icon">📡</div>
+      <div>
+        <div class="resource-title">DIY ESP32-C6 mmWave 2D Presence Sensor — CircuitDigest</div>
+        <div class="resource-desc">โปรเจกต์ open-source ESP32-C6 + mmWave ที่ track ตำแหน่ง 2D ของคน</div>
+      </div>
+    </a>
+    <a href="https://developer.espressif.com/blog/2026/05/fofoca-esp32-ai-robot/" class="resource-item" target="_blank" rel="noopener">
+      <div class="resource-icon">🤖</div>
+      <div>
+        <div class="resource-title">FOFOCA: ESP32 AI Robot Reference Design — Espressif Developer Blog</div>
+        <div class="resource-desc">Reference design หุ่นยนต์บ้านที่ใช้ ESP32 ควบคุม motor + Raspberry Pi 5 เป็น AI brain</div>
+      </div>
+    </a>
+    <a href="https://community.home-assistant.io/t/building-a-native-home-assistant-mmwave-presence-sensor-with-esphome-on-esp32-c6/983120" class="resource-item" target="_blank" rel="noopener">
+      <div class="resource-icon">🏠</div>
+      <div>
+        <div class="resource-title">Home Assistant Community: ESP32-C6 + mmWave Sensor Setup</div>
+        <div class="resource-desc">คู่มือ community สร้าง mmWave presence sensor ด้วย ESPHome บน ESP32-C6</div>
+      </div>
+    </a>
+    <a href="https://smarthomescene.com/guides/diy-zigbee-mmwave-presence-sensor-with-esp32-c6-and-ld2410/" class="resource-item" target="_blank" rel="noopener">
+      <div class="resource-icon">⚡</div>
+      <div>
+        <div class="resource-title">DIY Zigbee mmWave Sensor: ESP32-C6 + LD2410 — SmartHomeScene</div>
+        <div class="resource-desc">Step-by-step สร้าง Zigbee presence sensor ด้วย ESP32-C6 และ LD2410 radar</div>
+      </div>
+    </a>
+    <a href="https://www.hackster.io/tech_nickk/radar-based-home-security-system-using-rd-03d-and-esp32-c6-72fd6e" class="resource-item" target="_blank" rel="noopener">
+      <div class="resource-icon">🔒</div>
+      <div>
+        <div class="resource-title">Radar Home Security: ESP32-C6 + RD-03D — Hackster.io</div>
+        <div class="resource-desc">ระบบ radar security ด้วย RD-03D 24GHz และ ESP32-C6 ระยะ 8 เมตร FoV 120°</div>
+      </div>
+    </a>
+    <a href="https://dev.to/bittobuild/why-esp32-c6-is-the-go-to-chip-for-smart-home-projects-in-2026-13pd" class="resource-item" target="_blank" rel="noopener">
+      <div class="resource-icon">💡</div>
+      <div>
+        <div class="resource-title">Why ESP32-C6 is the Go-To Chip for Smart Home 2026 — DEV.to</div>
+        <div class="resource-desc">บทความอธิบายเหตุผลว่าทำไม ESP32-C6 ถึงเป็น MCU ที่ดีที่สุดสำหรับ smart home ในปีนี้</div>
+      </div>
+    </a>
+  </div>
+
+</main>
+
+<footer>
+  <div class="footer-title">⚡ ESP32 &amp; Sensor Innovations Daily</div>
+  <p>สร้างโดย AI Researcher อัตโนมัติ — 5 ธันวาคม 2569</p>
+  <p style="margin-top:0.3rem;">ธีมวันนี้: <strong>Zigbee Native Support · mmWave Radar Presence · AI Robotics</strong></p>
+  <div class="refs">
+    <a href="https://esphome.io/components/zigbee/" class="ref-link" target="_blank">ESPHome Zigbee Docs</a>
+    <a href="https://circuitdigest.com/news/this-diy-open-source-mmwave-presence-sensor-features-esp32-c6-with-precision-2d-spatial-tracking" class="ref-link" target="_blank">CircuitDigest mmWave</a>
+    <a href="https://developer.espressif.com/blog/2026/05/fofoca-esp32-ai-robot/" class="ref-link" target="_blank">Espressif FOFOCA Blog</a>
+    <a href="https://community.home-assistant.io/t/building-a-native-home-assistant-mmwave-presence-sensor-with-esphome-on-esp32-c6/983120" class="ref-link" target="_blank">HA Community mmWave</a>
+    <a href="https://smarthomescene.com/guides/diy-zigbee-mmwave-presence-sensor-with-esp32-c6-and-ld2410/" class="ref-link" target="_blank">SmartHomeScene Guide</a>
+  </div>
+</footer>
+
+</body>
+</html>
