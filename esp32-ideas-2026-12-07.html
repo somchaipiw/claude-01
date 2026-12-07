@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESP32 & Sensor Innovations - 7 ธันวาคม 2569</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,300;0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg-primary: #0f172a;
+    --bg-secondary: #1e293b;
+    --bg-card: #1e293b;
+    --bg-highlight: #0f2a1a;
+    --accent-1: #22d3ee;
+    --accent-2: #a78bfa;
+    --accent-3: #34d399;
+    --accent-4: #fb923c;
+    --accent-warn: #f472b6;
+    --text-primary: #e2e8f0;
+    --text-muted: #94a3b8;
+    --border: #334155;
+    --tag-bg: rgba(34,211,238,0.12);
+    --tag-color: #22d3ee;
+  }
+
+  body {
+    font-family: 'Sarabun', sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.8;
+    min-height: 100vh;
+  }
+
+  /* ─── HEADER ─── */
+  header {
+    background: linear-gradient(135deg, #0c1945 0%, #0d2744 50%, #131b30 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 2.5rem 1rem 2rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 30% 50%, rgba(34,211,238,0.07) 0%, transparent 60%),
+                radial-gradient(ellipse at 70% 50%, rgba(167,139,250,0.07) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .header-badge {
+    display: inline-block;
+    background: rgba(34,211,238,0.12);
+    border: 1px solid rgba(34,211,238,0.3);
+    color: var(--accent-1);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    padding: 0.3rem 1rem;
+    border-radius: 999px;
+    margin-bottom: 1rem;
+  }
+  header h1 {
+    font-size: clamp(1.6rem, 4vw, 2.4rem);
+    font-weight: 700;
+    background: linear-gradient(90deg, var(--accent-1), var(--accent-2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 0.5rem;
+  }
+  header .sub {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+  }
+  .stats-row {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    margin-top: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .stat-item {
+    text-align: center;
+  }
+  .stat-num {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--accent-1);
+    display: block;
+  }
+  .stat-label {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  /* ─── LAYOUT ─── */
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2rem 1rem 4rem;
+    display: flex;
+    flex-direction: column;
+    gap: 3rem;
+  }
+
+  /* ─── SECTION ─── */
+  section {}
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-icon {
+    font-size: 1.5rem;
+    line-height: 1;
+  }
+  .section-header h2 {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+  .section-header .line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, var(--border), transparent);
+  }
+
+  /* ─── CARD GRID ─── */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.25rem;
+  }
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem 1.5rem;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .card:hover {
+    border-color: var(--accent-1);
+    transform: translateY(-2px);
+  }
+  .card-top {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+  .card-emoji { font-size: 1.3rem; flex-shrink: 0; margin-top: 0.1rem; }
+  .card h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    line-height: 1.4;
+  }
+  .card p {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    margin-bottom: 0.75rem;
+  }
+  .card p strong { color: var(--text-primary); }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.75rem;
+  }
+  .tag {
+    font-size: 0.72rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+  }
+  .tag-cyan  { background: rgba(34,211,238,0.12); color: #22d3ee; border: 1px solid rgba(34,211,238,0.25); }
+  .tag-purple{ background: rgba(167,139,250,0.12); color: #a78bfa; border: 1px solid rgba(167,139,250,0.25); }
+  .tag-green { background: rgba(52,211,153,0.12); color: #34d399; border: 1px solid rgba(52,211,153,0.25); }
+  .tag-orange{ background: rgba(251,146,60,0.12); color: #fb923c; border: 1px solid rgba(251,146,60,0.25); }
+  .tag-pink  { background: rgba(244,114,182,0.12); color: #f472b6; border: 1px solid rgba(244,114,182,0.25); }
+
+  /* ─── HIGHLIGHT BOX ─── */
+  .highlight-box {
+    background: linear-gradient(135deg, #0f2a1a 0%, #0a1f2f 100%);
+    border: 1px solid rgba(52,211,153,0.3);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.25rem;
+  }
+  .highlight-box h3 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--accent-3);
+    margin-bottom: 0.6rem;
+  }
+  .highlight-box p {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    margin-bottom: 0.5rem;
+  }
+  .highlight-box strong { color: var(--text-primary); }
+
+  /* ─── POWER TABLE ─── */
+  .power-table-wrap {
+    overflow-x: auto;
+    margin-top: 0.75rem;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+  }
+  th {
+    background: rgba(34,211,238,0.08);
+    color: var(--accent-1);
+    padding: 0.6rem 0.9rem;
+    text-align: left;
+    font-weight: 600;
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: 0.55rem 0.9rem;
+    border-bottom: 1px solid rgba(51,65,85,0.5);
+    color: var(--text-muted);
+  }
+  td:first-child { color: var(--text-primary); font-weight: 600; }
+  .val-good { color: #34d399; font-weight: 700; }
+  .val-bad  { color: #f87171; }
+  tr:last-child td { border-bottom: none; }
+
+  /* ─── SENSOR CARDS ─── */
+  .sensor-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 1rem;
+  }
+  .sensor-card {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+  }
+  .sensor-card:hover { border-color: var(--accent-2); }
+  .sensor-name {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--accent-2);
+    margin-bottom: 0.3rem;
+  }
+  .sensor-maker {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-bottom: 0.6rem;
+    font-style: italic;
+  }
+  .sensor-desc {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-bottom: 0.6rem;
+    line-height: 1.6;
+  }
+  .sensor-spec {
+    font-size: 0.78rem;
+    color: var(--accent-3);
+    background: rgba(52,211,153,0.07);
+    border-radius: 6px;
+    padding: 0.4rem 0.6rem;
+    font-family: 'Courier New', monospace;
+    line-height: 1.6;
+  }
+
+  /* ─── RESOURCE LIST ─── */
+  .resource-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .resource-item {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+  .resource-icon {
+    font-size: 1.3rem;
+    flex-shrink: 0;
+    margin-top: 0.15rem;
+  }
+  .resource-content h4 {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 0.2rem;
+  }
+  .resource-content p {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+  .resource-content a {
+    color: var(--accent-1);
+    text-decoration: none;
+    font-size: 0.8rem;
+  }
+  .resource-content a:hover { text-decoration: underline; }
+
+  /* ─── FOOTER ─── */
+  footer {
+    background: var(--bg-secondary);
+    border-top: 1px solid var(--border);
+    padding: 1.5rem 1rem;
+    text-align: center;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+  footer strong { color: var(--text-primary); }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 600px) {
+    .card-grid { grid-template-columns: 1fr; }
+    .sensor-grid { grid-template-columns: 1fr; }
+    .stats-row { gap: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-badge">🗓️ 7 ธันวาคม 2569 · Daily Research</div>
+  <h1>ESP32 & Sensor Innovations</h1>
+  <p class="sub">Ultra-Low Power · Wearable Health · Water Quality · Arduino 4.0</p>
+  <div class="stats-row">
+    <div class="stat-item">
+      <span class="stat-num">4</span>
+      <span class="stat-label">นวัตกรรมใหม่</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num">5</span>
+      <span class="stat-label">ไอเดียโปรเจกต์</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num">5</span>
+      <span class="stat-label">Sensors ใหม่</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num">6</span>
+      <span class="stat-label">แหล่งข้อมูล</span>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ══════════════════════════════════════════════════
+       SECTION 1 : INNOVATIONS
+  ══════════════════════════════════════════════════ -->
+  <section id="innovations">
+    <div class="section-header">
+      <span class="section-icon">🚀</span>
+      <h2>นวัตกรรมและข่าวสารล่าสุด</h2>
+      <div class="line"></div>
+    </div>
+
+    <!-- Highlight: Arduino-ESP32 4.0.0 -->
+    <div class="highlight-box">
+      <h3>⚡ Arduino-ESP32 4.0.0 — Stable Release บน IDF 6.1.1</h3>
+      <p>Espressif ประกาศ <strong>Arduino-ESP32 Core v4.0.0</strong> เป็น major release แรกที่ใช้ <strong>ESP-IDF 6.1.1</strong> เป็น base ที่เสถียร รองรับ <strong>ESP32-S31</strong> ซึ่งเป็น variant ใหม่ของตระกูล S-series อย่างเป็นทางการ</p>
+      <p>Breaking change หลักใน 4.x: <strong>Server-Sent Events (SSE)</strong> ย้าย state จาก <code>NetworkClient</code> ไปยัง <code>WebServer</code> — โปรเจกต์ที่ใช้ SSE ต้องแก้ไขเล็กน้อย นอกนั้น API ส่วนใหญ่ compatible</p>
+      <p>สำหรับคนที่ยังอยู่บน 3.x: <strong>Arduino-ESP32 3.3.13</strong> (Nov 2026) เป็น maintenance release ล่าสุด เพิ่ม <strong>Custom Matter Endpoints</strong> และ fix bugs ด้าน I²C, BLE, และ networking</p>
+      <div class="tags">
+        <span class="tag tag-cyan">Arduino Core 4.0.0</span>
+        <span class="tag tag-purple">ESP-IDF 6.1.1</span>
+        <span class="tag tag-green">ESP32-S31</span>
+        <span class="tag tag-orange">3.3.13 Stable</span>
+      </div>
+    </div>
+
+    <div class="card-grid">
+      <!-- Card 1: ESPHome 2026.1 -->
+      <div class="card">
+        <div class="card-top">
+          <span class="card-emoji">🏠</span>
+          <h3>ESPHome 2026.1 — Auto WiFi Roaming &amp; IDF by Default</h3>
+        </div>
+        <p><strong>ESPHome 2026.1.0</strong> เปลี่ยน default backend จาก Arduino เป็น <strong>ESP-IDF</strong> ทำให้ทุกบอร์ดใหม่ได้ประสิทธิภาพ native thread safety ดีขึ้น</p>
+        <p>ฟีเจอร์ใหม่เด่น: <strong>Automatic WiFi Roaming</strong> — ESP32 เปลี่ยน AP โดยอัตโนมัติตาม RSSI โดยไม่ต้อง reboot เหมาะกับโรงงานหรือบ้านที่มีหลาย AP</p>
+        <div class="tags">
+          <span class="tag tag-green">ESPHome 2026.1</span>
+          <span class="tag tag-cyan">WiFi Roaming</span>
+          <span class="tag tag-purple">ESP-IDF Default</span>
+        </div>
+      </div>
+
+      <!-- Card 2: Ultra-Low Power Flash -->
+      <div class="card">
+        <div class="card-top">
+          <span class="card-emoji">🔋</span>
+          <h3>ESP32-S3 Light Sleep ลดเหลือ 692 µA ด้วย Config เดียว</h3>
+        </div>
+        <p>Qoitech วัดพบว่าการตั้งค่า <strong><code>CONFIG_ESP_SLEEP_POWER_DOWN_FLASH=y</code></strong> ใน menuconfig ลดกระแส light-sleep ของ ESP32-S3 จาก <strong>2.88 mA → 692 µA</strong> ลดถึง 76%!</p>
+        <p>หมายเหตุ: ESP32-C3 และ ESP32-C6 (RISC-V) แทบไม่เปลี่ยนจาก config นี้ เป็น S3-specific optimization ที่มักถูกมองข้าม</p>
+        <div class="tags">
+          <span class="tag tag-orange">Ultra-Low Power</span>
+          <span class="tag tag-cyan">ESP32-S3</span>
+          <span class="tag tag-green">692 µA</span>
+        </div>
+      </div>
+
+      <!-- Card 3: ULP Coprocessor patterns -->
+      <div class="card">
+        <div class="card-top">
+          <span class="card-emoji">⚡</span>
+          <h3>ULP Coprocessor + GPIO Isolation — Best Practice 2026</h3>
+        </div>
+        <p><strong>ULP (Ultra-Low Power) Coprocessor</strong> บน ESP32 ทำงานได้ขณะ CPU หลับ ใช้กระแส 100–300 µA เพิ่มเติม — คุ้มถ้า sensor ต้องการ polling สม่ำเสมอ</p>
+        <p>เทคนิคสำคัญ: ตั้งทุก GPIO เป็น defined state ก่อนเข้า deep sleep เพราะ floating input ดึงกระแสได้ถึง <strong>หลายร้อย µA</strong> ผ่าน substrate diode — ต้นทุนถูกแต่ผลดีมาก</p>
+        <div class="tags">
+          <span class="tag tag-purple">ULP Coprocessor</span>
+          <span class="tag tag-cyan">GPIO Isolation</span>
+          <span class="tag tag-orange">Deep Sleep</span>
+        </div>
+      </div>
+
+      <!-- Card 4: ESP32-S3 vs C3 vs C6 power -->
+      <div class="card">
+        <div class="card-top">
+          <span class="card-emoji">📊</span>
+          <h3>เปรียบ Deep Sleep: S3 vs C3 vs C6 จากการวัดจริง</h3>
+        </div>
+        <p>ตัวเลข deep sleep จากแหล่งต่างๆ ต่างกันมาก (5–25 µA) ขึ้นกับ board และ configuration วิธีประหยัดพิเศษ: <strong>จ่ายไฟตรง 3.3 V</strong> แทน onboard regulator ลด overhead ได้อีกชั้น</p>
+        <div class="power-table-wrap">
+          <table>
+            <thead>
+              <tr><th>Chip</th><th>Deep Sleep (typ)</th><th>Flash Power Down</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>ESP32-S3</td><td class="val-bad">~15–25 µA</td><td class="val-good">692 µA light-sleep</td></tr>
+              <tr><td>ESP32-C3</td><td class="val-good">~5 µA</td><td>minimal effect</td></tr>
+              <tr><td>ESP32-C6</td><td class="val-good">~5 µA</td><td>minimal effect</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="tags">
+          <span class="tag tag-cyan">Benchmark</span>
+          <span class="tag tag-green">C3</span>
+          <span class="tag tag-orange">C6</span>
+          <span class="tag tag-purple">S3</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════
+       SECTION 2 : PROJECTS
+  ══════════════════════════════════════════════════ -->
+  <section id="projects">
+    <div class="section-header">
+      <span class="section-icon">💡</span>
+      <h2>ไอเดียโปรเจกต์ที่น่าสร้าง</h2>
+      <div class="line"></div>
+    </div>
+
+    <div class="card-grid">
+      <!-- Project 1: EdgeCare Wearable -->
+      <div class="card">
+        <div class="card-top">
+          <span class="card-emoji">⌚</span>
+          <h3>EdgeCare — Wearable Metabolic Monitor บน ESP32-C6</h3>
+        </div>
+        <p>โปรเจกต์จาก <strong>element14 Smart Home/Healthcare Challenge</strong> ใช้ ESP32-C6 เป็น core ร่วมกับ MAX30102 (optical), MAX30208 (temp), และ <strong>dry electrode skin impedance</strong> สำหรับประเมิน hydration</p>
+        <p>แนวคิดแยก sensing node ออกจาก processing unit เพื่อประหยัดพลังงาน — ตัว sensor node ใช้ BLE transmit ข้อมูลไปยัง hub ที่มีแบตเตอรี่ใหญ่กว่า</p>
+        <div class="tags">
+          <span class="tag tag-cyan">ESP32-C6</span>
+          <span class="tag tag-purple">MAX30102</span>
+          <span class="tag tag-green">Skin Impedance</span>
+          <span class="tag tag-pink">Healthcare</span>
+        </div>
+      </div>
+
+      <!-- Project 2: Water Quality Analyzer -->
+      <div class="card">
+        <div class="card-top">
+          <span class="card-emoji">💧</span>
+          <h3>ESP32 Smart Water Quality Analyzer — ต่ำกว่า $80</h3>
+        </div>
+        <p>งานวิจัยจาก <strong>Springer Scientific Reports (2026)</strong> แสดงให้เห็นว่าระบบตรวจคุณภาพน้ำแบบ edge-cloud ที่รวม <strong>Temperature + Turbidity + pH + TDS + DO</strong> สามารถสร้างได้ในงบต่ำกว่า $80</p>
+        <p>ใช้ ESP32 เป็น edge processor คำนวณค่าและ alert ก่อนส่งขึ้น cloud — ลด latency และ data cost ได้มาก เหมาะกับการตรวจน้ำดื่ม แหล่งน้ำธรรมชาติ หรือบ่อเลี้ยงสัตว์น้ำ</p>
+        <div class="tags">
+          <span class="tag tag-cyan">Water Quality</span>
+          <span class="tag tag-green">pH + TDS + DO</span>
+          <span class="tag tag-orange">Edge-Cloud</span>
+          <span class="tag tag-purple">Under $80</span>
+        </div>
+      </div>
+
+      <!-- Project 3: Industrial Modbus-MQTT -->
+      <div class="card">
+        <div class="card-top">
+          <span class="card-emoji">🏭</span>
+          <h3>ESP32 Industrial Modbus-to-MQTT Edge Gateway</h3>
+        </div>
+        <p>Gateway ที่รองรับ <strong>Modbus RTU (RS-485)</strong> และ <strong>Modbus TCP</strong> พร้อม forward ข้อมูลผ่าน MQTT ไปยัง cloud โดยมี watchdog, deep sleep, และ FOTA update ผ่าน FTP</p>
+        <p>เทคนิค DIY: ใช้ ESP32 + <strong>ADS1115 (16-bit ADC)</strong> + ตัวต้านทาน 250Ω รับ signal 4-20mA loop จาก industrial sensor ได้ต้นทุนต่ำ — เหมาะกับ retrofit โรงงาน</p>
+        <div class="tags">
+          <span class="tag tag-orange">Modbus RTU</span>
+          <span class="tag tag-cyan">MQTT</span>
+          <span class="tag tag-green">4-20mA</span>
+          <span class="tag tag-purple">Industrial IoT</span>
+        </div>
+      </div>
+
+      <!-- Project 4: Solar vital monitor -->
+      <div class="card">
+        <div class="card-top">
+          <span class="card-emoji">☀️</span>
+          <h3>Solar-Powered Vital Monitor สำหรับ Outdoor Workers</h3>
+        </div>
+        <p>แนวคิดจาก <strong>CircuitDigest (Jan 2026)</strong> สำหรับตำรวจจราจรและคนทำงานกลางแจ้ง ใช้ <strong>MAXREFDES117 Bio-Sensor</strong> จาก Analog Devices วัด HR และ SpO₂ แจ้งเตือนเมื่อร่างกายเครียด</p>
+        <p>พลังงานจาก solar cell + supercapacitor ทำให้ทำงาน 24/7 โดยไม่ต้องชาร์จ เชื่อมต่อ ESP32 ผ่าน I²C และส่ง alert ผ่าน WiFi/BLE ไปยัง supervisor</p>
+        <div class="tags">
+          <span class="tag tag-orange">Solar Powered</span>
+          <span class="tag tag-cyan">MAXREFDES117</span>
+          <span class="tag tag-green">HR + SpO₂</span>
+          <span class="tag tag-pink">Wearable</span>
+        </div>
+      </div>
+
+      <!-- Project 5: Smart Life Band -->
+      <div class="card">
+        <div class="card-top">
+          <span class="card-emoji">💓</span>
+          <h3>Smart Life Band — Health + Sleep + Safety ด้วย ESP32</h3>
+        </div>
+        <p><strong>Smart Life Band</strong> จาก CircuitDigest รวม heart rate, SpO₂, motion (MPU6050), stress score, และ sleep monitoring ไว้ในสายรัดข้อมือเดียว</p>
+        <p>Backend ใช้ <strong>Firebase Realtime Database</strong> + Web App แสดง dashboard ส่วน stress คำนวณจาก HRV (Heart Rate Variability) แบบ real-time บน ESP32 — ไม่ต้องพึ่ง cloud compute</p>
+        <div class="tags">
+          <span class="tag tag-pink">Smart Band</span>
+          <span class="tag tag-cyan">MPU6050</span>
+          <span class="tag tag-purple">Firebase</span>
+          <span class="tag tag-green">HRV Stress</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════
+       SECTION 3 : SENSORS
+  ══════════════════════════════════════════════════ -->
+  <section id="sensors">
+    <div class="section-header">
+      <span class="section-icon">🔬</span>
+      <h2>Sensors น่าสนใจประจำสัปดาห์</h2>
+      <div class="line"></div>
+    </div>
+
+    <div class="sensor-grid">
+      <!-- Sensor 1 -->
+      <div class="sensor-card">
+        <div class="sensor-name">MAX30102</div>
+        <div class="sensor-maker">Analog Devices (MaximIC)</div>
+        <p class="sensor-desc">Optical heart rate + SpO₂ sensor in-one ขนาด 5.6×3.3mm พร้อม ambient light rejection สำหรับ wearable health monitoring</p>
+        <div class="sensor-spec">Interface: I²C (400 kHz)<br>VDD: 1.8V + VA: 3.3–5V<br>Interrupt: active-low<br>FIFO: 32 samples deep</div>
+        <div class="tags" style="margin-top:0.6rem;">
+          <span class="tag tag-pink">Biometric</span>
+          <span class="tag tag-cyan">I²C</span>
+        </div>
+      </div>
+
+      <!-- Sensor 2 -->
+      <div class="sensor-card">
+        <div class="sensor-name">MAX30208</div>
+        <div class="sensor-maker">Analog Devices (MaximIC)</div>
+        <p class="sensor-desc">Digital temperature sensor ความแม่นยำ ±0.1°C สำหรับ wearable แบบ contact measurement ใช้ไฟต่ำมาก เหมาะจับ skin temperature</p>
+        <div class="sensor-spec">Range: -40°C to +125°C<br>Accuracy: ±0.1°C (body temp)<br>Conversion: 15.625 ms<br>IDD: 100 µA typical</div>
+        <div class="tags" style="margin-top:0.6rem;">
+          <span class="tag tag-orange">Temperature</span>
+          <span class="tag tag-pink">Wearable</span>
+        </div>
+      </div>
+
+      <!-- Sensor 3 -->
+      <div class="sensor-card">
+        <div class="sensor-name">ADS1115</div>
+        <div class="sensor-maker">Texas Instruments</div>
+        <p class="sensor-desc">16-bit ADC 4-channel พร้อม PGA (Programmable Gain Amplifier) ในตัว เหมาะอ่าน 4-20mA industrial sensor ร่วมกับ shunt resistor 250Ω</p>
+        <div class="sensor-spec">Resolution: 16-bit (0.1875 µV/LSB)<br>SPS: 8 to 860<br>Interface: I²C (up to 4 addr)<br>VDD: 2.0–5.5V</div>
+        <div class="tags" style="margin-top:0.6rem;">
+          <span class="tag tag-cyan">16-bit ADC</span>
+          <span class="tag tag-orange">4-20mA</span>
+        </div>
+      </div>
+
+      <!-- Sensor 4 -->
+      <div class="sensor-card">
+        <div class="sensor-name">TDS Sensor Module</div>
+        <div class="sensor-maker">DFRobot / Generic</div>
+        <p class="sensor-desc">Total Dissolved Solids probe วัดความเข้มข้นแร่ธาตุในน้ำ แสดงผลเป็น ppm ใช้ร่วมกับ ESP32 ADC ตรวจคุณภาพน้ำดื่มหรือน้ำในกระบวนการผลิต</p>
+        <div class="sensor-spec">Range: 0–1000 ppm<br>Output: analog 0–2.3V<br>Power: 3.3–5V<br>Probe: titanium alloy</div>
+        <div class="tags" style="margin-top:0.6rem;">
+          <span class="tag tag-cyan">Water Quality</span>
+          <span class="tag tag-green">Analog</span>
+        </div>
+      </div>
+
+      <!-- Sensor 5 -->
+      <div class="sensor-card">
+        <div class="sensor-name">SEN0189 Turbidity</div>
+        <div class="sensor-maker">DFRobot</div>
+        <p class="sensor-desc">Turbidity sensor ตรวจความขุ่นของน้ำโดยวัด light scattering ภายในโพรบ ใช้คู่กับ TDS และ pH สำหรับระบบ water quality monitoring ครบวงจร</p>
+        <div class="sensor-spec">Range: 0–3000 NTU<br>Output: analog / digital<br>Power: 5V<br>Response: &lt;500 ms</div>
+        <div class="tags" style="margin-top:0.6rem;">
+          <span class="tag tag-cyan">Turbidity</span>
+          <span class="tag tag-purple">NTU</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════
+       SECTION 4 : RESOURCES
+  ══════════════════════════════════════════════════ -->
+  <section id="resources">
+    <div class="section-header">
+      <span class="section-icon">📚</span>
+      <h2>แหล่งข้อมูลและลิงก์อ้างอิง</h2>
+      <div class="line"></div>
+    </div>
+
+    <div class="resource-list">
+      <div class="resource-item">
+        <span class="resource-icon">🔬</span>
+        <div class="resource-content">
+          <h4>Qoitech — ESP32-S3 Deep Sleep Power Measurements</h4>
+          <p>การวัดกระแสไฟจริงของ ESP32-S3, C3, C6 ในโหมด sleep ต่างๆ พร้อม config tips ที่ใช้ได้จริง</p>
+          <a href="https://www.qoitech.com/blog/esp32-s3-c3-c6-sleep-power-consumption/" target="_blank">→ qoitech.com/blog/esp32-s3-c3-c6-sleep-power-consumption</a>
+        </div>
+      </div>
+
+      <div class="resource-item">
+        <span class="resource-icon">🏠</span>
+        <div class="resource-content">
+          <h4>element14 — EdgeCare Multi-Sensor Wearable Platform</h4>
+          <p>โปรเจกต์ wearable ครบวงจรบน ESP32-C6 + optical + temperature + skin impedance สำหรับ metabolic monitoring</p>
+          <a href="https://community.element14.com/challenges-projects/design-challenges/smart-home-healthcare-challenge/b/projects/posts/edgecare---a-multi-sensor-wearable-platform-for-metabolic-monitoring" target="_blank">→ community.element14.com (EdgeCare)</a>
+        </div>
+      </div>
+
+      <div class="resource-item">
+        <span class="resource-icon">💧</span>
+        <div class="resource-content">
+          <h4>Hackster.io — Build a Water Quality Analyzer from ESP32</h4>
+          <p>Tutorial สร้าง water quality analyzer ด้วย ESP32 ครอบคลุม pH, TDS, turbidity พร้อม code และ schematic</p>
+          <a href="https://www.hackster.io/lucasfernando/build-a-water-quality-analyzer-from-esp32-dd317a" target="_blank">→ hackster.io/lucasfernando/build-a-water-quality-analyzer</a>
+        </div>
+      </div>
+
+      <div class="resource-item">
+        <span class="resource-icon">🏭</span>
+        <div class="resource-content">
+          <h4>Hackster.io — ESP32 Industrial Modbus-to-MQTT Edge Gateway</h4>
+          <p>โปรเจกต์ gateway Modbus RTU/TCP → MQTT สมบูรณ์ รองรับ FOTA, watchdog, deep sleep — พร้อม source code</p>
+          <a href="https://www.hackster.io/omar-pelo/esp32-industrial-modbus-to-mqtt-edge-gateway-a45cf6" target="_blank">→ hackster.io/omar-pelo/esp32-industrial-modbus-to-mqtt-edge-gateway</a>
+        </div>
+      </div>
+
+      <div class="resource-item">
+        <span class="resource-icon">⚡</span>
+        <div class="resource-content">
+          <h4>Arduino-ESP32 GitHub Releases — v3.3.13 &amp; v4.0.0 Changelog</h4>
+          <p>Official release notes ของ Arduino-ESP32 core ทุก version พร้อม migration guide จาก 2.x → 3.x → 4.x</p>
+          <a href="https://github.com/espressif/arduino-esp32/releases" target="_blank">→ github.com/espressif/arduino-esp32/releases</a>
+        </div>
+      </div>
+
+      <div class="resource-item">
+        <span class="resource-icon">🩺</span>
+        <div class="resource-content">
+          <h4>CircuitDigest — Smart Life Band: IoT-Based Health Monitoring Wearable</h4>
+          <p>บทความและ code ครบสำหรับสร้าง wearable ที่วัด HR, SpO₂, stress, sleep ด้วย ESP32 + Firebase</p>
+          <a href="https://circuitdigest.com/microcontroller-projects/smart-life-band-an-iot-based-health-sleep-and-safety-monitoring-wearable" target="_blank">→ circuitdigest.com/smart-life-band</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <p>สร้างโดย AI Research Agent · <strong>7 ธันวาคม 2569</strong> · ESP32 & Sensor Innovations Daily</p>
+  <p style="margin-top:0.3rem;">แหล่งข้อมูล: Qoitech · element14 · Hackster.io · CircuitDigest · Springer · GitHub Espressif</p>
+</footer>
+
+</body>
+</html>
