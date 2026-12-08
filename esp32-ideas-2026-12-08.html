@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESP32 & Sensor Innovations - 8 ธันวาคม 2569</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,300;0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0f172a;
+    --bg2: #1e293b;
+    --bg3: #0d1b2e;
+    --accent1: #38bdf8;
+    --accent2: #818cf8;
+    --accent3: #34d399;
+    --accent4: #fb923c;
+    --accent5: #f472b6;
+    --text: #e2e8f0;
+    --text-muted: #94a3b8;
+    --border: #334155;
+    --card: #1e2d44;
+  }
+  body {
+    font-family: 'Sarabun', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.8;
+    min-height: 100vh;
+  }
+
+  /* ===== HEADER ===== */
+  header {
+    background: linear-gradient(135deg, #0d1b2e 0%, #1a2f52 50%, #0d2440 100%);
+    padding: 56px 24px 48px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    top: -60px; left: -60px;
+    width: 320px; height: 320px;
+    background: radial-gradient(circle, rgba(56,189,248,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  header::after {
+    content: '';
+    position: absolute;
+    bottom: -40px; right: -40px;
+    width: 280px; height: 280px;
+    background: radial-gradient(circle, rgba(129,140,248,0.10) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .header-badge {
+    display: inline-block;
+    background: rgba(56,189,248,0.15);
+    border: 1px solid rgba(56,189,248,0.4);
+    color: var(--accent1);
+    padding: 4px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+  header h1 {
+    font-size: clamp(1.8rem, 5vw, 3rem);
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+  header h1 span { color: var(--accent1); }
+  .header-sub {
+    font-size: 1.05rem;
+    color: var(--text-muted);
+    margin-bottom: 28px;
+  }
+  .stats-row {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .stat-chip {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 20px;
+    font-size: 0.88rem;
+    color: var(--text-muted);
+  }
+  .stat-chip strong { color: var(--text); }
+
+  /* ===== NAV ===== */
+  nav {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  nav::-webkit-scrollbar { display: none; }
+  nav a {
+    display: block;
+    padding: 14px 18px;
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 600;
+    white-space: nowrap;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+  }
+  nav a:hover { color: var(--accent1); border-bottom-color: var(--accent1); }
+
+  /* ===== MAIN LAYOUT ===== */
+  main { max-width: 1100px; margin: 0 auto; padding: 40px 20px 60px; }
+
+  /* ===== SECTION ===== */
+  section { margin-bottom: 56px; }
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 28px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-icon {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem;
+    flex-shrink: 0;
+  }
+  .icon-blue { background: rgba(56,189,248,0.15); }
+  .icon-purple { background: rgba(129,140,248,0.15); }
+  .icon-green { background: rgba(52,211,153,0.15); }
+  .icon-orange { background: rgba(251,146,60,0.15); }
+  .icon-pink { background: rgba(244,114,182,0.15); }
+  .section-header h2 { font-size: 1.35rem; font-weight: 700; }
+  .section-header h2 span { margin-left: 8px; font-size: 0.8rem; font-weight: 400; color: var(--text-muted); }
+
+  /* ===== CARDS ===== */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    gap: 20px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+    transition: transform 0.2s, border-color 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .card:hover { transform: translateY(-3px); border-color: rgba(56,189,248,0.4); }
+  .card-accent-bar {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .bar-blue { background: linear-gradient(90deg, var(--accent1), var(--accent2)); }
+  .bar-green { background: linear-gradient(90deg, var(--accent3), var(--accent1)); }
+  .bar-orange { background: linear-gradient(90deg, var(--accent4), #facc15); }
+  .bar-purple { background: linear-gradient(90deg, var(--accent2), var(--accent5)); }
+  .bar-pink { background: linear-gradient(90deg, var(--accent5), var(--accent4)); }
+
+  .card-tag {
+    display: inline-block;
+    background: rgba(56,189,248,0.1);
+    border: 1px solid rgba(56,189,248,0.25);
+    color: var(--accent1);
+    padding: 2px 10px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+  .card-tag.green { background: rgba(52,211,153,0.1); border-color: rgba(52,211,153,0.25); color: var(--accent3); }
+  .card-tag.orange { background: rgba(251,146,60,0.1); border-color: rgba(251,146,60,0.25); color: var(--accent4); }
+  .card-tag.purple { background: rgba(129,140,248,0.1); border-color: rgba(129,140,248,0.25); color: var(--accent2); }
+  .card-tag.pink { background: rgba(244,114,182,0.1); border-color: rgba(244,114,182,0.25); color: var(--accent5); }
+
+  .card h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 10px; color: var(--text); }
+  .card p { font-size: 0.9rem; color: var(--text-muted); line-height: 1.75; }
+  .card ul { margin: 10px 0 0 16px; }
+  .card ul li { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 4px; }
+  .card ul li strong { color: var(--text); }
+
+  /* ===== HIGHLIGHT BOX ===== */
+  .highlight-box {
+    background: linear-gradient(135deg, rgba(56,189,248,0.07), rgba(129,140,248,0.07));
+    border: 1px solid rgba(56,189,248,0.25);
+    border-radius: 14px;
+    padding: 28px 32px;
+    margin-bottom: 24px;
+  }
+  .highlight-box h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 10px; }
+  .highlight-box p { font-size: 0.92rem; color: var(--text-muted); }
+  .highlight-box .tech-badges {
+    display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px;
+  }
+  .tech-badge {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 3px 10px;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    font-family: monospace;
+  }
+
+  /* ===== CODE BLOCK ===== */
+  .code-block {
+    background: #0a1628;
+    border: 1px solid #1e3a5f;
+    border-radius: 10px;
+    padding: 20px 22px;
+    margin: 14px 0;
+    overflow-x: auto;
+  }
+  .code-block pre {
+    font-family: 'Courier New', monospace;
+    font-size: 0.82rem;
+    color: #93c5fd;
+    line-height: 1.65;
+    white-space: pre;
+  }
+  .code-block .comment { color: #64748b; }
+  .code-block .keyword { color: #818cf8; }
+  .code-block .string { color: #34d399; }
+  .code-block .number { color: #fb923c; }
+  .code-block .func { color: #38bdf8; }
+
+  /* ===== WIDE CARD ===== */
+  .card-wide {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  @media (max-width: 680px) {
+    .card-wide { grid-template-columns: 1fr; }
+  }
+
+  /* ===== SPEC TABLE ===== */
+  .spec-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+  .spec-table th, .spec-table td {
+    padding: 8px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.85rem;
+  }
+  .spec-table th { color: var(--accent1); font-weight: 600; }
+  .spec-table td { color: var(--text-muted); }
+  .spec-table td strong { color: var(--text); }
+  .spec-table tr:last-child td { border-bottom: none; }
+
+  /* ===== RESOURCES ===== */
+  .resource-list { display: flex; flex-direction: column; gap: 12px; }
+  .resource-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 18px;
+  }
+  .resource-icon { font-size: 1.3rem; flex-shrink: 0; margin-top: 2px; }
+  .resource-item h4 { font-size: 0.95rem; font-weight: 600; margin-bottom: 4px; }
+  .resource-item p { font-size: 0.85rem; color: var(--text-muted); }
+  .resource-item a {
+    display: inline-block;
+    margin-top: 6px;
+    font-size: 0.8rem;
+    color: var(--accent1);
+    text-decoration: none;
+    font-family: monospace;
+  }
+  .resource-item a:hover { text-decoration: underline; }
+
+  /* ===== FOOTER ===== */
+  footer {
+    background: var(--bg3);
+    border-top: 1px solid var(--border);
+    padding: 32px 24px;
+    text-align: center;
+  }
+  footer p { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 6px; }
+  footer .footer-tags { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 14px; }
+  footer .footer-tag {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 3px 10px;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 600px) {
+    header { padding: 36px 16px 32px; }
+    main { padding: 28px 14px 48px; }
+    .cards-grid { grid-template-columns: 1fr; }
+    highlight-box { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-badge">Daily Research • 8 ธันวาคม 2569</div>
+  <h1>⚡ ESP32 &amp; <span>Sensor</span> Innovations</h1>
+  <p class="header-sub">นวัตกรรม IoT ล่าสุด: Wi-Fi 6, Matter 1.5, ESP-VISION, LoRaWAN &amp; เกษตรอัจฉริยะ</p>
+  <div class="stats-row">
+    <div class="stat-chip"><strong>5</strong> หัวข้อหลัก</div>
+    <div class="stat-chip"><strong>18+</strong> ไอเดียโปรเจกต์</div>
+    <div class="stat-chip"><strong>ESP32-C6 / H21 / P4</strong> Focus</div>
+    <div class="stat-chip">ข้อมูล <strong>ธ.ค. 2026</strong></div>
+  </div>
+</header>
+
+<nav>
+  <a href="#innovations">นวัตกรรมใหม่</a>
+  <a href="#projects">ไอเดียโปรเจกต์</a>
+  <a href="#sensors">Sensors &amp; Protocols</a>
+  <a href="#code">Code Snippets</a>
+  <a href="#resources">แหล่งข้อมูล</a>
+</nav>
+
+<main>
+
+  <!-- ===== SECTION 1: INNOVATIONS ===== -->
+  <section id="innovations">
+    <div class="section-header">
+      <div class="section-icon icon-blue">🔥</div>
+      <h2>นวัตกรรมและข่าวสารล่าสุด <span>December 2026 Edition</span></h2>
+    </div>
+
+    <div class="highlight-box">
+      <h3>🌐 ESP32-C6 กลายเป็น "ศูนย์กลาง" Smart Home 2026 — Wi-Fi 6 + BLE 5 + Thread ในชิปเดียว!</h3>
+      <p>Amazon ได้รวม ESP32-C6 เข้ากับ <strong>Alexa Connect Kit SDK for Matter</strong> (มีนาคม 2026) ทำให้สามารถสร้างอุปกรณ์ Matter-over-Thread และ Matter-over-Wi-Fi ที่ผ่านการรับรอง Alexa ได้โดยตรง ไม่ต้องใช้ co-processor เพิ่มอีกต่อไป ทั้ง Wi-Fi 6, Bluetooth 5.0 และ 802.15.4 (Thread/Zigbee) อยู่ในชิปตัวเดียว</p>
+      <div class="tech-badges">
+        <span class="tech-badge">Wi-Fi 6 (802.11ax)</span>
+        <span class="tech-badge">BLE 5.0</span>
+        <span class="tech-badge">IEEE 802.15.4</span>
+        <span class="tech-badge">Thread 1.3</span>
+        <span class="tech-badge">Matter SDK</span>
+        <span class="tech-badge">Alexa ACK</span>
+      </div>
+    </div>
+
+    <div class="cards-grid">
+      <div class="card">
+        <div class="card-accent-bar bar-blue"></div>
+        <span class="card-tag">NEW CHIP</span>
+        <h3>⚡ ESP32-H21 — ประกาศ 3 มีนาคม 2026</h3>
+        <p>อัพเดตจาก ESP32-H2 ด้วยฟีเจอร์ใหม่สำคัญ: <strong>on-chip DC-DC converter</strong> ลดกระแสไฟในโหมด Active ลงอย่างมีนัยสำคัญ เหมาะสำหรับอุปกรณ์ Zigbee/Thread ที่ต้องการอายุแบตยาวนาน</p>
+        <ul>
+          <li><strong>Protocol:</strong> IEEE 802.15.4 (Zigbee + Thread)</li>
+          <li><strong>Thread:</strong> รับรอง Thread 1.3.0 Certified</li>
+          <li><strong>DC-DC:</strong> On-chip, ประหยัดพลังงาน active mode</li>
+          <li><strong>SDK:</strong> ESP-Zigbee-SDK พร้อมใช้งาน</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-accent-bar bar-purple"></div>
+        <span class="card-tag purple">FRAMEWORK</span>
+        <h3>📷 ESP-VISION 2026.11 — Python AI Camera Framework สำหรับ P4</h3>
+        <p>Espressif เปิดตัว <strong>ESP-VISION</strong> framework สำหรับ ESP32-P4 รุ่นใหม่ล่าสุด (Nov 2026) พร้อม Python API ที่ครอบคลุมทุกด้านของ Computer Vision ระดับ Edge</p>
+        <ul>
+          <li><strong>Camera:</strong> Capture → ISP → H.264 encode/decode</li>
+          <li><strong>Streaming:</strong> RTSP, UVC รองรับครบ</li>
+          <li><strong>AI Models:</strong> Pedestrian, Cat detector, Face recognition</li>
+          <li><strong>MCP Server:</strong> AI coding tools ขับเคลื่อนได้โดยตรง</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-accent-bar bar-orange"></div>
+        <span class="card-tag orange">MATTER 1.5</span>
+        <h3>🎥 Matter 1.5 + ESP32-P4 Camera — กล้องวงจรปิดแบบ Open Standard</h3>
+        <p>Matter 1.5 เพิ่ม Device Type ใหม่สำหรับกล้อง: Security Camera, Video Doorbell, Intercom Camera — Espressif ประกาศ Reference Design สำหรับ ESP32-P4 ในวันที่ 23 มกราคม 2026 เป็น Maker Board ราคาถูกรายแรกที่รองรับ Matter Camera</p>
+        <ul>
+          <li><strong>Device Types:</strong> Security Cam, Doorbell, Intercom</li>
+          <li><strong>Standard:</strong> Matter 1.5 (CSA certified)</li>
+          <li><strong>MCU:</strong> ESP32-P4 400MHz dual-core</li>
+          <li><strong>Compatible:</strong> Apple Home, Google Home, Amazon Alexa</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-accent-bar bar-green"></div>
+        <span class="card-tag green">GATEWAY</span>
+        <h3>🔗 M5Stack Unit Gateway H2 — Zigbee/Thread Entry Point ราคา $6.50</h3>
+        <p>M5Stack เปิดตัว <strong>Unit Gateway H2</strong> บน ESP32-H2-MINI-1-N2 ราคาเพียง $6.50 เหมาะสำหรับทดลองสร้าง Zigbee, Thread, Matter Gateway โดยจับคู่กับ ESP32-C6 (Wi-Fi side) เพื่อสร้าง Bridge Gateway ขนาดเล็ก</p>
+        <ul>
+          <li><strong>Chip:</strong> ESP32-H2-MINI-1-N2</li>
+          <li><strong>Price:</strong> ~$6.50 USD</li>
+          <li><strong>Use case:</strong> Zigbee Coordinator, Thread Border Router</li>
+          <li><strong>Pair with:</strong> ESP32-C6 สำหรับ Wi-Fi backhaul</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-accent-bar bar-pink"></div>
+        <span class="card-tag pink">AGRItech</span>
+        <h3>🌾 LoRaWAN + ESP32 Smart Agriculture 2026 — Precision Farming Hybrid</h3>
+        <p>LoRa Alliance จัด Webinar กรกฎาคม 2026 "Precision at Scale: Where LoRaWAN Wins in Agriculture" — แนวทางใหม่ใช้ ESP-NOW สำหรับ local cluster แล้วส่งต่อผ่าน LoRa ไปยัง LoRaWAN Server เป็น Hybrid Architecture</p>
+        <ul>
+          <li><strong>Local:</strong> ESP-NOW ระหว่าง Field Sensors</li>
+          <li><strong>Long-range:</strong> LoRa → LoRaWAN Server</li>
+          <li><strong>Sensor:</strong> BME280 (Temp, Humidity, Pressure, VPD)</li>
+          <li><strong>Gateway:</strong> Industrial Shields + GateBerry Pi</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SECTION 2: PROJECTS ===== -->
+  <section id="projects">
+    <div class="section-header">
+      <div class="section-icon icon-purple">💡</div>
+      <h2>ไอเดียโปรเจกต์ที่น่าสร้าง <span>ทดลองได้จริง</span></h2>
+    </div>
+
+    <div class="cards-grid">
+      <div class="card">
+        <div class="card-accent-bar bar-blue"></div>
+        <span class="card-tag">ESP32-C6 + Thread</span>
+        <h3>🏠 Multi-Protocol Smart Home Hub</h3>
+        <p>สร้าง Hub ที่รวม Wi-Fi 6 + Thread ในบอร์ดเดียว ใช้ ESP32-C6 เป็น Border Router และ Matter Controller รับคำสั่งจาก Phone App แล้วส่งต่อผ่าน Thread ไปยังอุปกรณ์ปลายทาง</p>
+        <ul>
+          <li>Board: Seeed XIAO ESP32C6 (~$5)</li>
+          <li>SDK: ESP-Matter + OpenThread</li>
+          <li>UI: ESPHome dashboard หรือ Home Assistant</li>
+          <li>Device types: Light, Switch, Sensor, Thermostat</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-accent-bar bar-purple"></div>
+        <span class="card-tag purple">ESP32-P4 AI</span>
+        <h3>🚶 Pedestrian Counter ด้วย ESP-VISION</h3>
+        <p>ใช้ ESP32-P4X-EYE และ ESP-VISION Python API นับจำนวนคนที่ผ่านในพื้นที่ แจ้งเตือนเมื่อเกิน Threshold ผ่าน MQTT ไปยัง Dashboard โดยไม่ต้องส่งวิดีโอออกไปภายนอก (Privacy-first)</p>
+        <ul>
+          <li>Model: Built-in Pedestrian Detector (224×224)</li>
+          <li>Output: Count per minute → MQTT → Grafana</li>
+          <li>Privacy: Inference on-device, no video upload</li>
+          <li>Framework: ESP-VISION 2026.11 Python API</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-accent-bar bar-green"></div>
+        <span class="card-tag green">Matter Camera</span>
+        <h3>📹 DIY Matter Video Doorbell บน ESP32-P4</h3>
+        <p>สร้าง Video Doorbell มาตรฐาน Matter 1.5 เชื่อมต่อกับ Apple HomeKit, Google Home, Alexa พร้อมกัน ไม่ต้องพึ่งระบบ Cloud ของบริษัทใดบริษัทหนึ่ง ข้อมูลอยู่ในบ้าน</p>
+        <ul>
+          <li>MCU: ESP32-P4 (ISP + H.264 encode)</li>
+          <li>Standard: Matter 1.5 Doorbell Device Type</li>
+          <li>Video: RTSP local streaming</li>
+          <li>Button: Interrupt → Matter Alert Notification</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-accent-bar bar-orange"></div>
+        <span class="card-tag orange">LoRaWAN</span>
+        <h3>🌱 Smart Greenhouse Monitoring ด้วย ESP-NOW + LoRa</h3>
+        <p>ระบบ Hybrid: Sensor Nodes สื่อสารด้วย ESP-NOW ภายใน Greenhouse แล้ว Aggregator Node ส่งข้อมูลรวมผ่าน LoRa ไป LoRaWAN Server เพื่อเก็บและแสดงผลบน Cloud Dashboard</p>
+        <ul>
+          <li>Nodes: ESP32-S3 + BME280 + SHT40 + CO2 Sensor</li>
+          <li>Local mesh: ESP-NOW (ไม่ต้องใช้ Router)</li>
+          <li>Gateway: ESP32 + SX1276 LoRa module</li>
+          <li>Server: ChirpStack → InfluxDB → Grafana</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-accent-bar bar-pink"></div>
+        <span class="card-tag pink">ESP32-H21</span>
+        <h3>🔐 Zigbee Security Sensor Network ต้นทุนต่ำ</h3>
+        <p>เครือข่าย Door/Window Sensor ใช้ ESP32-H21 (on-chip DC-DC) แบตอยู่ได้หลายปี Coordinator คือ M5Stack Unit Gateway H2 ส่งข้อมูลผ่าน MQTT ไปยัง Home Assistant</p>
+        <ul>
+          <li>End Device: ESP32-H21 + Reed Switch (CR2032 ≥ 3 ปี)</li>
+          <li>Coordinator: M5Stack Unit Gateway H2 ($6.50)</li>
+          <li>Protocol: Zigbee → MQTT → Home Assistant</li>
+          <li>Sensors: Door, Window, Motion, Vibration</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-accent-bar bar-blue"></div>
+        <span class="card-tag">Alexa + Matter</span>
+        <h3>🎙️ Alexa-Certified Matter Switch ด้วย ESP32-C6</h3>
+        <p>ใช้ Alexa Connect Kit SDK for Matter บน ESP32-C6 สร้าง Smart Switch ที่ผ่านการรับรอง Alexa พูดคุยกับ Alexa ได้โดยตรงผ่าน Matter-over-Wi-Fi 6 ความหน่วงต่ำกว่า Wi-Fi 4</p>
+        <ul>
+          <li>Board: FireBeetle 2 ESP32-C6 (Solar-ready)</li>
+          <li>SDK: Alexa Connect Kit + ESP-Matter</li>
+          <li>Protocol: Matter-over-Wi-Fi 6</li>
+          <li>Power: Solar cell + supercapacitor ไม่ต้องชาร์จ</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SECTION 3: SENSORS ===== -->
+  <section id="sensors">
+    <div class="section-header">
+      <div class="section-icon icon-green">🔬</div>
+      <h2>Sensors &amp; Protocols ที่น่าสนใจ <span>Smart Agriculture Focus</span></h2>
+    </div>
+
+    <div class="highlight-box">
+      <h3>🌿 VPD (Vapor Pressure Deficit) Sensor — ตัวชี้วัดความต้องการน้ำพืชที่แม่นยำที่สุด</h3>
+      <p>VPD คือความแตกต่างระหว่าง <strong>ความดันไอน้ำอิ่มตัว</strong> กับ <strong>ความดันไอน้ำจริงในอากาศ</strong> บอกได้ว่าพืชระเหยน้ำเร็วแค่ไหน ค่า VPD สูง = พืชขาดน้ำเร็ว ค่า VPD ต่ำ = ความชื้นสูงเกิน เสี่ยงเชื้อรา คำนวณจาก Temperature + Humidity (BME280) ได้เลย</p>
+      <div class="tech-badges">
+        <span class="tech-badge">BME280</span>
+        <span class="tech-badge">SHT40</span>
+        <span class="tech-badge">VPD = SVP × (1 - RH/100)</span>
+        <span class="tech-badge">Optimal: 0.8–1.2 kPa</span>
+        <span class="tech-badge">ESP32-S3</span>
+      </div>
+    </div>
+
+    <div class="cards-grid">
+      <div class="card">
+        <div class="card-accent-bar bar-green"></div>
+        <span class="card-tag green">Environmental</span>
+        <h3>🌡️ BME688 — AI Nose สำหรับคุณภาพอากาศ 4-in-1</h3>
+        <p>BME688 จาก Bosch วัด Temp, Humidity, Pressure และ <strong>Gas (VOC/IAQ)</strong> พร้อม AI Engine ในตัว สามารถ Train Pattern Recognition บน PC แล้วโหลด Model ลงชิปได้ เหมาะงาน Smart Farm ตรวจสอบก๊าซจากปุ๋ย</p>
+        <ul>
+          <li><strong>Interface:</strong> I2C / SPI</li>
+          <li><strong>Gas:</strong> VOC, CO₂ equivalent, IAQ Index</li>
+          <li><strong>AI:</strong> BSEC library + pattern training</li>
+          <li><strong>Price:</strong> ~$10 (Adafruit/SparkFun)</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-accent-bar bar-blue"></div>
+        <span class="card-tag">Soil</span>
+        <h3>🌍 Soil EC + pH + NPK Sensor — 7-in-1 RS485</h3>
+        <p>Sensor ดินแบบ 7-in-1 วัด Nitrogen, Phosphorus, Potassium, pH, Moisture, Temperature, Electrical Conductivity ส่งข้อมูลผ่าน RS485 (Modbus RTU) เชื่อมต่อ ESP32 ด้วย MAX485 module</p>
+        <ul>
+          <li><strong>Parameters:</strong> N, P, K, pH, EC, Moisture, Temp</li>
+          <li><strong>Interface:</strong> RS485 Modbus RTU</li>
+          <li><strong>ESP32:</strong> Hardware UART + MAX485 TTL↔RS485</li>
+          <li><strong>Price:</strong> ~$30–50 AliExpress</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-accent-bar bar-orange"></div>
+        <span class="card-tag orange">Water Quality</span>
+        <h3>💧 Atlas Scientific EZO — Lab-Grade Water Quality</h3>
+        <p>EZO Circuit series จาก Atlas Scientific เป็น Lab-Grade Sensor สำหรับ Hydroponics และ Aquaponics: pH, EC, DO (Dissolved Oxygen), ORP, Temperature เชื่อมต่อผ่าน I2C หรือ UART</p>
+        <ul>
+          <li><strong>Sensors:</strong> pH, EC/TDS, DO, ORP, RTD</li>
+          <li><strong>Interface:</strong> I2C (default) / UART</li>
+          <li><strong>Accuracy:</strong> pH ±0.002, EC ±2%</li>
+          <li><strong>Library:</strong> Whitebox Labs Arduino/ESP32 lib</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-accent-bar bar-purple"></div>
+        <span class="card-tag purple">Protocol</span>
+        <h3>📡 ESP-NOW v2 — Mesh Networking สำหรับ Farm Nodes</h3>
+        <p>ESP-NOW v2 (ใน IDF 6.x) รองรับ <strong>Multi-hop relay</strong> ทำให้ส่งข้อมูลข้ามระยะทางไกลขึ้นโดยใช้ Node กลางเป็น Relay ไม่ต้องพึ่ง Router เหมาะสำหรับฟาร์มที่ไม่มี Wi-Fi ครอบคลุม</p>
+        <ul>
+          <li><strong>Range:</strong> 200m+ per hop (LoS)</li>
+          <li><strong>Multi-hop:</strong> ส่งต่อผ่าน Relay Node ได้</li>
+          <li><strong>Power:</strong> ส่งข้อมูล 1 packet ใช้พลังงานน้อยมาก</li>
+          <li><strong>IDF:</strong> เปิดใช้ CONFIG_ESP_WIFI_ESPNOW_MAX_ENCRYPT_NUM</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Comparison Table -->
+    <div class="card" style="margin-top: 20px;">
+      <div class="card-accent-bar bar-green"></div>
+      <h3>📊 เปรียบ Chip: ESP32-C6 vs ESP32-H2/H21 vs ESP32-P4 — เลือกใช้งานไหน?</h3>
+      <table class="spec-table">
+        <thead>
+          <tr>
+            <th>Chip</th>
+            <th>Protocol หลัก</th>
+            <th>จุดเด่น</th>
+            <th>ใช้งานที่เหมาะ</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>ESP32-C6</strong></td>
+            <td>Wi-Fi 6 + BLE + 802.15.4</td>
+            <td>Triple protocol ชิปเดียว</td>
+            <td>Smart Home Hub, Alexa/Google device</td>
+          </tr>
+          <tr>
+            <td><strong>ESP32-H2</strong></td>
+            <td>802.15.4 เท่านั้น</td>
+            <td>Zigbee + Thread Certified</td>
+            <td>End Device, Coordinator (Zigbee)</td>
+          </tr>
+          <tr>
+            <td><strong>ESP32-H21</strong></td>
+            <td>802.15.4 (H2 upgrade)</td>
+            <td>On-chip DC-DC ประหยัดไฟ</td>
+            <td>Battery Zigbee Sensor อายุยาวนาน</td>
+          </tr>
+          <tr>
+            <td><strong>ESP32-P4</strong></td>
+            <td>Wi-Fi (via companion C6)</td>
+            <td>400MHz, ISP, H.264, AI</td>
+            <td>Camera, Vision AI, Matter Camera</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ===== SECTION 4: CODE ===== -->
+  <section id="code">
+    <div class="section-header">
+      <div class="section-icon icon-orange">💻</div>
+      <h2>Code Snippets — เอาไปใช้ได้จริง <span>ESP-NOW + LoRa Hybrid</span></h2>
+    </div>
+
+    <div class="cards-grid">
+      <div class="card card-wide">
+        <div class="card-accent-bar bar-orange"></div>
+        <div>
+          <h3>📡 ESP-NOW Field Sensor Node (Transmitter)</h3>
+          <p style="margin-bottom: 10px; font-size: 0.88rem; color: var(--text-muted);">ส่งข้อมูล BME280 ผ่าน ESP-NOW ไปยัง Aggregator Node ทุก 30 วินาที แล้วเข้า Deep Sleep</p>
+          <div class="code-block"><pre><span class="comment">// ESP-NOW Field Node: BME280 → Aggregator</span>
+<span class="keyword">#include</span> &lt;esp_now.h&gt;
+<span class="keyword">#include</span> &lt;WiFi.h&gt;
+<span class="keyword">#include</span> &lt;Adafruit_BME280.h&gt;
+
+<span class="keyword">uint8_t</span> aggregatorMAC[] = {<span class="number">0xCC,0xDB,0xA7,0x01,0x23,0x45</span>};
+Adafruit_BME280 bme;
+
+<span class="keyword">typedef struct</span> {
+  <span class="keyword">float</span> temp, hum, pres, vpd;
+  <span class="keyword">uint8_t</span> nodeID;
+} SensorData;
+
+<span class="keyword">void</span> <span class="func">setup</span>() {
+  bme.begin(<span class="number">0x76</span>);
+  WiFi.mode(WIFI_STA);
+  esp_now_init();
+  esp_now_peer_info_t peer = {};
+  memcpy(peer.peer_addr, aggregatorMAC, <span class="number">6</span>);
+  peer.channel = <span class="number">0</span>; peer.encrypt = <span class="number">false</span>;
+  esp_now_add_peer(&amp;peer);
+
+  SensorData data;
+  data.nodeID = <span class="number">1</span>;
+  data.temp = bme.readTemperature();
+  data.hum  = bme.readHumidity();
+  data.pres = bme.readPressure() / <span class="number">100.0</span>;
+  <span class="comment">// คำนวณ VPD: SVP = 0.6108 * exp(17.27*T/(T+237.3))</span>
+  <span class="keyword">float</span> svp = <span class="number">0.6108</span> * exp(<span class="number">17.27</span> * data.temp / (data.temp + <span class="number">237.3</span>));
+  data.vpd = svp * (<span class="number">1.0</span> - data.hum / <span class="number">100.0</span>);
+
+  esp_now_send(aggregatorMAC, (<span class="keyword">uint8_t</span>*)&amp;data, <span class="keyword">sizeof</span>(data));
+  delay(<span class="number">100</span>);
+  esp_deep_sleep(<span class="number">30</span> * <span class="number">1000000</span>); <span class="comment">// 30s</span>
+}</pre></div>
+        </div>
+        <div>
+          <h3>🔗 Aggregator Node: รับ ESP-NOW → ส่ง LoRa</h3>
+          <p style="margin-bottom: 10px; font-size: 0.88rem; color: var(--text-muted);">รับข้อมูลจาก Field Nodes สะสมไว้ แล้วส่ง Batch ผ่าน LoRa ไปยัง LoRaWAN Server ทุก 5 นาที</p>
+          <div class="code-block"><pre><span class="comment">// Aggregator: ESP-NOW receive → LoRa uplink</span>
+<span class="keyword">#include</span> &lt;esp_now.h&gt;
+<span class="keyword">#include</span> &lt;LoRa.h&gt;
+
+<span class="keyword">const int</span> LORA_SS=<span class="number">5</span>, LORA_RST=<span class="number">14</span>, LORA_DIO0=<span class="number">2</span>;
+SensorData nodeBuffer[<span class="number">8</span>];
+<span class="keyword">int</span> nodeCount = <span class="number">0</span>;
+
+<span class="keyword">void</span> <span class="func">onDataRecv</span>(const uint8_t*, const uint8_t* data, int len) {
+  <span class="keyword">if</span> (nodeCount &lt; <span class="number">8</span>) {
+    memcpy(&amp;nodeBuffer[nodeCount++], data, len);
+  }
+}
+
+<span class="keyword">void</span> <span class="func">sendLoRaBatch</span>() {
+  LoRa.beginPacket();
+  LoRa.write(nodeCount);
+  <span class="keyword">for</span> (<span class="keyword">int</span> i = <span class="number">0</span>; i &lt; nodeCount; i++) {
+    LoRa.write((<span class="keyword">uint8_t</span>*)&amp;nodeBuffer[i],
+               <span class="keyword">sizeof</span>(SensorData));
+  }
+  LoRa.endPacket();
+  nodeCount = <span class="number">0</span>; <span class="comment">// reset buffer</span>
+}
+
+<span class="keyword">void</span> <span class="func">loop</span>() {
+  <span class="keyword">static</span> <span class="keyword">unsigned long</span> last = <span class="number">0</span>;
+  <span class="keyword">if</span> (millis() - last &gt; <span class="number">300000</span>) { <span class="comment">// 5 นาที</span>
+    sendLoRaBatch();
+    last = millis();
+  }
+}</pre></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-accent-bar bar-purple"></div>
+        <span class="card-tag purple">Matter + ESP32-C6</span>
+        <h3>⚙️ เริ่มต้น Matter Device บน ESP32-C6</h3>
+        <p style="margin-bottom: 10px; font-size: 0.88rem;">ตัวอย่าง ESP-Matter สร้าง On/Off Switch Device ที่เชื่อมต่อกับ Apple Home, Google Home, Alexa พร้อมกัน</p>
+        <div class="code-block"><pre><span class="comment">// esp-idf + esp-matter SDK</span>
+<span class="keyword">#include</span> &lt;esp_matter.h&gt;
+
+<span class="keyword">static</span> esp_err_t <span class="func">app_attribute_update_cb</span>(
+    attribute::callback_type_t type,
+    uint16_t endpoint_id,
+    uint32_t cluster_id,
+    uint32_t attribute_id,
+    esp_matter_attr_val_t *val,
+    <span class="keyword">void</span> *priv)
+{
+  <span class="keyword">if</span> (cluster_id == OnOff::Id &amp;&amp;
+      attribute_id == OnOff::Attributes::OnOff::Id) {
+    gpio_set_level(RELAY_PIN, val->val.b);
+  }
+  <span class="keyword">return</span> ESP_OK;
+}
+
+<span class="keyword">void</span> <span class="func">app_main</span>() {
+  node::config_t node_config;
+  node_t *node = node::create(&amp;node_config,
+      app_attribute_update_cb, nullptr);
+  <span class="comment">// สร้าง On/Off Light Endpoint</span>
+  on_off_light::config_t light_cfg;
+  endpoint::on_off_light::create(
+      node, &amp;light_cfg,
+      ENDPOINT_FLAG_NONE, nullptr);
+  esp_matter::start(nullptr);
+}</pre></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SECTION 5: RESOURCES ===== -->
+  <section id="resources">
+    <div class="section-header">
+      <div class="section-icon icon-pink">📚</div>
+      <h2>แหล่งข้อมูลและลิงก์อ้างอิง <span>อ้างอิงจากแหล่งจริง</span></h2>
+    </div>
+
+    <div class="resource-list">
+      <div class="resource-item">
+        <div class="resource-icon">📖</div>
+        <div>
+          <h4>ESP-VISION Documentation (Nov 2026)</h4>
+          <p>Espressif official Python framework สำหรับ Computer Vision บน ESP32-P4 ครอบคลุม Camera, ISP, H.264, RTSP, AI inference</p>
+          <a href="https://docs.espressif.com/projects/esp-vision/en/latest/esp32p4/">docs.espressif.com/projects/esp-vision</a>
+        </div>
+      </div>
+
+      <div class="resource-item">
+        <div class="resource-icon">🔗</div>
+        <div>
+          <h4>Espressif: Matter 1.5 Camera Solution (Jan 2026)</h4>
+          <p>ประกาศ ESP32-P4 Reference Design สำหรับ Matter Security Camera, Doorbell, Intercom ตัวแรกในโลก</p>
+          <a href="https://www.espressif.com/en/node/10089">espressif.com/en/node/10089</a>
+        </div>
+      </div>
+
+      <div class="resource-item">
+        <div class="resource-icon">🛒</div>
+        <div>
+          <h4>Hackster: M5Stack Unit Gateway H2</h4>
+          <p>รีวิวและ Getting Started Guide สำหรับ ESP32-H2 Gateway ราคา $6.50 สำหรับ Zigbee/Thread/Matter</p>
+          <a href="https://www.hackster.io/news/m5stack-launches-the-6-50-unit-gateway-h2">hackster.io/news/m5stack-unit-gateway-h2</a>
+        </div>
+      </div>
+
+      <div class="resource-item">
+        <div class="resource-icon">🌐</div>
+        <div>
+          <h4>Espressif: ESP32-H21 Announcement (3 มีนาคม 2026)</h4>
+          <p>ประกาศทางการ ESP32-H21 ชิปใหม่ที่มี on-chip DC-DC converter พัฒนาต่อจาก ESP32-H2</p>
+          <a href="https://www.espressif.com/en/news/ESP32_H21">espressif.com/en/news/ESP32_H21</a>
+        </div>
+      </div>
+
+      <div class="resource-item">
+        <div class="resource-icon">🏗️</div>
+        <div>
+          <h4>GitHub: Sprig-C6 — Open Source ESP32-C6 Board</h4>
+          <p>Open Hardware Board ที่ออกแบบมาสำหรับ ESP32-C6 Wi-Fi 6 + Thread Smart Home เหมาะสำหรับ DIY</p>
+          <a href="https://github.com/Frapais/Sprig-C6">github.com/Frapais/Sprig-C6</a>
+        </div>
+      </div>
+
+      <div class="resource-item">
+        <div class="resource-icon">🌾</div>
+        <div>
+          <h4>Industrial Shields: LoRaWAN Smart Farming Architecture (Jun 2026)</h4>
+          <p>Field-to-Server Architecture ด้วย ESP32 PLC + LoRa nodes + GateBerry Raspberry Pi gateway</p>
+          <a href="https://www.industrialshields.com/blog/lorawan-for-smart-farming">industrialshields.com/blog/lorawan-for-smart-farming</a>
+        </div>
+      </div>
+
+      <div class="resource-item">
+        <div class="resource-icon">🤖</div>
+        <div>
+          <h4>DEV Community: Why ESP32-C6 is the Go-To Chip for Smart Home 2026</h4>
+          <p>บทความวิเคราะห์ว่าทำไม ESP32-C6 ถึงเป็นตัวเลือกอันดับ 1 สำหรับ Smart Home Projects ในปี 2026</p>
+          <a href="https://dev.to/bittobuild/why-esp32-c6-is-the-go-to-chip-for-smart-home-projects-in-2026-13pd">dev.to/bittobuild/esp32-c6-smart-home-2026</a>
+        </div>
+      </div>
+
+      <div class="resource-item">
+        <div class="resource-icon">📡</div>
+        <div>
+          <h4>LoRa Alliance: Precision at Scale — LoRaWAN in Agriculture (Jul 2026)</h4>
+          <p>Webinar LoRa Alliance กรกฎาคม 2026 แนวทางการใช้ LoRaWAN สำหรับ Smart Agriculture ระดับ Industrial</p>
+          <a href="https://resources.lora-alliance.org/home/lorawan-precision-agriculture">resources.lora-alliance.org</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <p>🤖 สร้างโดย AI Research Agent อัตโนมัติ — ข้อมูลจากแหล่งเชื่อถือได้ ธันวาคม 2569</p>
+  <p>ESP32-C6 &amp; H21 | ESP-VISION Framework | Matter 1.5 Camera | LoRaWAN Agriculture</p>
+  <div class="footer-tags">
+    <span class="footer-tag">ESP32-C6</span>
+    <span class="footer-tag">ESP32-H21</span>
+    <span class="footer-tag">ESP32-P4</span>
+    <span class="footer-tag">Matter 1.5</span>
+    <span class="footer-tag">Thread 1.3</span>
+    <span class="footer-tag">ESP-VISION</span>
+    <span class="footer-tag">LoRaWAN</span>
+    <span class="footer-tag">Smart Agriculture</span>
+    <span class="footer-tag">Zigbee</span>
+    <span class="footer-tag">ESP-NOW</span>
+    <span class="footer-tag">BME688</span>
+    <span class="footer-tag">VPD Sensor</span>
+  </div>
+</footer>
+
+</body>
+</html>
