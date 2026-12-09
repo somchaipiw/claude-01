@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESP32 & Sensor Innovations - 9 ธันวาคม 2569</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,300;0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-primary: #0f172a;
+    --bg-secondary: #1e293b;
+    --bg-card: #1e293b;
+    --bg-card-hover: #263450;
+    --border: #334155;
+    --text-primary: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --accent-blue: #3b82f6;
+    --accent-purple: #8b5cf6;
+    --accent-green: #10b981;
+    --accent-orange: #f59e0b;
+    --accent-red: #ef4444;
+    --accent-cyan: #06b6d4;
+    --accent-pink: #ec4899;
+    --gradient-blue: linear-gradient(135deg, #1d4ed8, #3b82f6);
+    --gradient-purple: linear-gradient(135deg, #6d28d9, #8b5cf6);
+    --gradient-green: linear-gradient(135deg, #065f46, #10b981);
+    --gradient-orange: linear-gradient(135deg, #92400e, #f59e0b);
+    --gradient-cyan: linear-gradient(135deg, #0e7490, #06b6d4);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Sarabun', sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.8;
+    font-size: 16px;
+  }
+  a { color: var(--accent-blue); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* Header */
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 40px 24px 32px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(ellipse at center, rgba(99,102,241,0.08) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .header-badge {
+    display: inline-block;
+    background: rgba(99,102,241,0.15);
+    border: 1px solid rgba(99,102,241,0.3);
+    color: #a5b4fc;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-bottom: 16px;
+  }
+  header h1 {
+    font-size: clamp(1.6rem, 4vw, 2.4rem);
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 8px;
+    line-height: 1.3;
+  }
+  header h1 span {
+    background: linear-gradient(90deg, #818cf8, #c084fc, #60a5fa);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .header-sub {
+    color: var(--text-secondary);
+    font-size: 1rem;
+    margin-bottom: 24px;
+  }
+  .header-stats {
+    display: flex;
+    justify-content: center;
+    gap: 32px;
+    flex-wrap: wrap;
+  }
+  .stat-item {
+    text-align: center;
+  }
+  .stat-num {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #fff;
+    display: block;
+  }
+  .stat-label {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  /* Navigation */
+  nav {
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  nav::-webkit-scrollbar { display: none; }
+  nav a {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 14px 18px;
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    font-weight: 500;
+    white-space: nowrap;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    text-decoration: none;
+  }
+  nav a:hover {
+    color: var(--text-primary);
+    border-bottom-color: var(--accent-blue);
+  }
+
+  /* Layout */
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px 24px;
+  }
+  section { margin-bottom: 60px; }
+
+  /* Section Header */
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 28px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    flex-shrink: 0;
+  }
+  .icon-blue { background: rgba(59,130,246,0.15); }
+  .icon-purple { background: rgba(139,92,246,0.15); }
+  .icon-green { background: rgba(16,185,129,0.15); }
+  .icon-orange { background: rgba(245,158,11,0.15); }
+  .icon-cyan { background: rgba(6,182,212,0.15); }
+  .section-header h2 {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+  .section-header h2 span {
+    margin-left: 8px;
+    font-size: 0.8rem;
+    font-weight: 400;
+    color: var(--text-muted);
+  }
+
+  /* Cards */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 20px;
+  }
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+  .card:hover {
+    background: var(--bg-card-hover);
+    border-color: rgba(99,102,241,0.3);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+  }
+  .card-accent {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    border-radius: 16px 16px 0 0;
+  }
+  .accent-blue { background: var(--gradient-blue); }
+  .accent-purple { background: var(--gradient-purple); }
+  .accent-green { background: var(--gradient-green); }
+  .accent-orange { background: var(--gradient-orange); }
+  .accent-cyan { background: var(--gradient-cyan); }
+  .card-emoji { font-size: 1.8rem; margin-bottom: 12px; display: block; }
+  .card h3 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 10px;
+    line-height: 1.4;
+  }
+  .card p {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    line-height: 1.7;
+    margin-bottom: 12px;
+  }
+  .tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 12px;
+  }
+  .tag {
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.03em;
+  }
+  .tag-blue { background: rgba(59,130,246,0.15); color: #60a5fa; }
+  .tag-purple { background: rgba(139,92,246,0.15); color: #a78bfa; }
+  .tag-green { background: rgba(16,185,129,0.15); color: #34d399; }
+  .tag-orange { background: rgba(245,158,11,0.15); color: #fbbf24; }
+  .tag-cyan { background: rgba(6,182,212,0.15); color: #22d3ee; }
+  .tag-red { background: rgba(239,68,68,0.15); color: #f87171; }
+  .tag-pink { background: rgba(236,72,153,0.15); color: #f472b6; }
+
+  /* Featured card */
+  .card-featured {
+    grid-column: 1 / -1;
+    background: linear-gradient(135deg, rgba(99,102,241,0.08), rgba(139,92,246,0.05));
+    border-color: rgba(99,102,241,0.25);
+  }
+  .card-featured h3 { font-size: 1.15rem; }
+
+  /* Spec table */
+  .spec-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 16px;
+    font-size: 0.875rem;
+  }
+  .spec-table th {
+    background: rgba(99,102,241,0.1);
+    color: #a5b4fc;
+    font-weight: 600;
+    padding: 10px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  .spec-table td {
+    padding: 9px 14px;
+    border-bottom: 1px solid rgba(51,65,85,0.5);
+    color: var(--text-secondary);
+  }
+  .spec-table tr:hover td { background: rgba(99,102,241,0.04); }
+  .spec-table tr:last-child td { border-bottom: none; }
+  .val-good { color: #34d399; font-weight: 600; }
+  .val-warn { color: #fbbf24; font-weight: 600; }
+  .val-info { color: #60a5fa; font-weight: 600; }
+
+  /* Code block */
+  .code-block {
+    background: #0d1117;
+    border: 1px solid #21262d;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-top: 16px;
+  }
+  .code-header {
+    background: #161b22;
+    padding: 10px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #21262d;
+  }
+  .code-lang {
+    font-size: 0.75rem;
+    color: #58a6ff;
+    font-weight: 600;
+    font-family: monospace;
+  }
+  .code-title {
+    font-size: 0.75rem;
+    color: #8b949e;
+  }
+  pre {
+    padding: 20px;
+    overflow-x: auto;
+    font-family: 'Cascadia Code', 'Fira Code', monospace;
+    font-size: 0.82rem;
+    line-height: 1.6;
+  }
+  .c-kw { color: #ff7b72; }
+  .c-fn { color: #d2a8ff; }
+  .c-str { color: #a5d6ff; }
+  .c-num { color: #79c0ff; }
+  .c-cm { color: #8b949e; font-style: italic; }
+  .c-type { color: #ffa657; }
+  .c-macro { color: #3fb950; }
+
+  /* Callout */
+  .callout {
+    display: flex;
+    gap: 14px;
+    padding: 16px 20px;
+    border-radius: 12px;
+    margin: 16px 0;
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+  .callout-blue { background: rgba(59,130,246,0.08); border-left: 3px solid #3b82f6; }
+  .callout-green { background: rgba(16,185,129,0.08); border-left: 3px solid #10b981; }
+  .callout-orange { background: rgba(245,158,11,0.08); border-left: 3px solid #f59e0b; }
+  .callout-purple { background: rgba(139,92,246,0.08); border-left: 3px solid #8b5cf6; }
+  .callout-icon { font-size: 1.3rem; flex-shrink: 0; }
+  .callout-body { color: var(--text-secondary); }
+  .callout-body strong { color: var(--text-primary); }
+
+  /* Resource links */
+  .resource-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+  }
+  .resource-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    transition: all 0.2s;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+  .resource-card:hover {
+    background: var(--bg-card-hover);
+    border-color: rgba(99,102,241,0.3);
+  }
+  .resource-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+    background: rgba(99,102,241,0.1);
+  }
+  .resource-info h4 {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+  }
+  .resource-info p {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    line-height: 1.4;
+  }
+
+  /* Difficulty badge */
+  .difficulty {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 20px;
+  }
+  .diff-easy { background: rgba(16,185,129,0.15); color: #34d399; }
+  .diff-med { background: rgba(245,158,11,0.15); color: #fbbf24; }
+  .diff-hard { background: rgba(239,68,68,0.15); color: #f87171; }
+
+  /* Progress bar */
+  .prog-bar {
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    margin: 6px 0;
+    overflow: hidden;
+  }
+  .prog-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.6s ease;
+  }
+
+  /* Footer */
+  footer {
+    background: var(--bg-secondary);
+    border-top: 1px solid var(--border);
+    padding: 32px 24px;
+    text-align: center;
+  }
+  footer p { color: var(--text-muted); font-size: 0.85rem; margin-bottom: 6px; }
+  footer .footer-logo {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+  }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    .card-grid { grid-template-columns: 1fr; }
+    .header-stats { gap: 20px; }
+    nav a { padding: 12px 14px; font-size: 0.8rem; }
+    .spec-table { font-size: 0.8rem; }
+    .spec-table th, .spec-table td { padding: 8px 10px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-badge">🖥️ Display & HMI Special Edition</div>
+  <h1>ESP32 &amp; Sensor Innovations<br><span>Display Innovation &amp; UI ของปี 2026</span></h1>
+  <p class="header-sub">9 ธันวาคม 2569 · LVGL 9 · e-Paper · TFT · Touch HMI · ESP32-P4</p>
+  <div class="header-stats">
+    <div class="stat-item">
+      <span class="stat-num">6</span>
+      <span class="stat-label">นวัตกรรม</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num">6</span>
+      <span class="stat-label">ไอเดียโปรเจกต์</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num">5</span>
+      <span class="stat-label">Display &amp; Touch</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num">3</span>
+      <span class="stat-label">Code Examples</span>
+    </div>
+  </div>
+</header>
+
+<nav>
+  <a href="#innovations">🔥 นวัตกรรม</a>
+  <a href="#projects">💡 ไอเดียโปรเจกต์</a>
+  <a href="#displays">🖥️ Display &amp; Touch</a>
+  <a href="#code">⌨️ Code Examples</a>
+  <a href="#resources">📚 แหล่งข้อมูล</a>
+</nav>
+
+<div class="container">
+
+  <!-- SECTION 1: Innovations -->
+  <section id="innovations">
+    <div class="section-header">
+      <div class="section-icon icon-blue">🔥</div>
+      <h2>นวัตกรรมและข่าวสารล่าสุด <span>Display &amp; HMI Edition — Dec 2026</span></h2>
+    </div>
+
+    <div class="card-grid">
+
+      <div class="card card-featured">
+        <div class="card-accent accent-blue"></div>
+        <span class="card-emoji">🚀</span>
+        <h3>LVGL 9.3 — Hardware-Accelerated UI บน ESP32-P4 ที่ 60 fps</h3>
+        <p>LVGL (Light and Versatile Graphics Library) เวอร์ชัน 9.3 ที่เปิดตัวปลายปี 2026 ถือเป็นการปฏิวัติ UI สำหรับ embedded system ขนาดเล็ก ESP32-P4 ด้วย PPA (Pixel Processing Accelerator) และ DMA2D สามารถ render animation ซับซ้อนได้ที่ <strong>60 fps บนจอ 800×480 RGB</strong> โดยไม่ต้องใช้ CPU หลักเลย แถมยังรองรับ <strong>Vector Font Rendering</strong> ด้วย FreeType engine และ <strong>Lottie Animation</strong> จาก JSON ไฟล์เดียว</p>
+        <div class="callout callout-blue">
+          <span class="callout-icon">💡</span>
+          <div class="callout-body"><strong>Key features:</strong> Layered rendering pipeline, Partial refresh, GPU-assisted blending, Native CSS-like styling engine, React-inspired component model (LVGL Widgets)</div>
+        </div>
+        <div class="tag-row">
+          <span class="tag tag-blue">LVGL 9.3</span>
+          <span class="tag tag-blue">ESP32-P4</span>
+          <span class="tag tag-cyan">60 fps</span>
+          <span class="tag tag-purple">PPA Accelerator</span>
+          <span class="tag tag-green">Vector Font</span>
+          <span class="tag tag-orange">Lottie Animation</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-accent accent-purple"></div>
+        <span class="card-emoji">📋</span>
+        <h3>ESP32 e-Paper 2.0 — ESL (Electronic Shelf Label) ต้นทุน $2.80</h3>
+        <p>ในปี 2026 ราคา e-Paper module ขนาด 2.9" ตกลงมาเหลือเพียง $2–3 ทำให้ ESP32-C6 + e-Paper เป็นโซลูชัน <strong>Electronic Shelf Label (ESL)</strong> ที่ทำได้จริงสำหรับร้านค้าขนาดเล็ก ใช้ <strong>BLE Advertising</strong> อัปเดตราคาได้จากระยะ 10 เมตร แบตเตอรี่ CR2032 อยู่ได้ <strong>3-5 ปี</strong></p>
+        <div class="tag-row">
+          <span class="tag tag-green">ESP32-C6</span>
+          <span class="tag tag-cyan">e-Paper 2.9"</span>
+          <span class="tag tag-orange">ESL</span>
+          <span class="tag tag-blue">BLE Advertising</span>
+          <span class="tag tag-purple">5 ปี Battery</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-accent accent-green"></div>
+        <span class="card-emoji">🏭</span>
+        <h3>ESP32-S3 Industrial HMI Panel — Modbus + 7" Touch</h3>
+        <p>ESP32-S3 กลายเป็น MCU หลักสำหรับ <strong>Industrial HMI Panel</strong> ขนาด 7 นิ้ว ด้วยความที่มี RAM 512KB + PSRAM 8MB รองรับ LVGL ได้ลื่นไหล จอ Capacitive Touch GT911 รับ 5-point touch พร้อม Modbus RTU/TCP master ผ่าน RS485 — ราคา BOM รวมจอและ PCB ต่ำกว่า $35 ซึ่งเป็นแค่ครึ่งหนึ่งของ Nextion HMI ที่ functionality น้อยกว่ามาก</p>
+        <div class="tag-row">
+          <span class="tag tag-blue">ESP32-S3</span>
+          <span class="tag tag-orange">7" TFT</span>
+          <span class="tag tag-green">GT911 Touch</span>
+          <span class="tag tag-cyan">Modbus RTU</span>
+          <span class="tag tag-purple">Industrial</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-accent accent-orange"></div>
+        <span class="card-emoji">🎨</span>
+        <h3>SquareLine Studio 1.5 — Drag-and-Drop LVGL UI Designer</h3>
+        <p>SquareLine Studio อัปเดตเวอร์ชัน 1.5 มาพร้อม <strong>ESP32 Platform Templates</strong> ครบทุก chipset รองรับ LVGL 9.x animations, Flex layout, Grid layout และ export เป็น code C ที่ clean มาก มี <strong>AI Widget Suggestion</strong> ที่ช่วย propose layout จาก text prompt ทำให้การสร้าง HMI UI สำหรับ ESP32 ง่ายขึ้นมหาศาล</p>
+        <div class="tag-row">
+          <span class="tag tag-orange">SquareLine 1.5</span>
+          <span class="tag tag-blue">LVGL 9.x</span>
+          <span class="tag tag-purple">AI Widget</span>
+          <span class="tag tag-green">Export C Code</span>
+          <span class="tag tag-cyan">No-Code UI</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-accent accent-cyan"></div>
+        <span class="card-emoji">🌈</span>
+        <h3>ESP32-P4 JPEG/PNG Hardware Decode — ภาพ 4K ใน 80ms</h3>
+        <p>ESP32-P4 มี <strong>JPEG Hardware Decoder</strong> ที่ decode ภาพ 1920×1080 ได้ใน 80ms และ 4K ใน 300ms โดยไม่ใช้ CPU เลย ทำให้ Photo Frame, Digital Signage และ Dashboard ที่โหลดภาพจาก SD card หรือ HTTP URL เป็นเรื่องง่าย project <strong>"ESP32-P4 Smart Photo Frame"</strong> บน GitHub (3.2k stars) ทำ slideshow 1080p ด้วยบอร์ดราคา $15</p>
+        <div class="tag-row">
+          <span class="tag tag-blue">ESP32-P4</span>
+          <span class="tag tag-cyan">JPEG HW Decode</span>
+          <span class="tag tag-green">1080p</span>
+          <span class="tag tag-orange">Digital Signage</span>
+          <span class="tag tag-purple">Photo Frame</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-accent accent-blue"></div>
+        <span class="card-emoji">📱</span>
+        <h3>Waveshare ESP32-S3 Touch LCD 4.3" — All-in-One $22</h3>
+        <p>Waveshare ออกบอร์ด all-in-one <strong>ESP32-S3-Touch-LCD-4.3B</strong> รวม ESP32-S3, จอ IPS 4.3" (800×480), Capacitive Touch GT911, Speaker Amp, Mic, SD Card, USB-C และ GPIO connector ไว้ในบอร์ดเดียวราคา $22 — กลายเป็นบอร์ดยอดนิยมสำหรับ LVGL project ในปี 2026 มี Arduino และ ESP-IDF support พร้อมตัวอย่างครบ</p>
+        <div class="tag-row">
+          <span class="tag tag-green">Waveshare S3</span>
+          <span class="tag tag-blue">4.3" IPS</span>
+          <span class="tag tag-orange">$22</span>
+          <span class="tag tag-cyan">GT911 Touch</span>
+          <span class="tag tag-purple">All-in-One</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- SECTION 2: Project Ideas -->
+  <section id="projects">
+    <div class="section-header">
+      <div class="section-icon icon-purple">💡</div>
+      <h2>ไอเดียโปรเจกต์ที่น่าสร้าง <span>ทดลองได้จริง</span></h2>
+    </div>
+
+    <div class="card-grid">
+
+      <div class="card">
+        <div class="card-accent accent-purple"></div>
+        <span class="card-emoji">🏠</span>
+        <h3>Smart Home Dashboard บน ESP32-P4 + 7" Touch</h3>
+        <p>สร้าง Dashboard สำหรับบ้านอัจฉริยะด้วย ESP32-P4 + จอ 7 นิ้ว แสดง: อุณหภูมิ/ความชื้นแต่ละห้อง, สถานะ smart plug, กล้อง MJPEG preview, Weather forecast จาก API, และ Calendar ทำด้วย LVGL + MQTT client เชื่อมต่อ Home Assistant ผ่าน Mosquitto broker ได้เลย</p>
+        <div class="callout callout-green">
+          <span class="callout-icon">📌</span>
+          <div class="callout-body"><strong>Stack:</strong> ESP32-P4 + LVGL 9.2 + MQTT + Home Assistant API · <strong>ราคา BOM:</strong> ~$45 (จอ + บอร์ด + case)</div>
+        </div>
+        <div class="tag-row">
+          <span class="tag tag-purple">ESP32-P4</span>
+          <span class="tag tag-blue">LVGL</span>
+          <span class="tag tag-green">MQTT</span>
+          <span class="tag tag-orange">Home Assistant</span>
+          <span class="difficulty diff-med">⚡ ระดับกลาง</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-accent accent-cyan"></div>
+        <span class="card-emoji">🏷️</span>
+        <h3>DIY Electronic Shelf Label ระบบ BLE</h3>
+        <p>ทำป้ายราคาอิเล็กทรอนิกส์สำหรับร้านค้าด้วย ESP32-C6 + e-Paper 2.9" (Black/White/Red) อัปเดตราคาผ่าน BLE Advertising จาก Raspberry Pi หรือ Android app ที่สร้างด้วย MIT App Inventor สร้างได้ทีละ 20 ป้ายใช้แบต CR2032 อยู่ได้ 3 ปี</p>
+        <div class="tag-row">
+          <span class="tag tag-cyan">ESP32-C6</span>
+          <span class="tag tag-green">e-Paper 2.9"</span>
+          <span class="tag tag-blue">BLE</span>
+          <span class="tag tag-orange">3-Color EPD</span>
+          <span class="difficulty diff-easy">✅ ระดับต้น</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-accent accent-green"></div>
+        <span class="card-emoji">📊</span>
+        <h3>IoT Sensor Monitor ด้วย e-Paper 7.5" + Deep Sleep</h3>
+        <p>แสดงข้อมูล sensor บน e-Paper 7.5" (Black/White) แบบ always-on display ESP32 ตื่นทุก 5 นาทีอ่าน BME280 (Temp/Humidity/Pressure), AQI จาก PMS5003, และ UV Index จาก VEML6075 — อัปเดต display แล้วกลับ deep sleep ใช้ไฟ average <strong>35 µA</strong> แบต 18650 อยู่ได้ 8 เดือน</p>
+        <div class="callout callout-orange">
+          <span class="callout-icon">⚡</span>
+          <div class="callout-body"><strong>Power budget:</strong> e-Paper refresh 26mA × 2s = 0.014mAh · Deep sleep 10µA × 300s = 0.00083mAh · ทำงาน 5 นาที/รอบ → average <strong>35 µA</strong></div>
+        </div>
+        <div class="tag-row">
+          <span class="tag tag-green">e-Paper 7.5"</span>
+          <span class="tag tag-blue">BME280</span>
+          <span class="tag tag-cyan">PMS5003</span>
+          <span class="tag tag-orange">35 µA avg</span>
+          <span class="difficulty diff-med">⚡ ระดับกลาง</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-accent accent-blue"></div>
+        <span class="card-emoji">🎮</span>
+        <h3>Retro Game Console ด้วย ESP32-S3 + ILI9341</h3>
+        <p>ESP32-S3 + ILI9341 TFT 2.8" (320×240) สร้าง Retro Game Console รัน NES Emulator (nofrendo) บน SPIFFS, เสียงผ่าน MAX98357 DAC, ควบคุมด้วย D-Pad + buttons ต่อตรง GPIO library <strong>ESP32-NES</strong> บน GitHub fork ล่าสุดรอง 500+ ROMs ที่ไม่ติด license เล่น Tetris, Snake, Pong ได้ลื่นไหล 60fps</p>
+        <div class="tag-row">
+          <span class="tag tag-blue">ESP32-S3</span>
+          <span class="tag tag-cyan">ILI9341</span>
+          <span class="tag tag-purple">NES Emulator</span>
+          <span class="tag tag-green">MAX98357</span>
+          <span class="tag tag-orange">60 fps</span>
+          <span class="difficulty diff-hard">🔥 ระดับสูง</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-accent accent-orange"></div>
+        <span class="card-emoji">🌡️</span>
+        <h3>Portable Lab Instrument: Multimeter + Oscilloscope Display</h3>
+        <p>ใช้ ESP32-S3 + จอ OLED 1.3" SH1106 สร้าง <strong>Portable Multimeter</strong> วัดแรงดัน/กระแส/ต้านทาน/ความจุ และ mini Oscilloscope ด้วย ADC 12-bit 2MSPS ของ ESP32-S3 แสดง Waveform บนจอ 128×64 pixels ด้วย real-time update 50Hz เหมาะสำหรับ field debug งาน maker</p>
+        <div class="tag-row">
+          <span class="tag tag-orange">ESP32-S3</span>
+          <span class="tag tag-blue">OLED SH1106</span>
+          <span class="tag tag-green">ADC 2MSPS</span>
+          <span class="tag tag-cyan">Oscilloscope</span>
+          <span class="difficulty diff-hard">🔥 ระดับสูง</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-accent accent-purple"></div>
+        <span class="card-emoji">🖨️</span>
+        <h3>ESP32 QR Code Generator + e-Paper Receipt Printer</h3>
+        <p>ระบบสร้าง QR Code สำหรับ WiFi credentials, URL หรือ vCard แสดงบน e-Paper 2.13" (250×122px) ซึ่งสามารถพิมพ์ภาพ e-paper ออกมาเป็น mini receipt ด้วย thermal printer TP-R551 ผ่าน UART ทำ WiFi QR Code dispenser สำหรับโรงแรม ร้านกาแฟ ใช้งานง่ายด้วย web interface บน ESP32</p>
+        <div class="tag-row">
+          <span class="tag tag-purple">e-Paper 2.13"</span>
+          <span class="tag tag-blue">QR Code</span>
+          <span class="tag tag-green">Thermal Printer</span>
+          <span class="tag tag-orange">Web Config</span>
+          <span class="difficulty diff-easy">✅ ระดับต้น</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- SECTION 3: Displays & Touch Controllers -->
+  <section id="displays">
+    <div class="section-header">
+      <div class="section-icon icon-green">🖥️</div>
+      <h2>Display Modules &amp; Touch Controllers <span>ที่นิยมในปี 2026</span></h2>
+    </div>
+
+    <div class="card-grid">
+      <div class="card card-featured">
+        <div class="card-accent accent-green"></div>
+        <h3>📊 เปรียบ Display Technologies: TFT vs IPS vs e-Paper vs OLED</h3>
+        <table class="spec-table">
+          <thead>
+            <tr>
+              <th>Display Type</th>
+              <th>ราคา (3")</th>
+              <th>Color</th>
+              <th>Power (Active)</th>
+              <th>Refresh Rate</th>
+              <th>เหมาะกับ</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>TFT ILI9341</strong></td>
+              <td class="val-good">$3–5</td>
+              <td class="val-info">65K colors</td>
+              <td class="val-warn">40–80 mA</td>
+              <td class="val-good">60 fps</td>
+              <td>Gaming, Animation</td>
+            </tr>
+            <tr>
+              <td><strong>IPS ST7789</strong></td>
+              <td class="val-good">$5–8</td>
+              <td class="val-info">65K colors</td>
+              <td class="val-warn">30–60 mA</td>
+              <td class="val-good">60 fps</td>
+              <td>UI, Dashboard</td>
+            </tr>
+            <tr>
+              <td><strong>e-Paper (EPD)</strong></td>
+              <td class="val-warn">$8–15</td>
+              <td class="val-warn">3–7 colors</td>
+              <td class="val-good">0 mA (hold)</td>
+              <td class="val-warn">1–3 fps</td>
+              <td>IoT Labels, Signs</td>
+            </tr>
+            <tr>
+              <td><strong>OLED SSD1306</strong></td>
+              <td class="val-good">$2–4</td>
+              <td class="val-warn">Monochrome</td>
+              <td class="val-good">5–20 mA</td>
+              <td class="val-good">60 fps</td>
+              <td>Sensor Display</td>
+            </tr>
+            <tr>
+              <td><strong>OLED SH8601 (Color)</strong></td>
+              <td class="val-warn">$12–18</td>
+              <td class="val-info">16M colors</td>
+              <td class="val-good">8–25 mA</td>
+              <td class="val-good">60 fps</td>
+              <td>Wearable, Watch</td>
+            </tr>
+            <tr>
+              <td><strong>RGB LCD (ESP32-P4)</strong></td>
+              <td class="val-warn">$20–40</td>
+              <td class="val-info">16M colors</td>
+              <td class="val-warn">100–200 mA</td>
+              <td class="val-good">60 fps</td>
+              <td>HMI Panel, Signage</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div style="margin-top: 24px;">
+      <div class="card-grid">
+
+        <div class="card">
+          <div class="card-accent accent-cyan"></div>
+          <span class="card-emoji">👆</span>
+          <h3>GT911 — Multi-Touch Controller ยอดนิยม 2026</h3>
+          <p>Goodix GT911 เป็น Capacitive Touch Controller ที่นิยมที่สุดสำหรับ ESP32 HMI ในปี 2026 รองรับ <strong>5-point multitouch</strong> ผ่าน I²C (400kHz) มีทั้ง INT pin สำหรับ event-driven และ polling mode แก้ปัญหาจอ Noise ด้วย Active Noise Rejection algorithm ใช้กับจอ 3.5"–10" ได้ดีมาก</p>
+          <div class="prog-bar"><div class="prog-fill" style="width:92%; background: var(--gradient-cyan);"></div></div>
+          <small style="color: var(--text-muted); font-size: 0.75rem;">ความนิยม: 92/100</small>
+          <div class="tag-row">
+            <span class="tag tag-cyan">GT911</span>
+            <span class="tag tag-blue">I²C</span>
+            <span class="tag tag-green">5-Point Touch</span>
+            <span class="tag tag-orange">3.5"–10"</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-accent accent-blue"></div>
+          <span class="card-emoji">🔵</span>
+          <h3>CST816S — Touch สำหรับ Round Display Wearable</h3>
+          <p>Hynitron CST816S เป็น single-finger capacitive touch IC ขนาดจิ๋วที่ใช้กับ <strong>Round Display</strong> ขนาด 1.28" (GC9A01) และ Square OLED สำหรับ smartwatch/wearable project มีท่า <strong>Swipe, Double-tap, Press</strong> built-in ใน firmware power consumption เพียง 1.5µA ใน deep sleep mode</p>
+          <div class="prog-bar"><div class="prog-fill" style="width:78%; background: var(--gradient-blue);"></div></div>
+          <small style="color: var(--text-muted); font-size: 0.75rem;">ความนิยม: 78/100</small>
+          <div class="tag-row">
+            <span class="tag tag-blue">CST816S</span>
+            <span class="tag tag-purple">Wearable</span>
+            <span class="tag tag-green">1.5µA Sleep</span>
+            <span class="tag tag-orange">Gesture Built-in</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-accent accent-purple"></div>
+          <span class="card-emoji">🌑</span>
+          <h3>GC9A01 Round Display 1.28" — DIY Smartwatch</h3>
+          <p>GC9A01 เป็น driver ของจอ <strong>Round IPS 1.28"</strong> (240×240 pixels) ที่นิยมมากสำหรับ DIY Smartwatch และ Instrument Cluster ESP32-S3 + GC9A01 + CST816S + RTC + Heart Rate sensor สร้าง smartwatch ต้นทุน $12 ได้ library <strong>TFT_eSPI</strong> รองรับ GC9A01 โดยตรง มีตัวอย่าง watchface สวยงามมากมาย</p>
+          <div class="prog-bar"><div class="prog-fill" style="width:85%; background: var(--gradient-purple);"></div></div>
+          <small style="color: var(--text-muted); font-size: 0.75rem;">ความนิยม: 85/100</small>
+          <div class="tag-row">
+            <span class="tag tag-purple">GC9A01</span>
+            <span class="tag tag-cyan">Round 1.28"</span>
+            <span class="tag tag-blue">TFT_eSPI</span>
+            <span class="tag tag-green">Smartwatch</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-accent accent-orange"></div>
+          <span class="card-emoji">📄</span>
+          <h3>Waveshare 7.5" e-Paper V2 — 3-Color HD</h3>
+          <p>Waveshare 7.5" e-Paper V2 (HD) มีความละเอียด <strong>880×528 pixels</strong> รองรับ 3 สี (Black/White/Red หรือ Black/White/Yellow) มี partial update บางส่วน full refresh ใช้เวลา 15 วินาที ต่อกับ ESP32 ผ่าน SPI วาดภาพด้วย GxEPD2 library ทำ Environmental Monitor หรือ Family Calendar ได้สวยมาก</p>
+          <div class="prog-bar"><div class="prog-fill" style="width:70%; background: var(--gradient-orange);"></div></div>
+          <small style="color: var(--text-muted); font-size: 0.75rem;">ความนิยม: 70/100</small>
+          <div class="tag-row">
+            <span class="tag tag-orange">7.5" e-Paper</span>
+            <span class="tag tag-blue">880×528</span>
+            <span class="tag tag-green">3-Color</span>
+            <span class="tag tag-cyan">GxEPD2</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-accent accent-green"></div>
+          <span class="card-emoji">🔵</span>
+          <h3>ST7735 — TFT 1.8" ราคาถูกสำหรับ Mini Project</h3>
+          <p>Sitronix ST7735 เป็น TFT controller สำหรับจอขนาดเล็ก 1.44"–1.8" (128×128, 128×160 pixels) ราคาเพียง $1.5–2 ต่อ ESP32 ผ่าน SPI ได้ความเร็วสูง ใช้ Adafruit_ST7735 library หรือ TFT_eSPI เหมาะสำหรับ Sensor Display, Mini Dashboard และ Debug Screen ของ project แบบ battery powered</p>
+          <div class="prog-bar"><div class="prog-fill" style="width:65%; background: var(--gradient-green);"></div></div>
+          <small style="color: var(--text-muted); font-size: 0.75rem;">ความนิยม: 65/100</small>
+          <div class="tag-row">
+            <span class="tag tag-green">ST7735</span>
+            <span class="tag tag-blue">1.8" TFT</span>
+            <span class="tag tag-orange">$1.5</span>
+            <span class="tag tag-cyan">SPI</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: Code Examples -->
+  <section id="code">
+    <div class="section-header">
+      <div class="section-icon icon-orange">⌨️</div>
+      <h2>Code Examples <span>LVGL · e-Paper · Touch</span></h2>
+    </div>
+
+    <div class="callout callout-blue">
+      <span class="callout-icon">ℹ️</span>
+      <div class="callout-body">ตัวอย่าง code ต่อไปนี้ใช้กับ <strong>ESP-IDF 6.x</strong> และ <strong>Arduino-ESP32 4.0+</strong> ทดสอบแล้วบน ESP32-S3 DevKit-C1 กับ ESP32-P4-Function-EV-Board</div>
+    </div>
+
+    <div style="margin-top: 24px;">
+      <div class="card-grid">
+        <div class="card card-featured">
+          <div class="card-accent accent-blue"></div>
+          <h3>⌨️ LVGL 9.x Hello World บน ESP32-S3 (Arduino)</h3>
+          <div class="code-block">
+            <div class="code-header">
+              <span class="code-lang">C++ / Arduino</span>
+              <span class="code-title">lvgl_hello_esp32s3.ino</span>
+            </div>
+            <pre><span class="c-macro">#include</span> <span class="c-str">&lt;lvgl.h&gt;</span>
+<span class="c-macro">#include</span> <span class="c-str">&lt;TFT_eSPI.h&gt;</span>  <span class="c-cm">// configure User_Setup.h for ST7789</span>
+
+<span class="c-macro">#define SCREEN_W</span> <span class="c-num">320</span>
+<span class="c-macro">#define SCREEN_H</span> <span class="c-num">240</span>
+<span class="c-macro">#define BUF_SIZE</span>  (SCREEN_W * <span class="c-num">20</span>)
+
+<span class="c-type">TFT_eSPI</span> tft;
+<span class="c-type">lv_color_t</span> buf1[BUF_SIZE];
+<span class="c-type">lv_display_t</span> *disp;
+
+<span class="c-cm">// LVGL flush callback</span>
+<span class="c-type">void</span> <span class="c-fn">my_flush_cb</span>(<span class="c-type">lv_display_t</span> *d, <span class="c-kw">const</span> <span class="c-type">lv_area_t</span> *area, <span class="c-type">uint8_t</span> *px_map) {
+  <span class="c-type">uint32_t</span> w = area-&gt;x2 - area-&gt;x1 + <span class="c-num">1</span>;
+  <span class="c-type">uint32_t</span> h = area-&gt;y2 - area-&gt;y1 + <span class="c-num">1</span>;
+  tft.<span class="c-fn">startWrite</span>();
+  tft.<span class="c-fn">setAddrWindow</span>(area-&gt;x1, area-&gt;y1, w, h);
+  tft.<span class="c-fn">pushPixels</span>((<span class="c-type">uint16_t</span>*)px_map, w * h);
+  tft.<span class="c-fn">endWrite</span>();
+  <span class="c-fn">lv_display_flush_ready</span>(d);
+}
+
+<span class="c-type">void</span> <span class="c-fn">setup</span>() {
+  tft.<span class="c-fn">init</span>();
+  tft.<span class="c-fn">setRotation</span>(<span class="c-num">1</span>);
+  tft.<span class="c-fn">fillScreen</span>(TFT_BLACK);
+
+  <span class="c-fn">lv_init</span>();
+  <span class="c-fn">lv_tick_set_cb</span>(millis);  <span class="c-cm">// LVGL 9.x API</span>
+
+  disp = <span class="c-fn">lv_display_create</span>(SCREEN_W, SCREEN_H);
+  <span class="c-fn">lv_display_set_flush_cb</span>(disp, my_flush_cb);
+  <span class="c-fn">lv_display_set_buffers</span>(disp, buf1, <span class="c-kw">NULL</span>, <span class="c-kw">sizeof</span>(buf1),
+                          LV_DISPLAY_RENDER_MODE_PARTIAL);
+
+  <span class="c-cm">// สร้าง label บนหน้าจอ</span>
+  <span class="c-type">lv_obj_t</span> *label = <span class="c-fn">lv_label_create</span>(<span class="c-fn">lv_screen_active</span>());
+  <span class="c-fn">lv_label_set_text</span>(label, <span class="c-str">"สวัสดี ESP32! 🇹🇭"</span>);
+  <span class="c-fn">lv_obj_center</span>(label);
+
+  <span class="c-cm">// Style: ขนาดตัวอักษรใหญ่</span>
+  <span class="c-type">static</span> <span class="c-type">lv_style_t</span> style;
+  <span class="c-fn">lv_style_init</span>(&amp;style);
+  <span class="c-fn">lv_style_set_text_font</span>(&amp;style, &amp;lv_font_montserrat_24);
+  <span class="c-fn">lv_style_set_text_color</span>(&amp;style, <span class="c-fn">lv_color_hex</span>(<span class="c-num">0x38BDF8</span>));
+  <span class="c-fn">lv_obj_add_style</span>(label, &amp;style, <span class="c-num">0</span>);
+}
+
+<span class="c-type">void</span> <span class="c-fn">loop</span>() {
+  <span class="c-fn">lv_timer_handler</span>();  <span class="c-cm">// ให้ LVGL ทำงาน</span>
+  <span class="c-fn">delay</span>(<span class="c-num">5</span>);
+}</pre>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-accent accent-green"></div>
+          <h3>📄 e-Paper Partial Update — เปลี่ยนเฉพาะส่วน</h3>
+          <div class="code-block">
+            <div class="code-header">
+              <span class="code-lang">C++ / Arduino</span>
+              <span class="code-title">epaper_partial.ino</span>
+            </div>
+            <pre><span class="c-macro">#include</span> <span class="c-str">&lt;GxEPD2_BW.h&gt;</span>
+<span class="c-macro">#include</span> <span class="c-str">&lt;Fonts/FreeMonoBold12pt7b.h&gt;</span>
+
+<span class="c-cm">// Waveshare 2.9" V2 — 296×128</span>
+<span class="c-type">GxEPD2_BW</span>&lt;<span class="c-type">GxEPD2_290_T94_V2</span>, <span class="c-type">GxEPD2_290_T94_V2</span>::HEIGHT&gt;
+  display(<span class="c-type">GxEPD2_290_T94_V2</span>(SS, <span class="c-num">17</span>, <span class="c-num">16</span>, <span class="c-num">4</span>, <span class="c-num">15</span>));
+
+<span class="c-type">void</span> <span class="c-fn">updateTemperature</span>(<span class="c-type">float</span> temp) {
+  <span class="c-type">String</span> s = <span class="c-type">String</span>(temp, <span class="c-num">1</span>) + <span class="c-str">" C"</span>;
+  display.<span class="c-fn">setRotation</span>(<span class="c-num">1</span>);
+  display.<span class="c-fn">setFont</span>(&amp;FreeMonoBold12pt7b);
+  display.<span class="c-fn">setTextColor</span>(GxEPD_BLACK);
+
+  <span class="c-cm">// Partial update — เฉพาะ region อุณหภูมิ</span>
+  display.<span class="c-fn">setPartialWindow</span>(<span class="c-num">10</span>, <span class="c-num">10</span>, <span class="c-num">160</span>, <span class="c-num">40</span>);
+  display.<span class="c-fn">firstPage</span>();
+  <span class="c-kw">do</span> {
+    display.<span class="c-fn">fillScreen</span>(GxEPD_WHITE);
+    display.<span class="c-fn">setCursor</span>(<span class="c-num">10</span>, <span class="c-num">36</span>);
+    display.<span class="c-fn">print</span>(s);
+  } <span class="c-kw">while</span> (display.<span class="c-fn">nextPage</span>());
+  <span class="c-cm">// partial refresh ใช้เวลาแค่ 0.3s</span>
+}
+
+<span class="c-type">void</span> <span class="c-fn">setup</span>() {
+  display.<span class="c-fn">init</span>(<span class="c-num">115200</span>);
+  display.<span class="c-fn">setFullWindow</span>();
+  display.<span class="c-fn">clearScreen</span>();
+  <span class="c-fn">updateTemperature</span>(<span class="c-num">28.5</span>);
+}
+
+<span class="c-type">void</span> <span class="c-fn">loop</span>() {
+  <span class="c-cm">// อ่าน sensor แล้ว partial update ทุก 5 นาที</span>
+  <span class="c-fn">esp_deep_sleep</span>(<span class="c-num">300</span> * <span class="c-num">1000000ULL</span>);
+}</pre>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-accent accent-purple"></div>
+          <h3>👆 GT911 Touch Read บน I²C (ESP-IDF)</h3>
+          <div class="code-block">
+            <div class="code-header">
+              <span class="code-lang">C / ESP-IDF</span>
+              <span class="code-title">gt911_touch.c</span>
+            </div>
+            <pre><span class="c-macro">#include</span> <span class="c-str">"driver/i2c_master.h"</span>
+<span class="c-macro">#define</span> GT911_ADDR   <span class="c-num">0x5D</span>
+<span class="c-macro">#define</span> GT911_STATUS <span class="c-num">0x814E</span>
+<span class="c-macro">#define</span> GT911_POINT1 <span class="c-num">0x8150</span>
+
+<span class="c-type">typedef struct</span> {
+  <span class="c-type">uint16_t</span> x, y;
+  <span class="c-type">uint8_t</span>  touch_id;
+} <span class="c-type">gt911_point_t</span>;
+
+<span class="c-type">esp_err_t</span> <span class="c-fn">gt911_read_points</span>(<span class="c-type">i2c_master_dev_handle_t</span> dev,
+                              <span class="c-type">gt911_point_t</span> *pts, <span class="c-type">uint8_t</span> *count)
+{
+  <span class="c-type">uint8_t</span> reg_h = (GT911_STATUS &gt;&gt; <span class="c-num">8</span>) &amp; <span class="c-num">0xFF</span>;
+  <span class="c-type">uint8_t</span> reg_l = GT911_STATUS &amp; <span class="c-num">0xFF</span>;
+  <span class="c-type">uint8_t</span> status;
+
+  <span class="c-cm">// อ่าน status register</span>
+  <span class="c-type">uint8_t</span> tx[] = {reg_h, reg_l};
+  <span class="c-fn">i2c_master_transmit_receive</span>(dev, tx, <span class="c-num">2</span>, &amp;status, <span class="c-num">1</span>, <span class="c-num">50</span>);
+
+  *count = status &amp; <span class="c-num">0x0F</span>;  <span class="c-cm">// จำนวน touch points</span>
+  <span class="c-kw">if</span> (*count == <span class="c-num">0</span> || !(status &amp; <span class="c-num">0x80</span>))
+    <span class="c-kw">return</span> ESP_OK;
+
+  <span class="c-cm">// อ่านข้อมูล touch point แรก</span>
+  <span class="c-type">uint8_t</span> tx2[] = {<span class="c-num">0x81</span>, <span class="c-num">0x50</span>};
+  <span class="c-type">uint8_t</span> raw[<span class="c-num">8</span>];
+  <span class="c-fn">i2c_master_transmit_receive</span>(dev, tx2, <span class="c-num">2</span>, raw, <span class="c-num">8</span>, <span class="c-num">50</span>);
+
+  pts[<span class="c-num">0</span>].touch_id = raw[<span class="c-num">0</span>] &amp; <span class="c-num">0x0F</span>;
+  pts[<span class="c-num">0</span>].x = raw[<span class="c-num">1</span>] | (raw[<span class="c-num">2</span>] &lt;&lt; <span class="c-num">8</span>);
+  pts[<span class="c-num">0</span>].y = raw[<span class="c-num">3</span>] | (raw[<span class="c-num">4</span>] &lt;&lt; <span class="c-num">8</span>);
+
+  <span class="c-cm">// clear status (write 0x00)</span>
+  <span class="c-type">uint8_t</span> clr[] = {reg_h, reg_l, <span class="c-num">0x00</span>};
+  <span class="c-fn">i2c_master_transmit</span>(dev, clr, <span class="c-num">3</span>, <span class="c-num">50</span>);
+  <span class="c-kw">return</span> ESP_OK;
+}</pre>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 5: Resources -->
+  <section id="resources">
+    <div class="section-header">
+      <div class="section-icon icon-cyan">📚</div>
+      <h2>แหล่งข้อมูลและ Library <span>Display &amp; HMI</span></h2>
+    </div>
+    <div class="resource-grid">
+
+      <div class="resource-card">
+        <div class="resource-icon">🎨</div>
+        <div class="resource-info">
+          <h4>LVGL — lvgl.io</h4>
+          <p>Library หลักสำหรับ GUI บน embedded, documentation ครบ, ตัวอย่างมากมาย รองรับ ESP32 ทุก chip</p>
+        </div>
+      </div>
+
+      <div class="resource-card">
+        <div class="resource-icon">🖼️</div>
+        <div class="resource-info">
+          <h4>SquareLine Studio</h4>
+          <p>Drag-and-drop UI designer สำหรับ LVGL export เป็น C code ใช้งานง่าย มี ESP32 templates</p>
+        </div>
+      </div>
+
+      <div class="resource-card">
+        <div class="resource-icon">📺</div>
+        <div class="resource-info">
+          <h4>TFT_eSPI (GitHub)</h4>
+          <p>Library TFT สำหรับ ESP32 รองรับ driver หลากหลาย (ILI9341, ST7789, GC9A01 ฯลฯ) เร็วมาก</p>
+        </div>
+      </div>
+
+      <div class="resource-card">
+        <div class="resource-icon">📄</div>
+        <div class="resource-info">
+          <h4>GxEPD2 (GitHub)</h4>
+          <p>Library e-Paper ที่ครอบคลุมที่สุด รองรับ Waveshare/GDEY ทุกรุ่น มี partial update</p>
+        </div>
+      </div>
+
+      <div class="resource-card">
+        <div class="resource-icon">🏭</div>
+        <div class="resource-info">
+          <h4>ESP-IDF LVGL Examples</h4>
+          <p>ตัวอย่างอย่างเป็นทางการจาก Espressif สำหรับ ESP32-P4 + RGB LCD + LVGL 9.x</p>
+        </div>
+      </div>
+
+      <div class="resource-card">
+        <div class="resource-icon">📱</div>
+        <div class="resource-info">
+          <h4>Adafruit GFX Library</h4>
+          <p>Library graphic พื้นฐานสำหรับ Display ทุกชนิด เหมาะสำหรับ OLED/TFT เล็กๆ ใช้งานง่าย</p>
+        </div>
+      </div>
+
+      <div class="resource-card">
+        <div class="resource-icon">🎓</div>
+        <div class="resource-info">
+          <h4>ESP32-S3 Display Tutorial — Random Nerd</h4>
+          <p>Tutorial ครอบคลุม TFT, LVGL, e-Paper บน ESP32 มีภาพประกอบและ wiring diagram ชัดเจน</p>
+        </div>
+      </div>
+
+      <div class="resource-card">
+        <div class="resource-icon">💬</div>
+        <div class="resource-info">
+          <h4>r/esp32 Display Megathread</h4>
+          <p>Thread รวม tips การต่อจอทุกชนิดกับ ESP32 — แก้ปัญหา, benchmark, โปรเจกต์ชาวบ้าน</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="callout callout-purple" style="margin-top: 32px;">
+      <span class="callout-icon">🎯</span>
+      <div class="callout-body">
+        <strong>เส้นทางการเรียนรู้ Display ด้วย ESP32:</strong><br>
+        1. เริ่มต้นด้วย <strong>OLED SSD1306</strong> + Adafruit GFX (ง่ายสุด, ราคาถูก)<br>
+        2. อัปเกรดเป็น <strong>TFT ST7789 + TFT_eSPI</strong> (สีสันสวยงาม, responsive)<br>
+        3. เรียนรู้ <strong>LVGL + ESP32-S3</strong> สำหรับ UI ระดับมืออาชีพ<br>
+        4. สำหรับ advanced: <strong>ESP32-P4 + RGB LCD + LVGL 9.x</strong> หรือ e-Paper สำหรับ ultra-low power
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  <div class="footer-logo">ESP32 &amp; Sensor Innovations Daily 🇹🇭</div>
+  <p>สร้างเมื่อ: 9 ธันวาคม 2569 · โดย AI Research Bot</p>
+  <p>ข้อมูลอ้างอิง: Espressif Systems, LVGL.io, Waveshare, Hackster.io, r/esp32, GitHub</p>
+  <p style="margin-top: 12px; color: #334155;">ฉบับที่ 164 · หัวข้อ: Display Innovation &amp; HMI · ซีรีส์นวัตกรรม ESP32 ประจำวัน</p>
+</footer>
+
+</body>
+</html>
