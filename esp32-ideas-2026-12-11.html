@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESP32 & Sensor Innovations - 11 ธันวาคม 2569</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,300;0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0f172a;
+    --bg2: #1e293b;
+    --bg3: #263349;
+    --accent: #38bdf8;
+    --accent2: #a78bfa;
+    --accent3: #34d399;
+    --accent4: #fb923c;
+    --accent5: #f472b6;
+    --text: #e2e8f0;
+    --text2: #94a3b8;
+    --border: #334155;
+    --card: #1e293b;
+  }
+  body { font-family: 'Sarabun', sans-serif; background: var(--bg); color: var(--text); line-height: 1.8; }
+
+  /* Header */
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 2.5rem 1rem 2rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 30% 50%, rgba(56,189,248,0.08) 0%, transparent 60%),
+                radial-gradient(ellipse at 70% 50%, rgba(167,139,250,0.08) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .header-badge {
+    display: inline-block;
+    background: rgba(56,189,248,0.15);
+    border: 1px solid rgba(56,189,248,0.3);
+    color: var(--accent);
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.25rem 0.9rem;
+    border-radius: 999px;
+    letter-spacing: 0.08em;
+    margin-bottom: 1rem;
+    text-transform: uppercase;
+  }
+  header h1 {
+    font-size: clamp(1.6rem, 4vw, 2.4rem);
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 0.4rem;
+  }
+  header h1 span { color: var(--accent); }
+  .header-sub {
+    color: var(--text2);
+    font-size: 0.95rem;
+    margin-bottom: 1.2rem;
+  }
+  .stats-row {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 1.2rem;
+  }
+  .stat-pill {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 0.3rem 1rem;
+    font-size: 0.82rem;
+    color: var(--text2);
+  }
+  .stat-pill strong { color: var(--text); }
+
+  /* Nav */
+  nav {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 0 1rem;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0;
+    position: sticky; top: 0; z-index: 10;
+  }
+  nav a {
+    color: var(--text2);
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 0.75rem 1.1rem;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  nav a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* Layout */
+  main { max-width: 1100px; margin: 0 auto; padding: 2rem 1rem 4rem; }
+  section { margin-bottom: 3.5rem; }
+  .section-header {
+    display: flex; align-items: baseline; gap: 0.75rem;
+    border-left: 4px solid var(--accent);
+    padding-left: 1rem;
+    margin-bottom: 1.8rem;
+  }
+  .section-header h2 { font-size: 1.35rem; font-weight: 700; color: #fff; }
+  .section-header span { font-size: 0.82rem; color: var(--accent); font-weight: 600; }
+
+  /* Cards */
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.25rem; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.4rem 1.5rem;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .card-icon { font-size: 1.8rem; margin-bottom: 0.6rem; }
+  .card h3 { font-size: 1rem; font-weight: 700; color: #fff; margin-bottom: 0.5rem; }
+  .card p { font-size: 0.88rem; color: var(--text2); line-height: 1.7; }
+  .card .tag-row { margin-top: 0.75rem; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .tag {
+    font-size: 0.72rem; font-weight: 600;
+    padding: 0.2rem 0.6rem; border-radius: 999px;
+    background: rgba(56,189,248,0.1); color: var(--accent);
+    border: 1px solid rgba(56,189,248,0.2);
+  }
+  .tag.purple { background: rgba(167,139,250,0.1); color: var(--accent2); border-color: rgba(167,139,250,0.2); }
+  .tag.green { background: rgba(52,211,153,0.1); color: var(--accent3); border-color: rgba(52,211,153,0.2); }
+  .tag.orange { background: rgba(251,146,60,0.1); color: var(--accent4); border-color: rgba(251,146,60,0.2); }
+  .tag.pink { background: rgba(244,114,182,0.1); color: var(--accent5); border-color: rgba(244,114,182,0.2); }
+
+  /* Wide card */
+  .card-wide {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.25rem;
+  }
+  .card-wide h3 { font-size: 1.05rem; font-weight: 700; color: #fff; margin-bottom: 0.6rem; }
+  .card-wide p { font-size: 0.88rem; color: var(--text2); line-height: 1.7; margin-bottom: 0.4rem; }
+
+  /* Feature highlight */
+  .feature-box {
+    background: linear-gradient(135deg, rgba(56,189,248,0.07), rgba(167,139,250,0.07));
+    border: 1px solid rgba(56,189,248,0.2);
+    border-radius: 12px;
+    padding: 1.5rem 1.75rem;
+    margin-bottom: 1.5rem;
+  }
+  .feature-box h3 { color: var(--accent); font-size: 1.05rem; font-weight: 700; margin-bottom: 0.6rem; }
+  .feature-box p { font-size: 0.88rem; color: var(--text2); line-height: 1.75; }
+  .feature-box ul { margin: 0.6rem 0 0 1.2rem; }
+  .feature-box li { font-size: 0.88rem; color: var(--text2); margin-bottom: 0.3rem; }
+
+  /* Code block */
+  .code-block {
+    background: #0d1117;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.25rem 1.5rem;
+    overflow-x: auto;
+    margin: 1rem 0;
+  }
+  .code-block pre { font-family: 'Courier New', monospace; font-size: 0.8rem; color: #c9d1d9; line-height: 1.65; }
+  .code-block .c { color: #8b949e; }
+  .code-block .k { color: #ff7b72; }
+  .code-block .s { color: #a5d6ff; }
+  .code-block .n { color: #79c0ff; }
+  .code-block .f { color: #d2a8ff; }
+  .code-block .v { color: #ffa657; }
+
+  /* Comparison table */
+  .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; }
+  thead th {
+    background: var(--bg3);
+    color: var(--accent);
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-align: left;
+    padding: 0.9rem 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+  tbody td {
+    padding: 0.75rem 1rem;
+    font-size: 0.85rem;
+    color: var(--text2);
+    border-bottom: 1px solid rgba(51,65,85,0.5);
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover td { background: rgba(255,255,255,0.03); }
+  td strong { color: var(--text); }
+  td .good { color: var(--accent3); }
+  td .ok { color: var(--accent4); }
+  td .bad { color: #f87171; }
+
+  /* Project grid */
+  .project-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.1rem; }
+  .project-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.2rem 1.3rem;
+    display: flex; flex-direction: column; gap: 0.5rem;
+  }
+  .project-card:hover { border-color: var(--accent2); }
+  .project-card .p-icon { font-size: 1.6rem; }
+  .project-card h3 { font-size: 0.95rem; font-weight: 700; color: #fff; }
+  .project-card p { font-size: 0.84rem; color: var(--text2); line-height: 1.65; flex: 1; }
+  .project-card .p-meta { font-size: 0.78rem; color: var(--accent2); font-weight: 600; }
+  .project-card .diff {
+    display: inline-block; font-size: 0.73rem; font-weight: 700;
+    padding: 0.15rem 0.5rem; border-radius: 999px;
+  }
+  .diff-easy { background: rgba(52,211,153,0.15); color: var(--accent3); }
+  .diff-mid { background: rgba(251,146,60,0.15); color: var(--accent4); }
+  .diff-hard { background: rgba(244,114,182,0.15); color: var(--accent5); }
+
+  /* Resources */
+  .resource-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem; }
+  .resource-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem 1.2rem;
+    display: flex; flex-direction: column; gap: 0.3rem;
+  }
+  .resource-item .r-cat { font-size: 0.72rem; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.06em; }
+  .resource-item .r-name { font-size: 0.9rem; font-weight: 700; color: var(--text); }
+  .resource-item .r-desc { font-size: 0.82rem; color: var(--text2); }
+  .resource-item a { color: var(--accent); text-decoration: none; font-size: 0.8rem; }
+  .resource-item a:hover { text-decoration: underline; }
+
+  /* Footer */
+  footer {
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+    text-align: center;
+    padding: 1.75rem 1rem;
+    color: var(--text2);
+    font-size: 0.82rem;
+    line-height: 1.9;
+  }
+  footer strong { color: var(--text); }
+
+  @media (max-width: 600px) {
+    .cards, .project-grid { grid-template-columns: 1fr; }
+    nav a { padding: 0.6rem 0.75rem; font-size: 0.78rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-badge">Daily ESP32 Research — 11 ธันวาคม 2569</div>
+  <h1>🔊 <span>Audio AI</span> · Industrial IoT · Wearables</h1>
+  <p class="header-sub">ESP32 Audio Processing · ESP-SR · Modbus / CAN Bus · Health Sensors · Energy Harvesting</p>
+  <div class="stats-row">
+    <div class="stat-pill"><strong>4</strong> หัวข้อหลัก</div>
+    <div class="stat-pill"><strong>12+</strong> ไอเดียโปรเจกต์</div>
+    <div class="stat-pill"><strong>8+</strong> Hardware ใหม่</div>
+    <div class="stat-pill">อัปเดต <strong>ธ.ค. 2026</strong></div>
+  </div>
+</header>
+
+<nav>
+  <a href="#audio">🔊 Audio AI</a>
+  <a href="#industrial">🏭 Industrial</a>
+  <a href="#wearable">❤️ Wearable</a>
+  <a href="#energy">☀️ Energy</a>
+  <a href="#projects">💡 โปรเจกต์</a>
+  <a href="#code">⌨️ Code</a>
+  <a href="#resources">📚 Resources</a>
+</nav>
+
+<main>
+
+  <!-- ===== SECTION 1: AUDIO AI ===== -->
+  <section id="audio">
+    <div class="section-header">
+      <h2>🔊 ESP32 Audio AI & Voice Processing</h2>
+      <span>ESP-SR · TinyML · Edge Voice — Dec 2026</span>
+    </div>
+
+    <div class="feature-box">
+      <h3>🌟 ไฮไลต์: Whistle — Offline Speech-to-Text บน ESP32-S3 (ต.ค. 2026)</h3>
+      <p>Cactus Compute เปิดตัวโมเดล <strong>Whistle</strong> ในเดือนตุลาคม 2026 ซึ่งเป็น on-device multilingual speech-to-text สำหรับ ESP32-S3 โดยเฉพาะ รายงานความแม่นยำสูงถึง <strong>78%</strong> สำหรับคำสั่งภาษาอังกฤษในสภาพแวดล้อมสะอาด และ 76% ในสภาพมีเสียงรบกวน ทำให้เป็นก้าวสำคัญสู่ offline voice AI บนไมโครคอนโทรลเลอร์ราคาถูก</p>
+      <ul>
+        <li>ทำงานได้โดยไม่ต้องส่งเสียงขึ้น cloud — ปลอดภัย เป็นส่วนตัวสูง</li>
+        <li>ใช้ PSRAM ของ ESP32-S3 ในการโหลดโมเดล</li>
+        <li>เหมาะกับ voice UI สำหรับ smart appliances, home automation, assistive tech</li>
+      </ul>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <div class="card-icon">🎙️</div>
+        <h3>ESP-SR Framework (ม.ค. 2026)</h3>
+        <p>Espressif ออก ESP-SR user guide สำหรับ ESP32-P4 ในมกราคม 2026 รองรับ Audio Front-End (AFE): echo cancellation, noise suppression, voice activity detection และ MultiNet — ระบบ offline speech commands รู้จำได้ถึง <strong>200 คำสั่ง custom</strong> โดยไม่ต้องใช้ cloud</p>
+        <div class="tag-row">
+          <span class="tag">ESP32-P4</span>
+          <span class="tag">ESP32-S3</span>
+          <span class="tag purple">offline</span>
+          <span class="tag green">200 commands</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">🧠</div>
+        <h3>Edge Impulse Keyword Spotting</h3>
+        <p>Pipeline ยอดนิยมสำหรับ TinyML บน ESP32: ใช้ <strong>MFCC feature block</strong> + neural network classifier ที่ train บน Edge Impulse Studio แล้ว deploy เป็น Arduino library ตรงได้เลย รองรับ XIAO ESP32-S3 ที่มี PDM microphone ในตัว ทำ wake-word detection ได้แบบ standalone</p>
+        <div class="tag-row">
+          <span class="tag">MFCC</span>
+          <span class="tag purple">TinyML</span>
+          <span class="tag orange">Arduino</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">🔉</div>
+        <h3>Audio Front-End (AFE) ของ ESP32-P4</h3>
+        <p>ESP32-P4 มี Audio Front-End ที่แรงที่สุดในตระกูล ESP32: รองรับ <strong>Blind Source Separation (BSS)</strong> แยกเสียงจากหลายไมค์ได้ ทำงานร่วมกับ I2S interface ได้ถึง 8 ช่อง เหมาะสร้าง smart speaker, conference microphone, หรือ noise-cancelling headset แบบ DIY</p>
+        <div class="tag-row">
+          <span class="tag">ESP32-P4</span>
+          <span class="tag purple">BSS</span>
+          <span class="tag green">I2S x8</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">📡</div>
+        <h3>ReSpeaker XVF3800 + XIAO ESP32-S3</h3>
+        <p>Seeed Studio จับคู่ <strong>ReSpeaker XVF3800</strong> กับ XIAO ESP32-S3 สำหรับ far-field voice recognition ระยะไกล คุณภาพ professional XVF3800 มี 4 ไมโครโฟน, beamforming hardware, acoustic echo cancellation ในตัว แล้วส่งเสียงที่สะอาดไปให้ ESP32-S3 ประมวลผล</p>
+        <div class="tag-row">
+          <span class="tag">XIAO</span>
+          <span class="tag purple">beamforming</span>
+          <span class="tag orange">far-field</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-wrap" style="margin-top:1.5rem">
+      <table>
+        <thead>
+          <tr>
+            <th>Framework / Tool</th>
+            <th>ชิปที่รองรับ</th>
+            <th>ประเภท</th>
+            <th>ความแม่นยำ</th>
+            <th>หมายเหตุ</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>ESP-SR / MultiNet</strong></td>
+            <td>ESP32-S3, P4</td>
+            <td>Command Recognition</td>
+            <td class="good">สูง (Espressif)</td>
+            <td>ถึง 200 คำสั่ง custom</td>
+          </tr>
+          <tr>
+            <td><strong>Whistle (Cactus)</strong></td>
+            <td>ESP32-S3</td>
+            <td>Speech-to-Text</td>
+            <td class="ok">78% (clean)</td>
+            <td>ต.ค. 2026, multilingual</td>
+          </tr>
+          <tr>
+            <td><strong>Edge Impulse MFCC</strong></td>
+            <td>ESP32, S3</td>
+            <td>Keyword Spotting</td>
+            <td class="good">สูง (keywords)</td>
+            <td>train เองได้ใน Studio</td>
+          </tr>
+          <tr>
+            <td><strong>DFRobot ESP32-S3</strong></td>
+            <td>ESP32-S3</td>
+            <td>Simple Commands</td>
+            <td class="ok">89% avg</td>
+            <td>ทดสอบ 2024</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ===== SECTION 2: INDUSTRIAL IoT ===== -->
+  <section id="industrial">
+    <div class="section-header" style="border-left-color: var(--accent4)">
+      <h2>🏭 ESP32 Industrial IoT</h2>
+      <span>Modbus · CAN Bus · RS485 · MQTT Gateway — 2026</span>
+    </div>
+
+    <div class="feature-box" style="border-color: rgba(251,146,60,0.3); background: linear-gradient(135deg, rgba(251,146,60,0.06), rgba(167,139,250,0.06));">
+      <h3 style="color: var(--accent4)">🏆 Product Highlight: DFRobot Edge101 (ม.ค. 2026)</h3>
+      <p>Industrial-grade controller ที่ครบที่สุดในตลาด ณ ต้นปี 2026 ผสาน ESP32 กับ <strong>Isolated CAN + Isolated RS485 + Ethernet</strong> ในบอร์ดเดียว เหมาะสำหรับ SCADA integration, Modbus RTU/TCP gateway, และ CAN bus node สำหรับ industrial machinery โดยไม่ต้องต่อ module เพิ่ม</p>
+      <ul>
+        <li>รองรับ DIN rail mounting — ติดตั้งในตู้ control panel ได้ทันที</li>
+        <li>Isolated interface ป้องกัน ground loop และแรงดันกระชาก</li>
+        <li>Wi-Fi + BLE + Ethernet สำหรับ redundant connectivity</li>
+        <li>รองรับ Arduino IDE และ ESP-IDF</li>
+      </ul>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <div class="card-icon">🔌</div>
+        <h3>Waveshare ESP32-S3-RS485-CAN</h3>
+        <p>บอร์ด rail-mountable ราคาประหยัดจาก Waveshare มี RS485 และ CAN onboard รองรับ Arduino development เหมาะเป็น entry-level สำหรับ Modbus RTU/TCP master-slave และ CAN node สำหรับ building automation หรือ machine monitoring</p>
+        <div class="tag-row">
+          <span class="tag orange">RS485</span>
+          <span class="tag orange">CAN</span>
+          <span class="tag">ESP32-S3</span>
+          <span class="tag purple">DIN rail</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">🌐</div>
+        <h3>Modbus RTU/TCP + MQTT Gateway</h3>
+        <p>Pattern ยอดนิยมปี 2026: ESP32 ทำหน้าที่ <strong>protocol bridge</strong> รับข้อมูลจาก sensor/PLC ผ่าน Modbus RTU (RS485) แล้วแปลงและส่งขึ้น cloud ผ่าน MQTT Namnam Gateway board รองรับ auto Wi-Fi/Ethernet switching, watchdog, deep sleep, และ FOTA via FTP</p>
+        <div class="tag-row">
+          <span class="tag orange">Modbus</span>
+          <span class="tag">MQTT</span>
+          <span class="tag green">FOTA</span>
+          <span class="tag purple">bridge</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">⚙️</div>
+        <h3>ESP-IDF freeModbus Component</h3>
+        <p>Espressif built-in Modbus stack ใน ESP-IDF รองรับทั้ง <strong>RTU, ASCII, TCP</strong> mode ทำได้ทั้ง Master และ Slave บน ESP32 / ESP32-S2 ไม่ต้องใช้ third-party library เหมาะสร้าง energy meter, flow meter gateway หรือ PLC interface ราคาต่ำกว่าซื้อ Gateway สำเร็จรูปหลายเท่า</p>
+        <div class="tag-row">
+          <span class="tag orange">RTU</span>
+          <span class="tag orange">TCP</span>
+          <span class="tag green">ESP-IDF</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">🚗</div>
+        <h3>TWAI (CAN) บน ESP32</h3>
+        <p>ESP32 มี TWAI (Two-Wire Automotive Interface) controller ในตัว เข้ากันได้กับ CAN 2.0A/B ต้องการ transceiver chip เพิ่ม (เช่น SN65HVD230) ใช้ได้กับ automotive OBD-II, industrial machine bus, และ robotics CAN network ESP-IDF มี example code ให้พร้อม</p>
+        <div class="tag-row">
+          <span class="tag orange">CAN 2.0</span>
+          <span class="tag purple">TWAI</span>
+          <span class="tag">OBD-II</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SECTION 3: WEARABLE HEALTH ===== -->
+  <section id="wearable">
+    <div class="section-header" style="border-left-color: var(--accent5)">
+      <h2>❤️ ESP32 Wearable Health Monitoring</h2>
+      <span>SpO2 · Heart Rate · Biometric Sensors — 2026</span>
+    </div>
+
+    <div class="feature-box" style="border-color: rgba(244,114,182,0.3); background: linear-gradient(135deg, rgba(244,114,182,0.06), rgba(56,189,248,0.06));">
+      <h3 style="color: var(--accent5)">🌟 ใหม่: EdgeCare ESP32-C6 Metabolic Wearable (ต.ค. 2026)</h3>
+      <p>โปรเจกต์ community บน element14 ชื่อ <strong>EdgeCare</strong> ใช้ ESP32-C6 สร้าง multi-sensor wearable สำหรับ metabolic monitoring โดดเด่นด้วยการวัด <strong>skin impedance (bioimpedance)</strong> เพื่อประเมินองค์ประกอบร่างกาย ใช้ BLE สื่อสาร รวมกับ heart rate + SpO2 + accelerometer ในอุปกรณ์เดียว</p>
+      <ul>
+        <li>ESP32-C6: BLE 5.0 + Thread/Zigbee สำหรับ wearable connectivity</li>
+        <li>Bioimpedance analysis: วัด body fat %, muscle mass, hydration</li>
+        <li>Open-source hardware — เหมาะ research prototype</li>
+      </ul>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <div class="card-icon">💓</div>
+        <h3>MAX30102 — Heart Rate + SpO2</h3>
+        <p>Sensor มาตรฐานที่นิยมที่สุดสำหรับ ESP32 wearable วัด <strong>Heart Rate (BPM)</strong> และ <strong>SpO2 (blood oxygen)</strong> ผ่าน I2C Espressif มี <strong>esp_health component</strong> (v0.1.0) ที่ประมวลผล sensor stream ให้พร้อมใช้ รองรับ static/low-motion ratio-of-ratios SpO2 algorithm</p>
+        <div class="tag-row">
+          <span class="tag pink">Heart Rate</span>
+          <span class="tag pink">SpO2</span>
+          <span class="tag purple">I2C</span>
+          <span class="tag green">esp_health</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">🏥</div>
+        <h3>ESP32-P4 Smart HMI Patient Monitor</h3>
+        <p>Elecrow เผยแพร่ design สำหรับ <strong>patient health monitoring system</strong> บน ESP32-P4 + 7" display แสดงผล ECG waveform, SpO2, temperature, respiratory rate แบบ real-time เหมาะสำหรับ hospital ward หรือ home healthcare device ระดับ prototype</p>
+        <div class="tag-row">
+          <span class="tag">ESP32-P4</span>
+          <span class="tag pink">ECG</span>
+          <span class="tag purple">7" touch</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">🩺</div>
+        <h3>Smart Ward Assistant (ม.ค. 2026)</h3>
+        <p>โปรเจกต์ low-cost patient monitoring ใช้ ESP32 + sensor board แบบ <strong>Wearable Patient Tag</strong> ส่งข้อมูล BLE ไปยัง Raspberry Pi hub กลางในวอร์ด ติดตามตำแหน่งผู้ป่วย + vital signs พร้อมระบบ alert เมื่อค่าผิดปกติ เหมาะโรงพยาบาลชนบทที่งบประมาณจำกัด</p>
+        <div class="tag-row">
+          <span class="tag pink">BLE beacon</span>
+          <span class="tag orange">alert</span>
+          <span class="tag green">low-cost</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">😴</div>
+        <h3>Smart Life Band — Health + Sleep</h3>
+        <p>DIY wearable band บน ESP32 ที่ครอบคลุม: Heart Rate, SpO2, <strong>stress level, sleep state detection</strong> และ physical movement ด้วย IMU sensor Circuit Digest เผยแพร่ design แบบ open source ในต้นปี 2026 ใช้ BLE จับคู่กับ smartphone app</p>
+        <div class="tag-row">
+          <span class="tag pink">sleep tracking</span>
+          <span class="tag purple">stress</span>
+          <span class="tag">IMU</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-wrap" style="margin-top:1.5rem">
+      <table>
+        <thead>
+          <tr>
+            <th>Sensor</th>
+            <th>วัดอะไร</th>
+            <th>Interface</th>
+            <th>ราคา (approx)</th>
+            <th>หมายเหตุ</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>MAX30102</strong></td>
+            <td>HR, SpO2, Temp</td>
+            <td>I2C</td>
+            <td>$2–4</td>
+            <td>นิยมมากที่สุด</td>
+          </tr>
+          <tr>
+            <td><strong>MAX30205</strong></td>
+            <td>Body Temperature</td>
+            <td>I2C</td>
+            <td>$3–5</td>
+            <td>±0.1°C accuracy</td>
+          </tr>
+          <tr>
+            <td><strong>AD8232</strong></td>
+            <td>ECG / Heart monitor</td>
+            <td>Analog</td>
+            <td>$5–8</td>
+            <td>ต้องการ 3 leads</td>
+          </tr>
+          <tr>
+            <td><strong>MPU6050</strong></td>
+            <td>Accel + Gyro</td>
+            <td>I2C</td>
+            <td>$1–2</td>
+            <td>step counter, fall detect</td>
+          </tr>
+          <tr>
+            <td><strong>AD5933</strong></td>
+            <td>Bioimpedance</td>
+            <td>I2C</td>
+            <td>$8–12</td>
+            <td>body composition</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ===== SECTION 4: ENERGY HARVESTING ===== -->
+  <section id="energy">
+    <div class="section-header" style="border-left-color: var(--accent3)">
+      <h2>☀️ ESP32 Energy Harvesting & Solar Power</h2>
+      <span>Solar · Wireless Charging · Zero-Battery IoT — 2026</span>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <div class="card-icon">☀️</div>
+        <h3>Solar Devboard V1 — ESP32-C6 + Solar</h3>
+        <p>บอร์ดที่ออกแบบมาเพื่อ remote sensor โดยเฉพาะ ESP32-C6 พร้อม <strong>solar charging circuit ในตัว</strong> รองรับ solar panel ขนาดเล็กชาร์จแบตเตอรี่ LiPo ด้วย BLE 5.0 + Thread ของ C6 ทำให้ส่งข้อมูลประหยัดพลังงานสูงสุด เหมาะ deploy ในสวน, หลังคา, หรือป่า</p>
+        <div class="tag-row">
+          <span class="tag green">solar</span>
+          <span class="tag">ESP32-C6</span>
+          <span class="tag purple">LiPo</span>
+          <span class="tag orange">remote</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">⚡</div>
+        <h3>Wireless Charging + ESP32 IoT Monitor</h3>
+        <p>โปรเจกต์ hybrid: <strong>solar panel → LiFePO4 battery → Qi 15W wireless charging platform</strong> ESP32 จัดการ load detection, power delivery, และ monitoring ผ่าน INA226 current sensor แสดงผลบน Blynk dashboard ใช้ทั้งชาร์จมือถือและเป็น UPS สำหรับ IoT node</p>
+        <div class="tag-row">
+          <span class="tag green">Qi 15W</span>
+          <span class="tag orange">INA226</span>
+          <span class="tag purple">Blynk</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">🔋</div>
+        <h3>Technion: Wireless Solar Lighting</h3>
+        <p>โปรเจกต์จาก Technion ใช้ <strong>inductive wireless power transfer ผ่านกระจก</strong> (ไม่ต้องเจาะรู!) ควบคุมไฟ LED ผ่าน Wi-Fi ด้วย ESP32 แนวคิดนี้นำไปใช้ติดตั้ง sensor ในห้องปิด greenhouse, ตู้น้ำ, หรือ clean room โดยไม่ต้องลากสายไฟผ่านผนัง</p>
+        <div class="tag-row">
+          <span class="tag green">wireless power</span>
+          <span class="tag purple">through glass</span>
+          <span class="tag">Wi-Fi ctrl</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">🚗</div>
+        <h3>Solar EV Wireless Charging (2025)</h3>
+        <p>งานวิจัยปี 2025 ใช้ ESP32 ควบคุม <strong>inductive charging สำหรับรถยนต์ไฟฟ้า</strong> ที่ใช้พลังงานแสงอาทิตย์ ESP32 จัดการ alignment detection, power transfer control, และ safety monitoring แนวคิด scalable สำหรับ parking lot solar EV charging แบบ DIY</p>
+        <div class="tag-row">
+          <span class="tag green">EV charging</span>
+          <span class="tag orange">inductive</span>
+          <span class="tag purple">research</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-wide" style="margin-top:1.25rem; border-color: rgba(52,211,153,0.3);">
+      <h3>💡 กลยุทธ์ประหยัดพลังงาน ESP32 — ตารางเปรียบเทียบ</h3>
+      <div class="table-wrap" style="margin-top:0.75rem; border:none;">
+        <table>
+          <thead>
+            <tr>
+              <th>Mode</th>
+              <th>ESP32-C6</th>
+              <th>ESP32-S3</th>
+              <th>เหมาะกับ</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Active (Wi-Fi TX)</strong></td>
+              <td>~280 mA</td>
+              <td>~340 mA</td>
+              <td>data burst ครั้งละ 50ms</td>
+            </tr>
+            <tr>
+              <td><strong>Modem Sleep</strong></td>
+              <td>~15 mA</td>
+              <td>~20 mA</td>
+              <td>BLE connected, idle</td>
+            </tr>
+            <tr>
+              <td><strong>Light Sleep</strong></td>
+              <td>~0.8 mA</td>
+              <td>~2 mA</td>
+              <td>wake บน BLE packet</td>
+            </tr>
+            <tr>
+              <td><strong>Deep Sleep</strong></td>
+              <td><span class="good">~5 µA</span></td>
+              <td><span class="good">~8 µA</span></td>
+              <td>sensor poll ทุก 5 นาที</td>
+            </tr>
+            <tr>
+              <td><strong>ULP Coprocessor</strong></td>
+              <td><span class="good">~100 µA</span></td>
+              <td><span class="good">~22 µA</span></td>
+              <td>sensor read ระหว่าง deep sleep</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SECTION 5: PROJECTS ===== -->
+  <section id="projects">
+    <div class="section-header" style="border-left-color: var(--accent2)">
+      <h2>💡 ไอเดียโปรเจกต์ที่น่าสร้าง</h2>
+      <span>ทดลองได้จริง — Audio · Industrial · Wearable · Energy</span>
+    </div>
+
+    <div class="project-grid">
+      <div class="project-card">
+        <div class="p-icon">🎙️</div>
+        <h3>Offline Voice-Controlled Smart Plug</h3>
+        <p>ESP32-S3 + INMP441 microphone + ESP-SR MultiNet คำสั่งเปิด/ปิดปลั๊ก เพิ่มอุณหภูมิ ลดแสง ทำงาน offline 100% ไม่ต้องพึ่ง Alexa/Google</p>
+        <div class="p-meta">ESP32-S3 · ESP-SR · SSR relay</div>
+        <span class="diff diff-mid">ปานกลาง</span>
+      </div>
+
+      <div class="project-card">
+        <div class="p-icon">🏭</div>
+        <h3>Low-Cost Modbus Energy Monitor</h3>
+        <p>ESP32 + RS485 module อ่านค่าจาก energy meter (Modbus RTU) แล้วส่ง MQTT ขึ้น Home Assistant แสดงกราฟการใช้ไฟรายวัน ต้นทุนต่ำกว่า commercial solution 10x</p>
+        <div class="p-meta">ESP32 · RS485 · PZEM-016</div>
+        <span class="diff diff-easy">ง่าย</span>
+      </div>
+
+      <div class="project-card">
+        <div class="p-icon">❤️</div>
+        <h3>Personal Health Dashboard Wearable</h3>
+        <p>XIAO ESP32-C6 + MAX30102 + MPU6050 + e-Paper 1.54" วัด BPM + SpO2 + step count แสดงบนหน้าจอ e-Paper ใส่เป็น bracelet พลังงาน 72+ ชั่วโมงจาก LiPo 150mAh</p>
+        <div class="p-meta">XIAO C6 · MAX30102 · e-Paper</div>
+        <span class="diff diff-mid">ปานกลาง</span>
+      </div>
+
+      <div class="project-card">
+        <div class="p-icon">🌱</div>
+        <h3>Solar-Powered Soil Sensor Node</h3>
+        <p>ESP32-C6 + solar panel 5V/0.5W + TP4056 charger + capacitive soil sensor + DHT22 ส่งข้อมูลผ่าน BLE ทุก 10 นาที ไม่ต้องเปลี่ยนถ่านเลย เหมาะ deploy ในกระถางหรือแปลงผัก</p>
+        <div class="p-meta">ESP32-C6 · solar · BLE</div>
+        <span class="diff diff-easy">ง่าย</span>
+      </div>
+
+      <div class="project-card">
+        <div class="p-icon">🚗</div>
+        <h3>OBD-II Car Data Logger</h3>
+        <p>ESP32 + SN65HVD230 (CAN transceiver) + OBD-II port อ่าน RPM, speed, throttle, coolant temp ส่งขึ้น phone ผ่าน BLE ต้นทุน ~$5 เทียบกับ OBD dongle เชิงพาณิชย์ที่ $30+</p>
+        <div class="p-meta">ESP32 · TWAI · CAN 2.0</div>
+        <span class="diff diff-hard">ท้าทาย</span>
+      </div>
+
+      <div class="project-card">
+        <div class="p-icon">🎵</div>
+        <h3>AI Baby Monitor with Cry Detection</h3>
+        <p>ESP32-S3 + I2S microphone + Edge Impulse cry classifier แยกแยะเสียงร้องไห้ vs เสียงรบกวนอื่น ส่ง push notification ผ่าน MQTT เมื่อทารกร้อง ทำงาน offline ไม่มีค่าบริการ</p>
+        <div class="p-meta">ESP32-S3 · Edge Impulse · MQTT</div>
+        <span class="diff diff-mid">ปานกลาง</span>
+      </div>
+
+      <div class="project-card">
+        <div class="p-icon">🏥</div>
+        <h3>Low-Cost Patient Vital Signs Tag</h3>
+        <p>ESP32-C6 wearable tag ส่ง BLE beacon พร้อม HR + SpO2 ทุก 30 วินาที Raspberry Pi hub รับข้อมูลจาก patient หลายคนพร้อมกัน alert เมื่อ SpO2 < 95%</p>
+        <div class="p-meta">ESP32-C6 · MAX30102 · BLE</div>
+        <span class="diff diff-mid">ปานกลาง</span>
+      </div>
+
+      <div class="project-card">
+        <div class="p-icon">🔊</div>
+        <h3>Smart Intercom with Keyword Wake</h3>
+        <p>ESP32-S3 + I2S speaker + PDM mic ใช้ ESP-SR wake word "Hey House" แล้วรับคำสั่งเสิดเสียงเปิดประตู ล็อค หรือโทรหาคนในบ้าน ทำงาน offline ตลอด</p>
+        <div class="p-meta">ESP32-S3 · ESP-SR · I2S</div>
+        <span class="diff diff-hard">ท้าทาย</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SECTION 6: CODE ===== -->
+  <section id="code">
+    <div class="section-header" style="border-left-color: var(--accent3)">
+      <h2>⌨️ Code Snippets</h2>
+      <span>ESP-SR Wake Word · Modbus RTU · MAX30102 SpO2</span>
+    </div>
+
+    <div class="card-wide">
+      <h3>🎙️ ESP-SR: Wake Word Detection บน ESP32-S3 (ESP-IDF)</h3>
+      <div class="code-block"><pre><span class="c">// ESP-SR Wake Word Detection — ESP32-S3
+// ต้องติดตั้ง esp-sr component: idf_component_manager</span>
+<span class="k">#include</span> <span class="s">"esp_wn_iface.h"</span>
+<span class="k">#include</span> <span class="s">"esp_wn_models.h"</span>
+<span class="k">#include</span> <span class="s">"esp_afe_sr_models.h"</span>
+
+<span class="k">static</span> <span class="n">esp_afe_sr_data_t</span> *<span class="v">afe_data</span> = <span class="k">NULL</span>;
+
+<span class="k">void</span> <span class="f">audio_task</span>(<span class="k">void</span> *arg) {
+    <span class="n">esp_afe_sr_iface_t</span> *<span class="v">afe_handle</span> = &<span class="n">ESP_AFE_SR_HANDLE</span>;
+
+    <span class="c">// config: 1 mic channel, wake word + command</span>
+    <span class="n">afe_config_t</span> <span class="v">cfg</span> = <span class="n">AFE_CONFIG_DEFAULT</span>();
+    <span class="v">cfg</span>.<span class="n">wakenet_init</span>  = <span class="k">true</span>;
+    <span class="v">cfg</span>.<span class="n">aec_init</span>     = <span class="k">false</span>;
+    <span class="v">afe_data</span> = <span class="f">afe_handle</span>-><span class="f">create</span>(&<span class="v">cfg</span>);
+
+    <span class="k">int</span> <span class="v">chunksize</span> = <span class="f">afe_handle</span>-><span class="f">get_feed_chunksize</span>(<span class="v">afe_data</span>);
+    <span class="k">int16_t</span> *<span class="v">buf</span> = <span class="f">malloc</span>(<span class="v">chunksize</span> * <span class="k">sizeof</span>(<span class="k">int16_t</span>));
+
+    <span class="k">while</span> (<span class="k">true</span>) {
+        <span class="c">// อ่านเสียงจาก I2S microphone</span>
+        <span class="f">i2s_read</span>(<span class="n">I2S_NUM_0</span>, <span class="v">buf</span>, <span class="v">chunksize</span> * 2, &<span class="v">bytes_read</span>, <span class="n">portMAX_DELAY</span>);
+        <span class="f">afe_handle</span>-><span class="f">feed</span>(<span class="v">afe_data</span>, <span class="v">buf</span>);
+
+        <span class="n">afe_fetch_result_t</span> *<span class="v">res</span> = <span class="f">afe_handle</span>-><span class="f">fetch</span>(<span class="v">afe_data</span>);
+        <span class="k">if</span> (<span class="v">res</span> && <span class="v">res</span>-><span class="n">wakeup_state</span> == <span class="n">WAKENET_DETECTED</span>) {
+            <span class="f">printf</span>(<span class="s">"🎙️ Wake word detected! Listening for command...\n"</span>);
+            <span class="c">// ส่ง event ไปที่ command recognition task</span>
+        }
+    }
+}</pre>
+      </div>
+    </div>
+
+    <div class="card-wide">
+      <h3>🔌 Modbus RTU Master — อ่านค่า Energy Meter (Arduino)</h3>
+      <div class="code-block"><pre><span class="c">// ESP32 Modbus RTU Master
+// ติดตั้ง: ModbusMaster library (Doc Walker)</span>
+<span class="k">#include</span> <span class="s">&lt;ModbusMaster.h&gt;</span>
+
+<span class="n">ModbusMaster</span> <span class="v">node</span>;
+<span class="k">#define</span> <span class="n">MAX485_DE_RE</span>  <span class="v">4</span>   <span class="c">// GPIO4 ควบคุม RS485 direction</span>
+
+<span class="k">void</span> <span class="f">preTransmission</span>()  { <span class="f">digitalWrite</span>(<span class="n">MAX485_DE_RE</span>, <span class="n">HIGH</span>); }
+<span class="k">void</span> <span class="f">postTransmission</span>() { <span class="f">digitalWrite</span>(<span class="n">MAX485_DE_RE</span>, <span class="n">LOW</span>);  }
+
+<span class="k">void</span> <span class="f">setup</span>() {
+    <span class="f">Serial</span>.<span class="f">begin</span>(<span class="v">115200</span>);
+    <span class="n">Serial2</span>.<span class="f">begin</span>(<span class="v">9600</span>, <span class="n">SERIAL_8N1</span>, <span class="v">16</span>, <span class="v">17</span>); <span class="c">// RX=16, TX=17</span>
+    <span class="f">pinMode</span>(<span class="n">MAX485_DE_RE</span>, <span class="n">OUTPUT</span>);
+
+    <span class="v">node</span>.<span class="f">begin</span>(<span class="v">1</span>, <span class="n">Serial2</span>); <span class="c">// Slave ID = 1</span>
+    <span class="v">node</span>.<span class="f">preTransmission</span>(<span class="f">preTransmission</span>);
+    <span class="v">node</span>.<span class="f">postTransmission</span>(<span class="f">postTransmission</span>);
+}
+
+<span class="k">void</span> <span class="f">loop</span>() {
+    <span class="k">uint8_t</span> <span class="v">result</span> = <span class="v">node</span>.<span class="f">readInputRegisters</span>(<span class="v">0x0000</span>, <span class="v">6</span>);
+    <span class="k">if</span> (<span class="v">result</span> == <span class="n">node</span>.<span class="n">ku8MBSuccess</span>) {
+        <span class="k">float</span> <span class="v">voltage</span> = <span class="v">node</span>.<span class="f">getResponseBuffer</span>(<span class="v">0x00</span>) / <span class="v">10.0f</span>;
+        <span class="k">float</span> <span class="v">current</span> = <span class="v">node</span>.<span class="f">getResponseBuffer</span>(<span class="v">0x01</span>) / <span class="v">1000.0f</span>;
+        <span class="k">float</span> <span class="v">power</span>   = <span class="v">node</span>.<span class="f">getResponseBuffer</span>(<span class="v">0x03</span>) / <span class="v">10.0f</span>;
+        <span class="f">Serial</span>.<span class="f">printf</span>(<span class="s">"V=%.1fV  I=%.3fA  P=%.1fW\n"</span>, <span class="v">voltage</span>, <span class="v">current</span>, <span class="v">power</span>);
+    }
+    <span class="f">delay</span>(<span class="v">1000</span>);
+}</pre>
+      </div>
+    </div>
+
+    <div class="card-wide">
+      <h3>💓 MAX30102: อ่าน Heart Rate + SpO2 (Arduino)</h3>
+      <div class="code-block"><pre><span class="c">// MAX30102 Heart Rate & SpO2 — Arduino IDE
+// ติดตั้ง: SparkFun MAX3010x Pulse and Proximity Sensor Library</span>
+<span class="k">#include</span> <span class="s">&lt;Wire.h&gt;</span>
+<span class="k">#include</span> <span class="s">"MAX30105.h"</span>
+<span class="k">#include</span> <span class="s">"heartRate.h"</span>
+<span class="k">#include</span> <span class="s">"spo2_algorithm.h"</span>
+
+<span class="n">MAX30105</span> <span class="v">particleSensor</span>;
+<span class="k">uint32_t</span> <span class="v">irBuffer</span>[<span class="v">100</span>], <span class="v">redBuffer</span>[<span class="v">100</span>];
+<span class="k">int32_t</span> <span class="v">spo2</span>, <span class="v">heartRate</span>;
+<span class="k">int8_t</span>  <span class="v">validSPO2</span>, <span class="v">validHR</span>;
+
+<span class="k">void</span> <span class="f">setup</span>() {
+    <span class="f">Serial</span>.<span class="f">begin</span>(<span class="v">115200</span>);
+    <span class="k">if</span> (!<span class="v">particleSensor</span>.<span class="f">begin</span>(<span class="n">Wire</span>, <span class="n">I2C_SPEED_FAST</span>)) {
+        <span class="f">Serial</span>.<span class="f">println</span>(<span class="s">"MAX30102 not found!"</span>); <span class="k">while</span>(<span class="v">1</span>);
+    }
+    <span class="v">particleSensor</span>.<span class="f">setup</span>(); <span class="c">// default: LED power, 400 Hz</span>
+    <span class="v">particleSensor</span>.<span class="f">setPulseAmplitudeRed</span>(<span class="v">0x0A</span>);
+    <span class="v">particleSensor</span>.<span class="f">setPulseAmplitudeIR</span>(<span class="v">0x0A</span>);
+}
+
+<span class="k">void</span> <span class="f">loop</span>() {
+    <span class="c">// เก็บ sample 100 ครั้งก่อนคำนวณ</span>
+    <span class="k">for</span> (<span class="k">byte</span> <span class="v">i</span>=0; <span class="v">i</span>&lt;<span class="v">100</span>; <span class="v">i</span>++) {
+        <span class="k">while</span> (!<span class="v">particleSensor</span>.<span class="f">available</span>()) <span class="v">particleSensor</span>.<span class="f">check</span>();
+        <span class="v">redBuffer</span>[<span class="v">i</span>] = <span class="v">particleSensor</span>.<span class="f">getRed</span>();
+        <span class="v">irBuffer</span>[<span class="v">i</span>]  = <span class="v">particleSensor</span>.<span class="f">getIR</span>();
+        <span class="v">particleSensor</span>.<span class="f">nextSample</span>();
+    }
+    <span class="f">maxim_heart_rate_and_oxygen_saturation</span>(
+        <span class="v">irBuffer</span>, <span class="v">100</span>, <span class="v">redBuffer</span>,
+        &<span class="v">spo2</span>, &<span class="v">validSPO2</span>, &<span class="v">heartRate</span>, &<span class="v">validHR</span>
+    );
+    <span class="k">if</span> (<span class="v">validHR</span> && <span class="v">validSPO2</span>)
+        <span class="f">Serial</span>.<span class="f">printf</span>(<span class="s">"HR=%d BPM  SpO2=%d%%\n"</span>, <span class="v">heartRate</span>, <span class="v">spo2</span>);
+}</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SECTION 7: RESOURCES ===== -->
+  <section id="resources">
+    <div class="section-header" style="border-left-color: var(--text2)">
+      <h2>📚 แหล่งข้อมูลและ Library</h2>
+      <span>อ้างอิงจากแหล่งจริง</span>
+    </div>
+
+    <div class="resource-list">
+      <div class="resource-item">
+        <span class="r-cat">Framework</span>
+        <span class="r-name">ESP-SR (Espressif)</span>
+        <span class="r-desc">Wake word, speech commands, audio frontend สำหรับ ESP32-S3 / P4</span>
+        <a href="https://docs.espressif.com/projects/esp-sr/" target="_blank" rel="noopener">docs.espressif.com/projects/esp-sr →</a>
+      </div>
+
+      <div class="resource-item">
+        <span class="r-cat">TinyML Platform</span>
+        <span class="r-name">Edge Impulse Studio</span>
+        <span class="r-desc">Train keyword spotting model บน browser แล้ว export เป็น Arduino library ได้เลย</span>
+        <a href="https://www.hackster.io/CircuitDigest/offline-esp32-voice-recognition-with-edge-impulse-fc93c9" target="_blank" rel="noopener">Hackster.io Tutorial →</a>
+      </div>
+
+      <div class="resource-item">
+        <span class="r-cat">Industrial Board</span>
+        <span class="r-name">DFRobot Edge101</span>
+        <span class="r-desc">ESP32 industrial controller: Isolated CAN + RS485 + Ethernet</span>
+        <a href="https://www.dfrobot.com/product-2934.html" target="_blank" rel="noopener">DFRobot Product Page →</a>
+      </div>
+
+      <div class="resource-item">
+        <span class="r-cat">Industrial Board</span>
+        <span class="r-name">Waveshare ESP32-S3-RS485-CAN</span>
+        <span class="r-desc">Rail-mountable board พร้อม RS485 + CAN สำหรับ Arduino</span>
+        <a href="https://www.waveshare.com/wiki/ESP32-S3-RS485-CAN" target="_blank" rel="noopener">Waveshare Wiki →</a>
+      </div>
+
+      <div class="resource-item">
+        <span class="r-cat">Library</span>
+        <span class="r-name">ModbusMaster (Doc Walker)</span>
+        <span class="r-desc">Arduino Modbus RTU master library — ง่าย ใช้งานได้ทันที</span>
+        <a href="https://www.hackster.io/omar-pelo/esp32-industrial-modbus-to-mqtt-edge-gateway-a45cf6" target="_blank" rel="noopener">ESP32 Modbus MQTT Project →</a>
+      </div>
+
+      <div class="resource-item">
+        <span class="r-cat">Component</span>
+        <span class="r-name">esp_health (Espressif)</span>
+        <span class="r-desc">Heart rate + SpO2 algorithm component ใน ESP-IDF component registry</span>
+        <a href="https://components.espressif.com/components/espressif/esp_health" target="_blank" rel="noopener">IDF Component Registry →</a>
+      </div>
+
+      <div class="resource-item">
+        <span class="r-cat">Sensor Library</span>
+        <span class="r-name">SparkFun MAX3010x Library</span>
+        <span class="r-desc">Heart rate + SpO2 ด้วย MAX30102/MAX30105 บน Arduino</span>
+        <a href="https://randomnerdtutorials.com/esp32-max30102-oximeter-heart-rate-sensor/" target="_blank" rel="noopener">Random Nerd Tutorials →</a>
+      </div>
+
+      <div class="resource-item">
+        <span class="r-cat">Project</span>
+        <span class="r-name">ESP32 Modbus MQTT Gateway</span>
+        <span class="r-desc">Industrial Modbus-to-MQTT edge gateway โค้ด open source</span>
+        <a href="https://www.cnx-software.com/2025/08/19/esp32-modbus-gateway-handles-rtu-tcp-ip-and-mqtt-for-industrial-iot/" target="_blank" rel="noopener">CNX-Software News →</a>
+      </div>
+
+      <div class="resource-item">
+        <span class="r-cat">Energy</span>
+        <span class="r-name">Solar Devboard V1 (ESP32-C6)</span>
+        <span class="r-desc">ESP32-C6 board พร้อม solar charging สำหรับ remote sensor node</span>
+        <a href="https://www.hackster.io/news/the-solar-devboard-v1-keeps-remote-sensors-alive-59a4bf33b8d1" target="_blank" rel="noopener">Hackster.io News →</a>
+      </div>
+
+      <div class="resource-item">
+        <span class="r-cat">Wearable</span>
+        <span class="r-name">EdgeCare ESP32-C6 (ต.ค. 2026)</span>
+        <span class="r-desc">Multi-sensor metabolic wearable ด้วย bioimpedance + BLE</span>
+        <a href="https://community.element14.com/challenges-projects/design-challenges/smart-home-healthcare-challenge/b/projects/posts/edgecare---a-multi-sensor-wearable-platform-for-metabolic-monitoring" target="_blank" rel="noopener">element14 Community →</a>
+      </div>
+
+      <div class="resource-item">
+        <span class="r-cat">Tutorial</span>
+        <span class="r-name">Offline Voice Assistant (Oct 2026)</span>
+        <span class="r-desc">Build offline speech-to-text ด้วย Whistle model บน ESP32-S3</span>
+        <a href="https://betterstack.com/community/guides/ai/offline-voice-assistant/" target="_blank" rel="noopener">BetterStack Guide →</a>
+      </div>
+
+      <div class="resource-item">
+        <span class="r-cat">Forum</span>
+        <span class="r-name">r/esp32 — Reddit</span>
+        <span class="r-desc">Community โปรเจกต์ใหม่ทุกวัน — industrial, audio, wearable</span>
+        <a href="https://www.reddit.com/r/esp32/" target="_blank" rel="noopener">reddit.com/r/esp32 →</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <strong>ESP32 & Sensor Innovations Daily</strong><br>
+  สร้างเมื่อ: 11 ธันวาคม 2569 · อัปเดตอัตโนมัติโดย AI Researcher<br>
+  แหล่งข้อมูล: Espressif Docs · Hackster.io · CNX-Software · element14 · BetterStack · DFRobot · Waveshare<br>
+  <span style="color:#475569; font-size:0.78rem;">เนื้อหาเพื่อการเรียนรู้และวิจัย — ตรวจสอบความถูกต้องก่อนนำไปใช้งานจริง</span>
+</footer>
+
+</body>
+</html>
