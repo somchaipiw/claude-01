@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESP32 &amp; Sensor Innovations - 12 ธันวาคม 2569</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,300;0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f172a;
+    --bg2: #1e293b;
+    --bg3: #0f2040;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --accent1: #38bdf8;
+    --accent2: #34d399;
+    --accent3: #f472b6;
+    --accent4: #fb923c;
+    --accent5: #a78bfa;
+    --accent6: #facc15;
+    --card: #1e293b;
+    --border: #334155;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Sarabun', sans-serif; background: var(--bg); color: var(--text); line-height: 1.8; font-size: 16px; }
+  a { color: var(--accent1); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* ===== HEADER ===== */
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 50%, #0f172a 100%);
+    border-bottom: 2px solid var(--accent1);
+    padding: 2.5rem 1.5rem 2rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 30% 50%, rgba(56,189,248,0.08) 0%, transparent 70%),
+                radial-gradient(ellipse at 70% 50%, rgba(167,139,250,0.07) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .header-badge {
+    display: inline-block;
+    background: rgba(56,189,248,0.15);
+    border: 1px solid var(--accent1);
+    color: var(--accent1);
+    font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em;
+    padding: 0.25rem 0.9rem; border-radius: 999px; margin-bottom: 1rem;
+  }
+  header h1 { font-size: clamp(1.5rem, 4vw, 2.4rem); font-weight: 700; color: #fff; margin-bottom: 0.4rem; }
+  header .subtitle { color: var(--muted); font-size: 0.95rem; }
+  .header-stats {
+    display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap;
+    margin-top: 1.5rem;
+  }
+  .stat-item { text-align: center; }
+  .stat-num { font-size: 1.6rem; font-weight: 700; color: var(--accent1); display: block; }
+  .stat-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+
+  /* ===== LAYOUT ===== */
+  main { max-width: 1100px; margin: 0 auto; padding: 2.5rem 1.2rem 4rem; }
+
+  /* ===== SECTION ===== */
+  section { margin-bottom: 4rem; }
+  .section-header {
+    display: flex; align-items: flex-start; gap: 1rem;
+    padding-bottom: 0.75rem; margin-bottom: 1.75rem;
+    border-bottom: 2px solid var(--border);
+  }
+  .section-icon {
+    font-size: 1.8rem; line-height: 1;
+    min-width: 2.2rem; text-align: center;
+  }
+  .section-header h2 { font-size: 1.3rem; font-weight: 700; color: #fff; }
+  .section-header p { font-size: 0.85rem; color: var(--muted); margin-top: 0.2rem; }
+
+  /* ===== CARDS ===== */
+  .card-grid { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 1.4rem;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .card:hover { transform: translateY(-2px); }
+  .card-accent1 { border-left: 4px solid var(--accent1); }
+  .card-accent2 { border-left: 4px solid var(--accent2); }
+  .card-accent3 { border-left: 4px solid var(--accent3); }
+  .card-accent4 { border-left: 4px solid var(--accent4); }
+  .card-accent5 { border-left: 4px solid var(--accent5); }
+  .card-accent6 { border-left: 4px solid var(--accent6); }
+
+  .card-tag {
+    display: inline-block; font-size: 0.7rem; font-weight: 700;
+    padding: 0.2rem 0.6rem; border-radius: 999px; margin-bottom: 0.6rem;
+    text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .tag-new { background: rgba(52,211,153,0.15); color: var(--accent2); }
+  .tag-hot { background: rgba(251,146,60,0.15); color: var(--accent4); }
+  .tag-tip { background: rgba(56,189,248,0.15); color: var(--accent1); }
+  .tag-ai  { background: rgba(167,139,250,0.15); color: var(--accent5); }
+  .tag-hw  { background: rgba(244,114,182,0.15); color: var(--accent3); }
+  .tag-eco { background: rgba(250,204,21,0.15); color: var(--accent6); }
+
+  .card h3 { font-size: 1rem; font-weight: 700; color: #fff; margin-bottom: 0.5rem; }
+  .card p  { font-size: 0.9rem; color: var(--muted); line-height: 1.7; }
+  .card ul { font-size: 0.88rem; color: var(--muted); padding-left: 1.2rem; margin-top: 0.5rem; }
+  .card li { margin-bottom: 0.3rem; }
+  .chip {
+    display: inline-block; font-size: 0.72rem; font-weight: 600;
+    background: rgba(255,255,255,0.07); border: 1px solid var(--border);
+    color: var(--text); padding: 0.15rem 0.5rem; border-radius: 4px;
+    margin: 0.15rem 0.1rem;
+  }
+
+  /* ===== HIGHLIGHT CARD ===== */
+  .highlight {
+    background: linear-gradient(135deg, #1e3a5f 0%, #1e293b 100%);
+    border: 1px solid rgba(56,189,248,0.3);
+    border-radius: 14px; padding: 1.6rem; margin-bottom: 1.5rem;
+  }
+  .highlight h3 { font-size: 1.15rem; font-weight: 700; color: #fff; margin-bottom: 0.5rem; }
+  .highlight p  { font-size: 0.92rem; color: #cbd5e1; }
+  .highlight-label {
+    display: inline-block; font-size: 0.72rem; font-weight: 700;
+    padding: 0.2rem 0.7rem; border-radius: 999px; margin-bottom: 0.7rem;
+    background: rgba(56,189,248,0.2); color: var(--accent1);
+    border: 1px solid rgba(56,189,248,0.4); letter-spacing: 0.05em;
+  }
+
+  /* ===== SPEC TABLE ===== */
+  .spec-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin-top: 0.75rem; }
+  .spec-table th {
+    background: rgba(255,255,255,0.05); color: var(--accent1);
+    padding: 0.5rem 0.8rem; text-align: left; font-weight: 700;
+    border-bottom: 1px solid var(--border);
+  }
+  .spec-table td { padding: 0.45rem 0.8rem; border-bottom: 1px solid rgba(51,65,85,0.5); color: var(--muted); }
+  .spec-table tr:last-child td { border-bottom: none; }
+  .spec-table td:first-child { color: var(--text); font-weight: 600; }
+
+  /* ===== CODE BLOCK ===== */
+  .code-block {
+    background: #0d1117; border: 1px solid #30363d; border-radius: 10px;
+    padding: 1.2rem 1.4rem; overflow-x: auto; margin: 0.9rem 0;
+  }
+  .code-block pre { font-family: 'Courier New', monospace; font-size: 0.82rem; line-height: 1.65; color: #e6edf3; white-space: pre; }
+  .c-comment { color: #8b949e; }
+  .c-keyword { color: #ff7b72; }
+  .c-string  { color: #a5d6ff; }
+  .c-number  { color: #79c0ff; }
+  .c-func    { color: #d2a8ff; }
+  .c-type    { color: #ffa657; }
+
+  /* ===== STEPS ===== */
+  .steps { counter-reset: step; }
+  .step {
+    display: flex; gap: 1rem; align-items: flex-start;
+    padding: 0.9rem 0; border-bottom: 1px solid rgba(51,65,85,0.4);
+  }
+  .step:last-child { border-bottom: none; }
+  .step-num {
+    counter-increment: step;
+    min-width: 2rem; height: 2rem;
+    background: var(--accent1); color: #0f172a;
+    border-radius: 50%; font-weight: 800; font-size: 0.9rem;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .step-num::before { content: counter(step); }
+  .step-content h4 { font-size: 0.95rem; font-weight: 700; color: #fff; margin-bottom: 0.2rem; }
+  .step-content p  { font-size: 0.88rem; color: var(--muted); }
+
+  /* ===== RESOURCES ===== */
+  .resource-list { display: grid; gap: 0.75rem; }
+  .resource-item {
+    display: flex; align-items: flex-start; gap: 0.8rem;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 0.9rem 1.1rem;
+    transition: border-color 0.2s;
+  }
+  .resource-item:hover { border-color: var(--accent1); }
+  .res-icon { font-size: 1.3rem; min-width: 1.6rem; }
+  .resource-item h4 { font-size: 0.92rem; font-weight: 700; color: var(--accent1); }
+  .resource-item p  { font-size: 0.83rem; color: var(--muted); margin-top: 0.15rem; }
+
+  /* ===== FOOTER ===== */
+  footer {
+    background: var(--bg2); border-top: 1px solid var(--border);
+    padding: 2rem 1.5rem; text-align: center; color: var(--muted); font-size: 0.85rem;
+  }
+  footer strong { color: var(--text); }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 600px) {
+    .header-stats { gap: 1.2rem; }
+    .card-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-badge">12 ธันวาคม 2569 · ESP32 Daily Research</div>
+  <h1>ESP32 &amp; Sensor Innovations</h1>
+  <p class="subtitle">Thread/Matter/Zigbee · Machine Vision AI · Smart Agriculture Sensors</p>
+  <div class="header-stats">
+    <div class="stat-item"><span class="stat-num">3</span><span class="stat-label">หมวดหลัก</span></div>
+    <div class="stat-item"><span class="stat-num">12</span><span class="stat-label">ไอเดียโปรเจกต์</span></div>
+    <div class="stat-item"><span class="stat-num">5</span><span class="stat-label">Code Snippets</span></div>
+    <div class="stat-item"><span class="stat-num">8</span><span class="stat-label">แหล่งอ้างอิง</span></div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ===================== SECTION 1: THREAD / MATTER / ZIGBEE ===================== -->
+  <section id="thread-matter">
+    <div class="section-header">
+      <div class="section-icon">🕸️</div>
+      <div>
+        <h2>Thread, Matter &amp; Zigbee กับ ESP32-H2 / C6</h2>
+        <p>โปรโตคอล Mesh Network ยุคใหม่สำหรับ Smart Home และ Industrial IoT</p>
+      </div>
+    </div>
+
+    <div class="highlight">
+      <div class="highlight-label">🌟 ไฮไลต์ 2026</div>
+      <h3>ESP32-H2: ชิปเฉพาะทางสำหรับ IEEE 802.15.4 Mesh Network</h3>
+      <p>ESP32-H2 เป็น RISC-V single-core 96 MHz ที่ไม่มี Wi-Fi แต่รองรับ <strong>Thread, Zigbee และ Bluetooth LE 5.3</strong> ในชิปเดียว ถูกออกแบบมาสำหรับ battery-powered sensor nodes โดยเฉพาะ ทำงานร่วมกับ esp-matter SDK ซึ่งรองรับ Matter device type กว่า 30 แบบ และ esp-zigbee-sdk ที่ให้ ESP32-H2 ทำหน้าที่เป็น Coordinator, Router หรือ End Device ได้</p>
+    </div>
+
+    <div class="card-grid">
+      <div class="card card-accent1">
+        <span class="card-tag tag-new">NEW 2026</span>
+        <h3>ESP32-H21: ทายาทรุ่นถัดไป</h3>
+        <p>มีรายงานว่า Espressif กำลังพัฒนา <strong>ESP32-H21</strong> ที่เพิ่ม integrated DC-DC converter เพื่อเพิ่มประสิทธิภาพพลังงาน เหมาะสำหรับ battery sensor ที่ต้องการอายุการใช้งาน 5–10 ปี</p>
+        <ul>
+          <li>DC-DC buck converter ในตัว</li>
+          <li>Deep sleep ต่ำกว่า ESP32-H2 เดิม</li>
+          <li>เป้าหมาย: door sensor, smart button, occupancy detector</li>
+        </ul>
+      </div>
+      <div class="card card-accent2">
+        <span class="card-tag tag-hot">POPULAR</span>
+        <h3>Thread Border Router + Zigbee Gateway</h3>
+        <p>Espressif แนะนำ reference design ที่ใช้ <strong>ESP32-S3 + ESP32-H2</strong> คู่กัน โดย H2 ทำหน้าที่เป็น radio co-processor สำหรับ 802.15.4 ในขณะที่ S3 จัดการ Wi-Fi และ IP routing</p>
+        <ul>
+          <li>ESP32-S3: Wi-Fi gateway, MQTT broker</li>
+          <li>ESP32-H2: Thread/Zigbee radio co-processor</li>
+          <li>M5Stack มี stackable H2 gateway module</li>
+        </ul>
+      </div>
+      <div class="card card-accent3">
+        <span class="card-tag tag-tip">GUIDE</span>
+        <h3>Matter vs Thread vs Zigbee เลือกอะไร?</h3>
+        <p>สรุปความแตกต่างที่ developer ควรรู้ก่อนเลือก protocol:</p>
+        <table class="spec-table" style="margin-top:0.6rem">
+          <tr><th>Protocol</th><th>Layer</th><th>ชิปที่รองรับ</th></tr>
+          <tr><td>Matter</td><td>Application</td><td>C6, H2, S3, C3</td></tr>
+          <tr><td>Thread</td><td>Network/Transport</td><td>H2, C6</td></tr>
+          <tr><td>Zigbee</td><td>Network</td><td>H2, C6</td></tr>
+          <tr><td>Wi-Fi</td><td>Physical</td><td>ส่วนใหญ่</td></tr>
+        </table>
+      </div>
+      <div class="card card-accent4">
+        <span class="card-tag tag-hw">HARDWARE</span>
+        <h3>ESP32-C6 vs ESP32-H2: เลือกอันไหน?</h3>
+        <p>ทั้งสองรองรับ Zigbee/Thread แต่ต่างกันตรงที่:</p>
+        <ul>
+          <li><strong>C6:</strong> มี Wi-Fi 6 + BLE 5 + 802.15.4 — เหมาะงานที่ต้องการ Wi-Fi ด้วย</li>
+          <li><strong>H2:</strong> ไม่มี Wi-Fi — ประหยัดพลังงานกว่า เหมาะ battery node</li>
+          <li><strong>C6</strong> ดีกว่าถ้าต้องการ standalone device ที่ต่อ internet ได้</li>
+          <li><strong>H2</strong> ดีกว่าถ้าต้องการ mesh endpoint อายุยาวนาน</li>
+        </ul>
+      </div>
+      <div class="card card-accent5">
+        <span class="card-tag tag-ai">PROJECT</span>
+        <h3>Smart Home Matter Network ด้วย ESP32</h3>
+        <p>ไอเดียโปรเจกต์: สร้าง Matter smart home sensor network ประกอบด้วย:</p>
+        <ul>
+          <li>ESP32-H2 + ตัวตรวจจับประตู/หน้าต่าง (Reed switch)</li>
+          <li>ESP32-H2 + PIR motion sensor ในแต่ละห้อง</li>
+          <li>ESP32-C6 + DHT22 สำหรับ climate sensor ที่ต้องการ Wi-Fi fallback</li>
+          <li>ESP32-S3 ทำ Thread Border Router เชื่อม Apple Home / Google Home</li>
+        </ul>
+      </div>
+      <div class="card card-accent6">
+        <span class="card-tag tag-eco">ESPHome</span>
+        <h3>ESP32-H2 กับ ESPHome 2026</h3>
+        <p>ESPHome รองรับ ESP32-H2 สำหรับ Zigbee coordinator/router ทำให้การ integrate กับ Home Assistant ง่ายขึ้นมาก สำหรับ battery node ให้ใช้ <strong>deep sleep + Thread mesh</strong> เพื่ออายุถ่านนานหลายปี</p>
+        <div style="margin-top:0.5rem">
+          <span class="chip">ESPHome</span>
+          <span class="chip">Home Assistant</span>
+          <span class="chip">Zigbee2MQTT</span>
+          <span class="chip">ZHA</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="code-block">
+      <pre><span class="c-comment">// ESP32-H2: Zigbee End Device — Door/Window Sensor
+// esp-zigbee-sdk + deep sleep สำหรับ battery node</span>
+
+<span class="c-preprocessor">#include "esp_zigbee_core.h"
+#include "esp_sleep.h"</span>
+
+<span class="c-preprocessor">#define REED_SWITCH_PIN  GPIO_NUM_4
+#define SLEEP_DURATION_S 3600   </span><span class="c-comment">// ตื่นทุก 1 ชั่วโมง หรือเมื่อประตูเปิด</span>
+
+<span class="c-type">void</span> <span class="c-func">app_main</span>(<span class="c-type">void</span>) {
+    <span class="c-comment">// ตั้งค่า wake-up source: GPIO (door open) + timer</span>
+    <span class="c-func">esp_sleep_enable_gpio_wakeup</span>();
+    <span class="c-func">gpio_wakeup_enable</span>(REED_SWITCH_PIN, GPIO_INTR_LOW_LEVEL);
+    <span class="c-func">esp_sleep_enable_timer_wakeup</span>(SLEEP_DURATION_S * 1000000ULL);
+
+    <span class="c-comment">// อ่านสถานะ door</span>
+    <span class="c-type">bool</span> door_open = !<span class="c-func">gpio_get_level</span>(REED_SWITCH_PIN);
+
+    <span class="c-comment">// ส่งข้อมูลผ่าน Zigbee Cluster (IAS Zone)</span>
+    <span class="c-func">esp_zb_ias_zone_status_update</span>(door_open ?
+        ESP_ZB_ZCL_IAS_ZONE_STATUS_ALARM1 : <span class="c-number">0</span>);
+
+    <span class="c-comment">// กลับเข้า deep sleep ทันที (ประหยัดพลังงานสูงสุด)</span>
+    <span class="c-func">esp_light_sleep_start</span>();
+}</pre>
+    </div>
+  </section>
+
+  <!-- ===================== SECTION 2: ESP32-P4 MACHINE VISION ===================== -->
+  <section id="vision">
+    <div class="section-header">
+      <div class="section-icon">👁️</div>
+      <div>
+        <h2>ESP32-P4 Machine Vision &amp; AI Camera</h2>
+        <p>ESP-VISION Framework, Matter Camera 1.5 และ Edge AI Inference</p>
+      </div>
+    </div>
+
+    <div class="highlight" style="background: linear-gradient(135deg, #1a1040 0%, #1e293b 100%); border-color: rgba(167,139,250,0.3);">
+      <div class="highlight-label" style="background: rgba(167,139,250,0.2); color: var(--accent5); border-color: rgba(167,139,250,0.4);">🏆 Industry First 2026</div>
+      <h3>Matter 1.5 Camera บน MCU: ESP32-P4</h3>
+      <p>Espressif ประกาศ <strong>Matter Camera solution ชิ้นแรกของโลกบน MCU-class platform</strong> บน ESP32-P4 รองรับ MIPI-CSI camera interface, hardware H.264 encoder ที่ encode Full HD (1920×1080) ที่ 30fps ได้ในฮาร์ดแวร์ และ AI inference สำหรับ person detection, face recognition โดยไม่ต้องพึ่ง cloud</p>
+    </div>
+
+    <div class="card-grid">
+      <div class="card card-accent5">
+        <span class="card-tag tag-hw">HARDWARE</span>
+        <h3>ESP32-P4 Core Specs</h3>
+        <table class="spec-table">
+          <tr><th>พารามิเตอร์</th><th>ค่า</th></tr>
+          <tr><td>CPU</td><td>Dual-core RISC-V 400 MHz</td></tr>
+          <tr><td>Low-power core</td><td>RISC-V 40 MHz</td></tr>
+          <tr><td>PSRAM</td><td>สูงสุด 32 MB</td></tr>
+          <tr><td>Camera I/F</td><td>MIPI-CSI 2-lane</td></tr>
+          <tr><td>Video encode</td><td>H.264 HW 1080p@30fps</td></tr>
+          <tr><td>USB</td><td>USB 2.0 HS device mode</td></tr>
+          <tr><td>AI accelerator</td><td>PIE (Processor in Ethernet)</td></tr>
+        </table>
+      </div>
+      <div class="card card-accent5">
+        <span class="card-tag tag-new">ESP-VISION</span>
+        <h3>ESP-VISION Framework</h3>
+        <p>Espressif เปิดตัว <strong>ESP-VISION</strong> framework อย่างเป็นทางการในปี 2026 สำหรับ computer vision บน ESP32-P4 โดยเฉพาะ ประกอบด้วย:</p>
+        <ul>
+          <li><strong>Camera Pipeline:</strong> MIPI-CSI → ISP → AI preprocessing</li>
+          <li><strong>AI Runtime:</strong> TFLite Micro + Espressif custom runtime</li>
+          <li><strong>Model Zoo:</strong> person detection, face detection, gesture</li>
+          <li><strong>Display:</strong> MIPI-DSI output พร้อม HW overlay</li>
+        </ul>
+      </div>
+      <div class="card card-accent3">
+        <span class="card-tag tag-ai">AI PROJECT</span>
+        <h3>ESP32-P4X-EYE Development Board</h3>
+        <p>Board อย่างเป็นทางการจาก Espressif สำหรับ Vision AI ประกอบด้วย:</p>
+        <ul>
+          <li>OV5647 / IMX219 camera module (MIPI-CSI)</li>
+          <li>ILI9341 2.4" display (SPI/MIPI-DSI)</li>
+          <li>Microphone array</li>
+          <li>USB-C สำหรับ power + programming + UVC streaming</li>
+          <li>เหมาะสำหรับ: smart doorbell, surveillance, attendance</li>
+        </ul>
+      </div>
+      <div class="card card-accent4">
+        <span class="card-tag tag-ai">USE CASE</span>
+        <h3>Smart Doorbell ด้วย ESP32-P4</h3>
+        <p>โปรเจกต์ที่น่าสนใจ: สร้าง Matter-compatible smart doorbell:</p>
+        <div class="steps" style="margin-top:0.7rem">
+          <div class="step">
+            <div class="step-num"></div>
+            <div class="step-content">
+              <h4>Camera Capture</h4>
+              <p>MIPI-CSI + OV5647 capture 1080p stream</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num"></div>
+            <div class="step-content">
+              <h4>Person Detection (On-device AI)</h4>
+              <p>TFLite Micro model detect บุคคลใน frame &lt;50ms</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num"></div>
+            <div class="step-content">
+              <h4>Matter Camera Notification</h4>
+              <p>ส่ง Matter Doorbell event + snapshot ผ่าน Thread mesh</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num"></div>
+            <div class="step-content">
+              <h4>Apple Home / Google Home</h4>
+              <p>แสดง live stream และ event log บนสมาร์ทโฟนได้ทันที</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card card-accent1">
+        <span class="card-tag tag-ai">AI MODEL</span>
+        <h3>Model ที่รันบน ESP32-P4 ได้</h3>
+        <p>ESP-VISION Model Zoo รองรับ task ต่อไปนี้บน ESP32-P4:</p>
+        <ul>
+          <li>Person detection (MobileNet SSD)</li>
+          <li>Face detection + landmark</li>
+          <li>Face recognition (ArcFace quantized)</li>
+          <li>Gesture recognition (hand keypoint)</li>
+          <li>QR code / barcode decoding</li>
+          <li>Object classification (EfficientNet-Lite)</li>
+          <li>Pet detection (cat/dog)</li>
+        </ul>
+      </div>
+      <div class="card card-accent2">
+        <span class="card-tag tag-tip">TIPS</span>
+        <h3>เพิ่มประสิทธิภาพ AI บน ESP32-P4</h3>
+        <ul>
+          <li>ใช้ <strong>INT8 quantization</strong> ลด model size 4x โดย accuracy ลดน้อยมาก</li>
+          <li>เปิด <strong>ESP-IDF PSRAM cache</strong> เพื่อ DMA transfer ที่เร็วขึ้น</li>
+          <li>ใช้ <strong>dual-core</strong>: core 0 = camera capture, core 1 = AI inference</li>
+          <li>ลด resolution เป็น 320×240 สำหรับ real-time 30fps inference</li>
+          <li>Cache model ใน PSRAM ไม่ต้องโหลดจาก Flash ทุกครั้ง</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="code-block">
+      <pre><span class="c-comment">// ESP32-P4: Real-time Person Detection ด้วย ESP-VISION
+// รัน inference บน camera frame ด้วย TFLite Micro</span>
+
+<span class="c-preprocessor">#include "esp_camera.h"
+#include "esp_vision.h"
+#include "dl_model_base.hpp"</span>
+
+<span class="c-comment">// โหลด quantized person detection model ไปยัง PSRAM</span>
+<span class="c-type">static</span> dl::tool::Detector *person_detector = <span class="c-keyword">nullptr</span>;
+
+<span class="c-type">void</span> <span class="c-func">vision_task</span>(<span class="c-type">void</span> *arg) {
+    camera_fb_t *fb;
+    esp_vision_result_t result;
+
+    person_detector = <span class="c-keyword">new</span> dl::tool::PersonDetector();
+    person_detector-><span class="c-func">load_model_to_psram</span>();  <span class="c-comment">// cache ใน 32MB PSRAM</span>
+
+    <span class="c-keyword">while</span> (<span class="c-number">1</span>) {
+        fb = <span class="c-func">esp_camera_fb_get</span>();
+        <span class="c-keyword">if</span> (!fb) <span class="c-keyword">continue</span>;
+
+        <span class="c-comment">// Inference: ~35ms สำหรับ 320x240 RGB</span>
+        result = person_detector-><span class="c-func">run</span>(fb->buf, fb->width, fb->height);
+
+        <span class="c-keyword">if</span> (result.count > <span class="c-number">0</span>) {
+            <span class="c-func">ESP_LOGI</span>(<span class="c-string">"VISION"</span>, <span class="c-string">"Person detected! Score=%.2f"</span>, result.scores[<span class="c-number">0</span>]);
+            <span class="c-func">trigger_matter_doorbell_event</span>(fb);  <span class="c-comment">// ส่ง Matter notification</span>
+        }
+
+        <span class="c-func">esp_camera_fb_return</span>(fb);
+        <span class="c-func">vTaskDelay</span>(<span class="c-func">pdMS_TO_TICKS</span>(<span class="c-number">33</span>));  <span class="c-comment">// ~30fps</span>
+    }
+}</pre>
+    </div>
+  </section>
+
+  <!-- ===================== SECTION 3: SMART AGRICULTURE ===================== -->
+  <section id="agriculture">
+    <div class="section-header">
+      <div class="section-icon">🌱</div>
+      <div>
+        <h2>ESP32 Smart Agriculture &amp; Precision Farming</h2>
+        <p>IoT Sensor Network สำหรับการเกษตรอัจฉริยะ ดิน น้ำ อากาศ และ AI พืช</p>
+      </div>
+    </div>
+
+    <div class="highlight" style="background: linear-gradient(135deg, #0f2d1f 0%, #1e293b 100%); border-color: rgba(52,211,153,0.3);">
+      <div class="highlight-label" style="background: rgba(52,211,153,0.2); color: var(--accent2); border-color: rgba(52,211,153,0.4);">🌾 2026 Agriculture Focus</div>
+      <h3>ESP32 + LoRa + AI: ระบบ Precision Farming ต้นทุนต่ำ</h3>
+      <p>งานวิจัยปี 2026 (preprint) แสดงให้เห็นว่า ESP32 + LoRa gateway ร่วมกับ MicroPython สามารถสร้างระบบ precision farming ที่ครอบคลุมพื้นที่กว้างได้ในงบ &lt;5,000 บาทต่อ node โดยส่งข้อมูล sensor ไปยัง cloud (Oracle APEX / AWS IoT) และใช้ edge AI ตัดสินใจรดน้ำ-ใส่ปุ๋ยอัตโนมัติได้</p>
+    </div>
+
+    <div class="card-grid">
+      <div class="card card-accent2">
+        <span class="card-tag tag-new">SENSOR SUITE</span>
+        <h3>Agricultural Sensor Package</h3>
+        <p>ชุด sensor สำหรับ smart farm node ที่ครบถ้วน:</p>
+        <ul>
+          <li><strong>Capacitive Soil Moisture:</strong> แม่นยำกว่า resistive, ไม่กัดกร่อน</li>
+          <li><strong>DS18B20:</strong> วัดอุณหภูมิดิน ±0.5°C</li>
+          <li><strong>ADS1115:</strong> ADC 16-bit สำหรับ sensor ที่ต้องการความแม่นยำ</li>
+          <li><strong>NPK Soil Sensor (RS485):</strong> วัด Nitrogen, Phosphorus, Potassium</li>
+          <li><strong>pH Sensor:</strong> Atlas Scientific EZO-pH + I2C</li>
+          <li><strong>DHT22 / SHT40:</strong> อุณหภูมิ-ความชื้นอากาศ</li>
+        </ul>
+      </div>
+      <div class="card card-accent6">
+        <span class="card-tag tag-hot">PROJECT</span>
+        <h3>Real-time Soil Moisture Dashboard</h3>
+        <p>โปรเจกต์บน Hackster.io: สร้าง browser dashboard แสดง:</p>
+        <ul>
+          <li>Live soil moisture values จากหลาย node</li>
+          <li>Trend graph ย้อนหลัง 7 วัน</li>
+          <li>Alert เมื่อความชื้นต่ำกว่า threshold</li>
+          <li>History chart สำหรับวิเคราะห์รูปแบบ</li>
+          <li>ESP32 + capacitive sensor + MQTT + Node-RED</li>
+        </ul>
+        <div style="margin-top:0.5rem">
+          <span class="chip">MQTT</span><span class="chip">Node-RED</span><span class="chip">InfluxDB</span><span class="chip">Grafana</span>
+        </div>
+      </div>
+      <div class="card card-accent4">
+        <span class="card-tag tag-ai">AI IRRIGATION</span>
+        <h3>AI-Driven Irrigation Control</h3>
+        <p>ใช้ ESP32 + Edge AI ตัดสินใจรดน้ำอัตโนมัติโดยพิจารณาจาก:</p>
+        <ul>
+          <li>ความชื้นดินปัจจุบัน + 24h forecast</li>
+          <li>พยากรณ์อากาศ (OpenWeather API)</li>
+          <li>ชนิดพืชและระยะการเจริญเติบโต</li>
+          <li>อุณหภูมิดินและอากาศ</li>
+          <li>ค่า NPK เพื่อสั่งปั๊มปุ๋ยอัตโนมัติ</li>
+        </ul>
+        <p style="margin-top:0.5rem; color:var(--accent4)">ประหยัดน้ำได้ 30-40% เทียบกับระบบเวลาแบบ fixed</p>
+      </div>
+      <div class="card card-accent1">
+        <span class="card-tag tag-hw">CONNECTIVITY</span>
+        <h3>ESP32 + LoRa สำหรับ Wide-Area Farm</h3>
+        <p>สำหรับฟาร์มขนาดใหญ่ที่ไม่มี Wi-Fi ทั่วถึง:</p>
+        <ul>
+          <li><strong>Node:</strong> ESP32 + SX1276 (LoRa 915MHz) + sensor suite</li>
+          <li><strong>Gateway:</strong> ESP32 + LoRa + Wi-Fi/Ethernet → cloud</li>
+          <li><strong>Coverage:</strong> สัญญาณถึง 2–5 km ในพื้นที่โล่ง</li>
+          <li><strong>Battery:</strong> solar + 18650 อายุ 1–2 ปี</li>
+          <li><strong>Protocol:</strong> LoRaWAN TTN หรือ custom point-to-multipoint</li>
+        </ul>
+      </div>
+      <div class="card card-accent3">
+        <span class="card-tag tag-ai">PLANT AI</span>
+        <h3>Plant Disease Detection ด้วย ESP32-P4</h3>
+        <p>ใช้ ESP32-P4 กล้อง + AI detect โรคพืชแบบ real-time:</p>
+        <ul>
+          <li>TFLite model สำหรับ leaf disease classification</li>
+          <li>Dataset: PlantVillage (54,000+ ภาพ, 38 class)</li>
+          <li>Accuracy: &gt;95% บน MobileNetV2 quantized</li>
+          <li>ทำงานออฟไลน์ในแปลงเกษตร</li>
+          <li>Alert ผ่าน LINE Notify / MQTT เมื่อพบโรค</li>
+        </ul>
+      </div>
+      <div class="card card-accent5">
+        <span class="card-tag tag-eco">POWER</span>
+        <h3>Solar-Powered Farm Node</h3>
+        <p>ออกแบบ ESP32 node ที่ทำงานด้วยพลังงานแสงอาทิตย์ทั้งหมด:</p>
+        <ul>
+          <li>แผง solar 5W + TP4056 charging controller</li>
+          <li>ESP32 deep sleep 22.5 ชม./วัน, ตื่น 90 นาที</li>
+          <li>วัดและส่งข้อมูลทุก 15 นาที</li>
+          <li>consumption &lt;5 mA average → ทำงานได้ตลอดปี</li>
+          <li>เพิ่ม supercapacitor สำรองไฟสำหรับช่วงเมฆมาก</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="code-block">
+      <pre><span class="c-comment">// ESP32: Multi-Sensor Agricultural Node
+// Soil moisture + NPK (RS485 Modbus) + DHT22 + Deep Sleep</span>
+
+<span class="c-preprocessor">#include "Arduino.h"
+#include "DHT.h"
+#include "ModbusMaster.h"
+#include "WiFi.h"
+#include "PubSubClient.h"</span>
+
+<span class="c-preprocessor">#define SLEEP_MIN       15        </span><span class="c-comment">// วัดทุก 15 นาที</span>
+<span class="c-preprocessor">#define MOISTURE_PIN    34        </span><span class="c-comment">// Capacitive soil moisture (ADC)</span>
+<span class="c-preprocessor">#define DHT_PIN         26</span>
+
+DHT dht(DHT_PIN, DHT22);
+ModbusMaster npk_sensor;
+WiFiClient wifiClient;
+PubSubClient mqtt(wifiClient);
+
+<span class="c-type">struct</span> FarmData {
+    <span class="c-type">float</span> soilMoisture, soilTemp, airTemp, airHumidity;
+    <span class="c-type">uint16_t</span> nitrogen, phosphorus, potassium;
+};
+
+FarmData <span class="c-func">readAllSensors</span>() {
+    FarmData d = {};
+    <span class="c-comment">// Capacitive moisture (0–4095 → 0–100%)</span>
+    d.soilMoisture = <span class="c-func">map</span>(<span class="c-func">analogRead</span>(MOISTURE_PIN), <span class="c-number">3200</span>, <span class="c-number">1200</span>, <span class="c-number">0</span>, <span class="c-number">100</span>);
+    d.airTemp      = dht.<span class="c-func">readTemperature</span>();
+    d.airHumidity  = dht.<span class="c-func">readHumidity</span>();
+
+    <span class="c-comment">// NPK sensor ผ่าน RS485 Modbus RTU</span>
+    uint8_t result = npk_sensor.<span class="c-func">readHoldingRegisters</span>(<span class="c-number">0x0000</span>, <span class="c-number">3</span>);
+    <span class="c-keyword">if</span> (result == npk_sensor.ku8MBSuccess) {
+        d.nitrogen   = npk_sensor.<span class="c-func">getResponseBuffer</span>(<span class="c-number">0</span>);
+        d.phosphorus = npk_sensor.<span class="c-func">getResponseBuffer</span>(<span class="c-number">1</span>);
+        d.potassium  = npk_sensor.<span class="c-func">getResponseBuffer</span>(<span class="c-number">2</span>);
+    }
+    <span class="c-keyword">return</span> d;
+}
+
+<span class="c-type">void</span> <span class="c-func">setup</span>() {
+    FarmData data = <span class="c-func">readAllSensors</span>();
+    <span class="c-comment">// สร้าง JSON และส่ง MQTT</span>
+    String payload = <span class="c-func">String</span>(<span class="c-string">"{\"moist\":"</span>) + data.soilMoisture
+        + <span class="c-string">",\"n\":"</span> + data.nitrogen + <span class="c-string">",\"p\":"</span> + data.phosphorus
+        + <span class="c-string">",\"k\":"</span> + data.potassium + <span class="c-string">"}"</span>;
+    mqtt.<span class="c-func">publish</span>(<span class="c-string">"farm/sensor/plot1"</span>, payload.<span class="c-func">c_str</span>());
+
+    <span class="c-comment">// Deep sleep จนถึงรอบถัดไป</span>
+    <span class="c-func">esp_deep_sleep</span>(SLEEP_MIN * <span class="c-number">60</span> * 1000000ULL);
+}</pre>
+    </div>
+  </section>
+
+  <!-- ===================== SECTION 4: RESOURCES ===================== -->
+  <section id="resources">
+    <div class="section-header">
+      <div class="section-icon">🔗</div>
+      <div>
+        <h2>แหล่งข้อมูลและลิงก์อ้างอิง</h2>
+        <p>เอกสาร บทความ และชุมชนที่มีประโยชน์สำหรับวันนี้</p>
+      </div>
+    </div>
+    <div class="resource-list">
+      <div class="resource-item">
+        <div class="res-icon">📄</div>
+        <div>
+          <h4><a href="https://esp32.co.uk/best-esp32-matter-thread-zigbee-c6-h2-h21-h4-c5/" target="_blank">Best ESP32 for Matter, Thread &amp; Zigbee: C6 vs H2 vs C5</a></h4>
+          <p>คู่มือเลือกชิปสำหรับ smart home protocol ปี 2026 เปรียบเทียบ C6, H2, H21</p>
+        </div>
+      </div>
+      <div class="resource-item">
+        <div class="res-icon">📄</div>
+        <div>
+          <h4><a href="https://esp32tutorials.com/best-esp32-development-boards-in-2026-every-esp32-chip-compared-esp32-c3-s2-s3-c5-c6-h2-p4-and-esp32-cam/" target="_blank">Best ESP32 Development Boards in 2026 — ทุกชิปเปรียบเทียบ</a></h4>
+          <p>ตาราง spec ครบ: ESP32 classic, C3, S2, S3, C5, C6, H2, P4 และ ESP32-CAM</p>
+        </div>
+      </div>
+      <div class="resource-item">
+        <div class="res-icon">🏭</div>
+        <div>
+          <h4><a href="https://developer.espressif.com/blog/2025/05/introducing-p4-eye/" target="_blank">Introducing ESP32-P4X-EYE — Espressif Developer Blog</a></h4>
+          <p>บล็อก official แนะนำ ESP32-P4X-EYE Vision Development Kit ของ Espressif</p>
+        </div>
+      </div>
+      <div class="resource-item">
+        <div class="res-icon">📄</div>
+        <div>
+          <h4><a href="https://docs.espressif.com/projects/esp-vision/en/latest/esp32p4/esp-vision-en-master-esp32p4.pdf" target="_blank">ESP-VISION Programming Guide — Espressif Docs</a></h4>
+          <p>เอกสาร official ESP-VISION framework สำหรับ ESP32-P4: AI inference, camera pipeline, model runtime</p>
+        </div>
+      </div>
+      <div class="resource-item">
+        <div class="res-icon">🏗️</div>
+        <div>
+          <h4><a href="https://shop.m5stack.com/products/esp32-h2-thread-zigbee-gateway-module" target="_blank">M5Stack ESP32-H2 Thread/Zigbee Gateway Module</a></h4>
+          <p>Stackable gateway module ที่ใช้ ESP32-H2 สำหรับ Thread/Zigbee border router</p>
+        </div>
+      </div>
+      <div class="resource-item">
+        <div class="res-icon">🌱</div>
+        <div>
+          <h4><a href="https://www.hackster.io/pradeeplogu01/building-a-real-time-soil-moisture-dashboard-a91787" target="_blank">Building a Real-time Soil Moisture Dashboard — Hackster.io</a></h4>
+          <p>Tutorial: ESP32 + capacitive sensor + browser dashboard พร้อม live graph, alert และ history</p>
+        </div>
+      </div>
+      <div class="resource-item">
+        <div class="res-icon">📊</div>
+        <div>
+          <h4><a href="https://zbotic.in/smart-farming-with-iot-complete-sensor-network-for-indian-agriculture/" target="_blank">Smart Farming with IoT: Complete Sensor Network — Zbotic</a></h4>
+          <p>คู่มือสร้าง IoT farm network ด้วย ESP32 + LoRa gateway ครบวงจร (อัปเดต เม.ย. 2026)</p>
+        </div>
+      </div>
+      <div class="resource-item">
+        <div class="res-icon">📰</div>
+        <div>
+          <h4><a href="https://electronicsconsult.com/blog/matter-thread-zigbee-what-iot-developers-need-to-know-before-choosing/" target="_blank">Matter, Thread &amp; Zigbee: What IoT Developers Need to Know — Electronics Consult</a></h4>
+          <p>บทความอธิบาย protocol stack ชัดเจน ก่อนเลือก SDK สำหรับโปรเจกต์ smart home</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <p><strong>ESP32 &amp; Sensor Innovations</strong> — สร้างอัตโนมัติโดย AI Researcher</p>
+  <p style="margin-top:0.3rem">12 ธันวาคม 2569 &nbsp;·&nbsp; หัวข้อ: Thread/Matter/Zigbee · ESP32-P4 Vision AI · Smart Agriculture</p>
+  <p style="margin-top:0.5rem; font-size:0.78rem; color: #475569">
+    อ้างอิง: esp32.co.uk · esp32tutorials.com · developer.espressif.com · docs.espressif.com ·
+    m5stack.com · hackster.io · zbotic.in · electronicsconsult.com
+  </p>
+</footer>
+
+</body>
+</html>
