@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESP32 &amp; Sensor Innovations - 13 ธันวาคม 2569</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,300;0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f172a;
+    --bg2: #1e293b;
+    --bg3: #0d2137;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --accent1: #22d3ee;
+    --accent2: #4ade80;
+    --accent3: #f472b6;
+    --accent4: #fb923c;
+    --accent5: #c084fc;
+    --accent6: #fbbf24;
+    --accent7: #60a5fa;
+    --card: #1e293b;
+    --border: #334155;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Sarabun', sans-serif; background: var(--bg); color: var(--text); line-height: 1.8; font-size: 16px; }
+  a { color: var(--accent1); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* ===== HEADER ===== */
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #0d2137 40%, #0f1a2e 70%, #1a0a2e 100%);
+    padding: 3rem 1rem 2.5rem;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    background: radial-gradient(ellipse 60% 60% at 50% 0%, rgba(34,211,238,0.12) 0%, transparent 70%);
+  }
+  .header-badge {
+    display: inline-block;
+    background: rgba(34,211,238,0.12);
+    border: 1px solid rgba(34,211,238,0.3);
+    color: var(--accent1);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 0.3rem 1rem;
+    border-radius: 999px;
+    margin-bottom: 1rem;
+  }
+  header h1 {
+    font-size: clamp(1.6rem, 4vw, 2.6rem);
+    font-weight: 700;
+    color: #fff;
+    position: relative;
+  }
+  header h1 span { color: var(--accent1); }
+  header .sub {
+    margin-top: 0.6rem;
+    color: var(--muted);
+    font-size: 0.95rem;
+    position: relative;
+  }
+  .header-stats {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    margin-top: 1.6rem;
+    flex-wrap: wrap;
+    position: relative;
+  }
+  .stat-pill {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 0.35rem 1.1rem;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+  .stat-pill b { color: var(--text); }
+
+  /* ===== NAV ===== */
+  nav {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 0 1rem;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  nav ul { display: flex; list-style: none; gap: 0; }
+  nav ul li a {
+    display: block;
+    padding: 0.9rem 1.2rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--muted);
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  nav ul li a:hover { color: var(--text); border-bottom-color: var(--accent1); text-decoration: none; }
+
+  /* ===== MAIN LAYOUT ===== */
+  main { max-width: 1100px; margin: 0 auto; padding: 2rem 1rem 4rem; }
+
+  /* ===== SECTION HEADERS ===== */
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 3rem 0 1.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-icon {
+    width: 2.4rem; height: 2.4rem;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+  }
+  .icon-blue   { background: rgba(34,211,238,0.12); }
+  .icon-green  { background: rgba(74,222,128,0.12); }
+  .icon-pink   { background: rgba(244,114,182,0.12); }
+  .icon-orange { background: rgba(251,146,60,0.12); }
+  .icon-purple { background: rgba(192,132,252,0.12); }
+  .icon-yellow { background: rgba(251,191,36,0.12); }
+  .section-header h2 { font-size: 1.3rem; font-weight: 700; color: var(--text); }
+  .section-header p  { font-size: 0.85rem; color: var(--muted); margin-top: 0.1rem; }
+
+  /* ===== CARDS GRID ===== */
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px,1fr)); gap: 1.25rem; }
+
+  /* ===== CARD ===== */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.4rem;
+    display: flex; flex-direction: column; gap: 0.75rem;
+    transition: transform 0.18s, border-color 0.18s, box-shadow 0.18s;
+  }
+  .card:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,0,0,0.3); }
+  .card:hover.c1 { border-color: var(--accent1); }
+  .card:hover.c2 { border-color: var(--accent2); }
+  .card:hover.c3 { border-color: var(--accent3); }
+  .card:hover.c4 { border-color: var(--accent4); }
+  .card:hover.c5 { border-color: var(--accent5); }
+  .card:hover.c6 { border-color: var(--accent6); }
+  .card:hover.c7 { border-color: var(--accent7); }
+
+  .card-top { display: flex; align-items: flex-start; gap: 0.75rem; }
+  .card-emoji { font-size: 1.8rem; line-height: 1; flex-shrink: 0; }
+  .card-title { font-size: 1rem; font-weight: 700; color: var(--text); line-height: 1.4; }
+  .card-sub   { font-size: 0.78rem; font-weight: 400; color: var(--muted); }
+  .card-body  { font-size: 0.9rem; color: var(--text); line-height: 1.75; }
+  .card-body p + p { margin-top: 0.5rem; }
+
+  .tag-row { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.25rem; }
+  .tag {
+    font-size: 0.72rem; font-weight: 600;
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    border: 1px solid;
+  }
+  .t1 { color: var(--accent1); border-color: rgba(34,211,238,0.3);  background: rgba(34,211,238,0.07); }
+  .t2 { color: var(--accent2); border-color: rgba(74,222,128,0.3);  background: rgba(74,222,128,0.07); }
+  .t3 { color: var(--accent3); border-color: rgba(244,114,182,0.3); background: rgba(244,114,182,0.07); }
+  .t4 { color: var(--accent4); border-color: rgba(251,146,60,0.3);  background: rgba(251,146,60,0.07); }
+  .t5 { color: var(--accent5); border-color: rgba(192,132,252,0.3); background: rgba(192,132,252,0.07); }
+  .t6 { color: var(--accent6); border-color: rgba(251,191,36,0.3);  background: rgba(251,191,36,0.07); }
+  .t7 { color: var(--accent7); border-color: rgba(96,165,250,0.3);  background: rgba(96,165,250,0.07); }
+
+  /* ===== SPEC TABLE ===== */
+  .spec-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin-top: 0.5rem; }
+  .spec-table th, .spec-table td { padding: 0.5rem 0.8rem; border: 1px solid var(--border); text-align: left; }
+  .spec-table th { background: rgba(255,255,255,0.04); color: var(--accent1); font-weight: 600; }
+  .spec-table tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
+
+  /* ===== HIGHLIGHT BOX ===== */
+  .hl-box {
+    border-radius: 10px;
+    padding: 1rem 1.2rem;
+    font-size: 0.9rem;
+    line-height: 1.75;
+    border-left: 3px solid;
+    margin: 0.5rem 0;
+  }
+  .hl-blue   { background: rgba(34,211,238,0.07); border-color: var(--accent1); }
+  .hl-green  { background: rgba(74,222,128,0.07); border-color: var(--accent2); }
+  .hl-orange { background: rgba(251,146,60,0.07); border-color: var(--accent4); }
+  .hl-purple { background: rgba(192,132,252,0.07); border-color: var(--accent5); }
+
+  /* ===== WIDE CARD ===== */
+  .wide { grid-column: 1 / -1; }
+
+  /* ===== STEPS ===== */
+  .steps { list-style: none; display: flex; flex-direction: column; gap: 0.6rem; padding: 0; margin-top: 0.5rem; }
+  .steps li { display: flex; gap: 0.75rem; align-items: flex-start; font-size: 0.88rem; }
+  .step-num {
+    background: rgba(34,211,238,0.12);
+    color: var(--accent1);
+    font-weight: 700;
+    font-size: 0.75rem;
+    min-width: 1.6rem; height: 1.6rem;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+  }
+
+  /* ===== CODE BLOCK ===== */
+  pre {
+    background: #0d1117;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+    font-size: 0.8rem;
+    overflow-x: auto;
+    line-height: 1.6;
+    color: #c9d1d9;
+    margin-top: 0.5rem;
+    font-family: 'Courier New', monospace;
+  }
+  pre .kw { color: #ff7b72; }
+  pre .str { color: #a5d6ff; }
+  pre .cmt { color: #8b949e; font-style: italic; }
+  pre .num { color: #79c0ff; }
+  pre .fn  { color: #d2a8ff; }
+
+  /* ===== RESOURCES LIST ===== */
+  .res-list { list-style: none; display: flex; flex-direction: column; gap: 0.6rem; }
+  .res-list li { display: flex; align-items: flex-start; gap: 0.75rem; font-size: 0.9rem; }
+  .res-dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--accent1); margin-top: 0.6rem; flex-shrink: 0; }
+  .res-dot.g { background: var(--accent2); }
+  .res-dot.p { background: var(--accent5); }
+  .res-dot.o { background: var(--accent4); }
+
+  /* ===== FOOTER ===== */
+  footer {
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+    padding: 2rem 1rem;
+    text-align: center;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+  footer p + p { margin-top: 0.4rem; }
+  footer strong { color: var(--text); }
+
+  @media (max-width: 600px) {
+    .header-stats { gap: 0.75rem; }
+    .cards { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-badge">Daily ESP32 Research — 13 ธันวาคม 2026</div>
+  <h1>ESP32 &amp; <span>Sensor</span> Innovations</h1>
+  <p class="sub">mmWave Radar · Solar IoT · ESP32-C5 Dual-Band · Water Quality · BLE Positioning · TinyML</p>
+  <div class="header-stats">
+    <div class="stat-pill">📡 <b>mmWave Radar</b> Presence Detection</div>
+    <div class="stat-pill">☀️ <b>Solar-Powered</b> Remote Nodes</div>
+    <div class="stat-pill">📶 <b>ESP32-C5</b> WiFi 6 Dual-Band</div>
+    <div class="stat-pill">💧 <b>Water Quality</b> IoT Monitor</div>
+    <div class="stat-pill">🔧 <b>TinyML</b> Predictive Maintenance</div>
+  </div>
+</header>
+
+<nav>
+  <ul>
+    <li><a href="#innovations">🚀 นวัตกรรม</a></li>
+    <li><a href="#projects">💡 ไอเดียโปรเจกต์</a></li>
+    <li><a href="#sensors">🔬 Sensors</a></li>
+    <li><a href="#resources">📚 แหล่งข้อมูล</a></li>
+  </ul>
+</nav>
+
+<main>
+
+  <!-- ===== SECTION 1: นวัตกรรม ===== -->
+  <div class="section-header" id="innovations">
+    <div class="section-icon icon-blue">🚀</div>
+    <div>
+      <h2>นวัตกรรม &amp; เทคโนโลยีใหม่</h2>
+      <p>ESP32-C5 Dual-Band WiFi 6 · mmWave Radar · BLE Direction Finding</p>
+    </div>
+  </div>
+
+  <div class="cards">
+
+    <!-- ESP32-C5 -->
+    <div class="card c1">
+      <div class="card-top">
+        <div class="card-emoji">📶</div>
+        <div>
+          <div class="card-title">ESP32-C5 — Dual-Band WiFi 6 ตัวแรกในตระกูล</div>
+          <div class="card-sub">RISC-V · 2.4 &amp; 5 GHz · BT 5.4 · Thread/Zigbee</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <p>ESP32-C5 คือก้าวสำคัญของ Espressif — เป็น SoC ตัวแรกในตระกูลที่รองรับ <strong>WiFi 6 (802.11ax) ทั้ง 2.4 GHz และ 5 GHz</strong> บน RISC-V core เดียว ทำให้ทั้งเร็วขึ้นและ interfere น้อยลงในสภาพแวดล้อมที่มีอุปกรณ์ wireless หนาแน่น</p>
+        <p>เข้าสู่การผลิตจริงกลางปี 2025 และในปี 2026 ได้รับ stable support ใน ESP-IDF พร้อม Zephyr RTOS รองรับเป็นทางการ</p>
+        <div class="hl-blue">
+          <strong>WiFi 6 Features ที่สำคัญ:</strong><br>
+          • <strong>Target Wake Time (TWT)</strong> — อุปกรณ์ตกลงกับ AP ล่วงหน้าว่าจะ wake ตอนไหน ลด idle power<br>
+          • <strong>OFDMA &amp; MU-MIMO</strong> — ส่งข้อมูลหลายอุปกรณ์พร้อมกัน latency ลดลง<br>
+          • <strong>BSS Coloring</strong> — ลด co-channel interference ในเน็ต crowded
+        </div>
+      </div>
+      <table class="spec-table">
+        <tr><th>Spec</th><th>ESP32-C5</th></tr>
+        <tr><td>CPU</td><td>RISC-V 32-bit, 240 MHz</td></tr>
+        <tr><td>WiFi</td><td>802.11ax 2.4 + 5 GHz</td></tr>
+        <tr><td>Bluetooth</td><td>BT 5.4 LE</td></tr>
+        <tr><td>Protocols</td><td>Thread, Zigbee (802.15.4)</td></tr>
+        <tr><td>SRAM</td><td>384 KB</td></tr>
+      </table>
+      <div class="tag-row">
+        <span class="tag t1">WiFi 6</span>
+        <span class="tag t2">Dual-Band</span>
+        <span class="tag t5">RISC-V</span>
+        <span class="tag t6">Thread/Zigbee</span>
+      </div>
+    </div>
+
+    <!-- mmWave Radar -->
+    <div class="card c2">
+      <div class="card-top">
+        <div class="card-emoji">📡</div>
+        <div>
+          <div class="card-title">ESP32 + LD2410 mmWave Radar — Presence Detection ระดับ mm</div>
+          <div class="card-sub">Hi-Link LD2410 · 24 GHz FMCW · UART · ESPHome</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <p>LD2410 เป็น radar module ขนาด 2×1.5 ซม. ใช้ FMCW (Frequency Modulated Continuous Wave) ความถี่ 24 GHz สามารถแยกแยะระหว่าง <strong>การเคลื่อนไหว (motion) และการหยุดนิ่งของคน (stationary presence)</strong> ได้ — PIR ทำไม่ได้</p>
+        <p>เชื่อมต่อผ่าน UART, มี library บน ESP-IDF Component Registry (<code>shyndman/esp32-ld2410</code>) และรองรับ ESPHome สำหรับ Home Assistant โดยตรง</p>
+      </div>
+      <div class="hl-green">
+        <strong>ทำไมถึงดีกว่า PIR?</strong><br>
+        PIR ตรวจจับได้เฉพาะการเคลื่อนไหว คนนั่งเฉยๆ ยังคงถูกระบบมองว่าออกไปแล้ว ทำให้ไฟดับกลางคัน mmWave แก้ปัญหานี้ได้เพราะอ่าน micro-movement เช่น การหายใจได้
+      </div>
+      <div class="tag-row">
+        <span class="tag t2">mmWave</span>
+        <span class="tag t1">ESPHome</span>
+        <span class="tag t4">Smart Home</span>
+        <span class="tag t7">UART</span>
+      </div>
+    </div>
+
+    <!-- BLE Direction Finding -->
+    <div class="card c5">
+      <div class="card-top">
+        <div class="card-emoji">🧭</div>
+        <div>
+          <div class="card-title">BLE Indoor Positioning — ระบุตำแหน่งในอาคารด้วย ESP32</div>
+          <div class="card-sub">BLE 5.1+ · AoA/AoD · RSSI · Zone-based</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <p>งานวิจัยปี 2026 (Lund University) ใช้ <strong>Bluetooth 6.0 Mesh</strong> ร่วมกับ ranging methods 3 แบบ: PBR, IFFT และ RTT พบว่า IFFT ทนทาน NLOS ได้ดีที่สุด เหมาะสร้างระบบ indoor positioning โดยไม่ต้องวาง infrastructure เพิ่ม</p>
+        <p>งานวิจัย ITM Conferences 2026 ใช้ ESP32 zone-based BLE localization แบบ calibration-free ด้วย RSSI เหมาะกับพื้นที่ warehouse หรือโรงงาน</p>
+      </div>
+      <div class="hl-purple">
+        <strong>Limitation ที่ควรรู้:</strong> ESP32 รุ่นดั้งเดิมมี BLE 4.2 ไม่รองรับ AoA/AoD (ต้องการ BT 5.1+) หากต้องการ direction-finding จริงๆ ให้ใช้ ESP32-C5 (BT 5.4) หรือ ESP32-H2 (BT 5.2) แทน
+      </div>
+      <div class="tag-row">
+        <span class="tag t5">BLE Mesh</span>
+        <span class="tag t1">Indoor Positioning</span>
+        <span class="tag t2">RSSI</span>
+        <span class="tag t6">Bluetooth 6.0</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ===== SECTION 2: ไอเดียโปรเจกต์ ===== -->
+  <div class="section-header" id="projects">
+    <div class="section-icon icon-green">💡</div>
+    <div>
+      <h2>ไอเดียโปรเจกต์ที่น่าทำ</h2>
+      <p>Solar IoT · TinyML Predictive Maintenance · Smart Presence</p>
+    </div>
+  </div>
+
+  <div class="cards">
+
+    <!-- Solar IoT Node -->
+    <div class="card c6">
+      <div class="card-top">
+        <div class="card-emoji">☀️</div>
+        <div>
+          <div class="card-title">Solar IoT Node — Sensor ไร้สายพลังงานแสงอาทิตย์</div>
+          <div class="card-sub">ESP32-C6 · LiPo + Solar · Deep Sleep · MQTT</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <p><strong>Solar Devboard V1</strong> (2026) บอร์ด ESP32-C6 ที่มี solar charging built-in เจ้าของสร้างเองเพราะหาบอร์ดที่ออกแบบมาสำหรับ solar IoT โดยเฉพาะไม่ได้ในท้องตลาด</p>
+        <p><strong>LightInk</strong> เป็น ESP32-based solar smartwatch แสดงข้อมูล e-ink พลังงานจากแสงอาทิตย์เพียงอย่างเดียว ใช้งานได้นาน 10 เดือนโดยไม่ต้องชาร์จ</p>
+      </div>
+      <ul class="steps">
+        <li><span class="step-num">1</span><span>เลือกชิป: ESP32-C6 (WiFi 6 + Thread) หรือ ESP32-C3 ประหยัดพลังงาน</span></li>
+        <li><span class="step-num">2</span><span>เพิ่ม Solar Charging IC เช่น CN3791 หรือ BQ24074 + แผง solar 5V 100mA</span></li>
+        <li><span class="step-num">3</span><span>ใช้ LiPo 1000mAh เป็น buffer + Deep Sleep ระหว่าง sampling</span></li>
+        <li><span class="step-num">4</span><span>ส่งข้อมูล MQTT/HTTPS เฉพาะเมื่อมีข้อมูลใหม่ ประหยัด Tx current</span></li>
+        <li><span class="step-num">5</span><span>ติดตั้งกลางแจ้งได้เลย ไม่ต้องลากสายไฟ</span></li>
+      </ul>
+      <div class="tag-row">
+        <span class="tag t6">Solar</span>
+        <span class="tag t2">Energy Harvesting</span>
+        <span class="tag t1">ESP32-C6</span>
+        <span class="tag t4">Off-Grid IoT</span>
+      </div>
+    </div>
+
+    <!-- TinyML Predictive Maintenance -->
+    <div class="card c4">
+      <div class="card-top">
+        <div class="card-emoji">⚙️</div>
+        <div>
+          <div class="card-title">TinyML Predictive Maintenance — ตรวจสุขภาพมอเตอร์ด้วย ESP32-S3</div>
+          <div class="card-sub">ADXL345 · 3200 Hz FFT · Autoencoder · Isolation Forest</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <p>งานวิจัย IJRASET (ต.ค. 2026): ESP32-S3 + ADXL345 accelerometer 3-axis + current clamp + temperature sensor วัดการสั่นที่ 3200 Hz คำนวณ 113 features (time + frequency domain) ทุก 0.32 วินาที และรัน 8-bit quantized autoencoder ตรวจจับ anomaly บนตัวชิป</p>
+        <p>ระบบ train เฉพาะบน healthy-state data — ไม่ต้องมี labeled fault data ล่วงหน้า</p>
+      </div>
+      <div class="hl-orange">
+        <strong>เปรียบเทียบ inference modes:</strong><br>
+        • On-sensor (ESP32): accuracy ~90%, กินไฟน้อยที่สุด<br>
+        • On-gateway (Raspberry Pi): accuracy ~95%<br>
+        • Cloud: accuracy ~99%, latency สูง, ต้องการ network<br>
+        → เลือก on-sensor สำหรับสถานที่ที่ไม่มีอินเทอร์เน็ต
+      </div>
+      <div class="tag-row">
+        <span class="tag t4">TinyML</span>
+        <span class="tag t5">Autoencoder</span>
+        <span class="tag t1">ESP32-S3</span>
+        <span class="tag t2">Predictive Maintenance</span>
+      </div>
+    </div>
+
+    <!-- Smart Presence Light -->
+    <div class="card c1">
+      <div class="card-top">
+        <div class="card-emoji">🏠</div>
+        <div>
+          <div class="card-title">Smart Presence Light Control — ระบบไฟอัตโนมัติไม่ดับกลางคัน</div>
+          <div class="card-sub">ESP32 + LD2410 + ESPHome + HA</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <p>แก้ปัญหาคลาสสิก: ไฟดับทั้งที่คนยังอยู่ในห้อง เพราะ PIR ไม่เห็นการนั่งเฉยๆ แก้ด้วย LD2410 mmWave radar ที่ตรวจได้แม้คนหยุดนิ่งสนิท</p>
+        <p>ใช้ ESPHome flash บน ESP32-C3 mini + LD2410B ต่อ UART ส่งข้อมูล presence, motion, distance กลับ Home Assistant ผ่าน WiFi เชื่อม automation ได้ทันที</p>
+      </div>
+      <pre><span class="cmt"># ESPHome config สำหรับ LD2410</span>
+uart:
+  id: uart_bus
+  tx_pin: GPIO21
+  rx_pin: GPIO20
+  baud_rate: <span class="num">256000</span>
+
+ld2410:
+  id: ld2410_radar
+
+binary_sensor:
+  - platform: ld2410
+    has_target:
+      name: <span class="str">"Presence Detected"</span>
+    has_moving_target:
+      name: <span class="str">"Motion Detected"</span>
+    has_still_target:
+      name: <span class="str">"Still Presence"</span></pre>
+      <div class="tag-row">
+        <span class="tag t1">LD2410</span>
+        <span class="tag t2">ESPHome</span>
+        <span class="tag t4">Home Assistant</span>
+        <span class="tag t7">Presence</span>
+      </div>
+    </div>
+
+    <!-- Water Quality -->
+    <div class="card c3">
+      <div class="card-top">
+        <div class="card-emoji">💧</div>
+        <div>
+          <div class="card-title">Water Quality Monitor — ตรวจสอบคุณภาพน้ำแบบ Real-Time</div>
+          <div class="card-sub">pH · TDS · Turbidity · Temperature · ThingSpeak</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <p>งาน Springer (2026): ระบบ ESP32 ต้นทุนต่ำกว่า $80 วัด pH, TDS, turbidity, และอุณหภูมิ ใช้ hybrid edge-cloud: ประมวลผลเบื้องต้นที่ ESP32 แล้วส่ง cloud dashboard</p>
+        <p>งาน MDPI (พ.ค. 2026) เน้น calibration ของ turbidity และ pH sensor ทดสอบกับ 5 ประเภทน้ำ: น้ำประปา, น้ำบาดาล, น้ำเสีย, น้ำเค็ม, น้ำบำบัด</p>
+      </div>
+      <table class="spec-table">
+        <tr><th>Sensor</th><th>พิน</th><th>ราคา (โดยประมาณ)</th></tr>
+        <tr><td>pH Sensor Module</td><td>GPIO 34 (ADC)</td><td>~$10–15</td></tr>
+        <tr><td>Turbidity Sensor</td><td>GPIO 32 (ADC)</td><td>~$5–8</td></tr>
+        <tr><td>TDS Meter</td><td>GPIO 35 (ADC)</td><td>~$8–12</td></tr>
+        <tr><td>DS18B20 Temp</td><td>OneWire</td><td>~$3–5</td></tr>
+      </table>
+      <div class="tag-row">
+        <span class="tag t3">pH Sensor</span>
+        <span class="tag t1">TDS</span>
+        <span class="tag t2">Turbidity</span>
+        <span class="tag t6">Water IoT</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ===== SECTION 3: Sensors ===== -->
+  <div class="section-header" id="sensors">
+    <div class="section-icon icon-pink">🔬</div>
+    <div>
+      <h2>Sensors ที่น่าสนใจวันนี้</h2>
+      <p>mmWave · Water Quality · Vibration MEMS · Solar Charging ICs</p>
+    </div>
+  </div>
+
+  <div class="cards">
+
+    <!-- LD2410 family -->
+    <div class="card c2">
+      <div class="card-top">
+        <div class="card-emoji">📡</div>
+        <div>
+          <div class="card-title">ตระกูล LD2410 — mmWave Presence Radar</div>
+          <div class="card-sub">Hi-Link · 24 GHz FMCW · Multiple variants</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <p>ตระกูล LD2410 มีหลาย variant แต่ละตัวเหมาะกับงานต่างกัน:</p>
+        <table class="spec-table">
+          <tr><th>รุ่น</th><th>จุดเด่น</th></tr>
+          <tr><td>LD2410B</td><td>ราคาถูก, ใช้ทั่วไป</td></tr>
+          <tr><td>LD2410C</td><td>ขนาดเล็กกว่า, เหมาะ embed</td></tr>
+          <tr><td>LD2450</td><td>Track หลายคน, ระบุทิศทาง</td></tr>
+          <tr><td>LD2461</td><td>Professional, ความแม่นยำสูง</td></tr>
+        </table>
+        <p style="margin-top:0.5rem">LD2450/LD2461 เหมาะกับ commercial smart building, LD2410B/C เหมาะ DIY home automation</p>
+      </div>
+      <div class="tag-row">
+        <span class="tag t2">24 GHz</span>
+        <span class="tag t1">Presence</span>
+        <span class="tag t4">Home Automation</span>
+      </div>
+    </div>
+
+    <!-- ADXL345 Vibration -->
+    <div class="card c4">
+      <div class="card-top">
+        <div class="card-emoji">🌀</div>
+        <div>
+          <div class="card-title">ADXL345 — MEMS Accelerometer สำหรับ Predictive Maintenance</div>
+          <div class="card-sub">3-axis · ±16g · SPI/I2C · 3200 Hz sample rate</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <p>ADXL345 เป็น accelerometer ยอดนิยมสำหรับงาน vibration analysis ราคาต่ำกว่า $5 รองรับ sample rate สูงสุด 3200 Hz เพียงพอสำหรับ FFT วิเคราะห์ fault frequency ของมอเตอร์ทั่วไป</p>
+        <p>เชื่อมต่อผ่าน SPI หรือ I2C ใช้ร่วมกับ ESP32-S3 ที่มี PSRAM เพื่อ buffer ข้อมูลขณะคำนวณ FFT</p>
+        <div class="hl-orange">
+          <strong>Features เด่นสำหรับ PM:</strong><br>
+          Activity/Inactivity interrupt, Single/Double Tap detection, Free-fall detection — ลด interrupt overhead ในโค้ด
+        </div>
+      </div>
+      <div class="tag-row">
+        <span class="tag t4">MEMS</span>
+        <span class="tag t1">SPI/I2C</span>
+        <span class="tag t2">FFT</span>
+        <span class="tag t5">3200 Hz</span>
+      </div>
+    </div>
+
+    <!-- Water Sensors Bundle -->
+    <div class="card c3">
+      <div class="card-top">
+        <div class="card-emoji">🧪</div>
+        <div>
+          <div class="card-title">Water Quality Sensor Pack — ชุด Sensor วัดคุณภาพน้ำ</div>
+          <div class="card-sub">pH · Turbidity · TDS · DO · อุณหภูมิ</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <p>ชุด sensor ครบถ้วนสำหรับ monitor คุณภาพน้ำ ใช้กับ ESP32 ADC (GPIO 32–39):</p>
+        <ul style="list-style:none;display:flex;flex-direction:column;gap:0.4rem;font-size:0.88rem;">
+          <li>🧬 <strong>pH Module</strong> — ค่า pH 0–14 เชื่อมผ่าน analog</li>
+          <li>🌊 <strong>Turbidity Sensor</strong> — วัดความขุ่น/ใส NTU unit</li>
+          <li>⚡ <strong>TDS Meter</strong> — วัด Total Dissolved Solids (ค่าแร่ธาตุ)</li>
+          <li>🌡️ <strong>DS18B20</strong> — อุณหภูมิน้ำ IP68 กันน้ำ</li>
+          <li>💨 <strong>DO Sensor</strong> — Dissolved Oxygen สำหรับ aquaculture</li>
+        </ul>
+        <p style="margin-top:0.5rem;font-size:0.85rem;color:var(--muted)">หมายเหตุ: pH และ turbidity sensor ต้อง calibrate เป็นระยะ — pH 2 จุด (buffer 4.0 &amp; 7.0), turbidity ด้วย standard solution</p>
+      </div>
+      <div class="tag-row">
+        <span class="tag t3">pH</span>
+        <span class="tag t1">Turbidity</span>
+        <span class="tag t2">TDS</span>
+        <span class="tag t4">Aquaculture</span>
+      </div>
+    </div>
+
+    <!-- ESP32-C5 Boards 2026 -->
+    <div class="card c1 wide">
+      <div class="card-top">
+        <div class="card-emoji">🔌</div>
+        <div>
+          <div class="card-title">บอร์ด ESP32-C5 ที่มีในตลาดปี 2026</div>
+          <div class="card-sub">SparkFun · Seeed XIAO · Waveshare</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="cards" style="gap:1rem;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));">
+          <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;padding:1rem;">
+            <div style="font-weight:700;color:var(--accent1);margin-bottom:0.4rem;">SparkFun Thing Plus ESP32-C5</div>
+            <div style="font-size:0.85rem;color:var(--muted);">Adafruit Feather form factor, LiPo battery connector, dual-band WiFi 6, Qwiic I2C connector เหมาะโปรเจกต์ต้องการ battery backup</div>
+          </div>
+          <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;padding:1rem;">
+            <div style="font-weight:700;color:var(--accent2);margin-bottom:0.4rem;">Seeed XIAO ESP32-C5</div>
+            <div style="font-size:0.85rem;color:var(--muted);">ขนาด 21×17.5 มม. USB-C, WiFi 6 dual-band, BT 5.0 LE, Zigbee + Thread, ราคาต่ำ เหมาะงานที่ต้องการ connectivity หลากหลาย</div>
+          </div>
+          <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;padding:1rem;">
+            <div style="font-weight:700;color:var(--accent5);margin-bottom:0.4rem;">Waveshare ESP32-C5</div>
+            <div style="font-size:0.85rem;color:var(--muted);">บอร์ดพัฒนา standard form factor, มี GPIO ครบ, เหมาะ prototyping และ evaluation board สำหรับ WiFi 6 application</div>
+          </div>
+        </div>
+      </div>
+      <div class="tag-row">
+        <span class="tag t1">ESP32-C5</span>
+        <span class="tag t2">WiFi 6</span>
+        <span class="tag t6">Feather</span>
+        <span class="tag t5">XIAO</span>
+        <span class="tag t4">2026</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ===== SECTION 4: Resources ===== -->
+  <div class="section-header" id="resources">
+    <div class="section-icon icon-orange">📚</div>
+    <div>
+      <h2>แหล่งข้อมูลและลิงก์อ้างอิง</h2>
+      <p>Datasheets · Libraries · Community · Research Papers</p>
+    </div>
+  </div>
+
+  <div class="cards">
+
+    <div class="card c6">
+      <div class="card-top">
+        <div class="card-emoji">📦</div>
+        <div>
+          <div class="card-title">Libraries &amp; Components</div>
+        </div>
+      </div>
+      <ul class="res-list">
+        <li><span class="res-dot"></span><span><a href="https://components.espressif.com/components/shyndman/esp32-ld2410" target="_blank">esp32-ld2410 component</a> — ESP-IDF component สำหรับ LD2410 radar</span></li>
+        <li><span class="res-dot g"></span><span><a href="https://arduino.cc/reference/en/libraries/ld2410" target="_blank">Arduino LD2410 Library</a> — library สำหรับ Arduino/ESP32</span></li>
+        <li><span class="res-dot p"></span><span><a href="https://docs.zephyrproject.org/latest/boards/espressif/common/soc-esp32c5-features.html" target="_blank">Zephyr ESP32-C5 Support</a> — features &amp; board config บน Zephyr RTOS</span></li>
+        <li><span class="res-dot o"></span><span><a href="https://ch.mathworks.com/help/matlab/supportpkg/predictive-maintenance-rotating-device-esp32-ML-example.html" target="_blank">MathWorks ESP32 Predictive Maintenance</a> — tutorial รัน ML model บน ESP32</span></li>
+      </ul>
+    </div>
+
+    <div class="card c4">
+      <div class="card-top">
+        <div class="card-emoji">🌐</div>
+        <div>
+          <div class="card-title">ข่าวสาร &amp; Hardware Reviews</div>
+        </div>
+      </div>
+      <ul class="res-list">
+        <li><span class="res-dot"></span><span><a href="https://www.cnx-software.com/2026/03/27/sparkfun-thing-plus-esp32-c5-board-offers-dual-band-wifi-6-adafruit-feather-pinout-lipo-battery-support/" target="_blank">SparkFun Thing Plus ESP32-C5</a> — CNX Software review (มี.ค. 2026)</span></li>
+        <li><span class="res-dot g"></span><span><a href="https://www.cnx-software.com/2026/01/16/xiao-esp32-c5-a-tiny-usb-c-iot-board-with-dual-band-wifi-6-bluetooth-5-0-le-zigbee-and-thread-connectivity/" target="_blank">XIAO ESP32-C5</a> — Seeed Studio tiny board review (ม.ค. 2026)</span></li>
+        <li><span class="res-dot o"></span><span><a href="https://hackaday.com/2026/07/13/get-your-esp32-sunny-side-up-with-this-solar-dev-board/" target="_blank">Solar Devboard V1 — ESP32-C6</a> — Hackaday (ก.ค. 2026)</span></li>
+        <li><span class="res-dot p"></span><span><a href="https://www.hackster.io/lucasfernando/build-a-water-quality-analyzer-from-esp32-dd317a" target="_blank">Water Quality Analyzer</a> — Hackster.io project guide</span></li>
+      </ul>
+    </div>
+
+    <div class="card c5">
+      <div class="card-top">
+        <div class="card-emoji">🔬</div>
+        <div>
+          <div class="card-title">งานวิจัยและบทความวิชาการ</div>
+        </div>
+      </div>
+      <ul class="res-list">
+        <li><span class="res-dot"></span><span><a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12609400/" target="_blank">Low-Cost IoT Predictive Maintenance via Vibration</a> — NCBI (2026)</span></li>
+        <li><span class="res-dot g"></span><span><a href="https://link.springer.com/10.1038/s41598-026-37287-3" target="_blank">ESP32 Low-Cost Water Quality System</a> — Springer Nature (2026)</span></li>
+        <li><span class="res-dot p"></span><span><a href="https://www.mdpi.com/2624-831X/7/2/42" target="_blank">pH &amp; Turbidity Calibration Study</a> — MDPI IoT Journal (พ.ค. 2026)</span></li>
+        <li><span class="res-dot o"></span><span><a href="https://developer.espressif.com/blog/2025/05/news-esp32c5-mp/" target="_blank">ESP32-C5 Mass Production Announcement</a> — Espressif Developer Blog (พ.ค. 2025)</span></li>
+      </ul>
+    </div>
+
+    <div class="card c2">
+      <div class="card-top">
+        <div class="card-emoji">💬</div>
+        <div>
+          <div class="card-title">Community &amp; Forums</div>
+        </div>
+      </div>
+      <ul class="res-list">
+        <li><span class="res-dot"></span><span><a href="https://community.home-assistant.io/t/mmwave-wars-one-sensor-module-to-rule-them-all/453260" target="_blank">mmWave Wars Thread</a> — HA Community เปรียบ mmWave sensors ทุกรุ่น</span></li>
+        <li><span class="res-dot g"></span><span><a href="https://community.home-assistant.io/t/ld2410-esphome-tips/477058" target="_blank">LD2410 ESPHome Tips</a> — HA Community tips &amp; tricks (active thread)</span></li>
+        <li><span class="res-dot o"></span><span><a href="https://hackaday.io/project/205577-supercapacitor-solar-iot-for-high-power-actuation" target="_blank">Supercapacitor Solar IoT</a> — Hackaday.io project solar + supercap</span></li>
+        <li><span class="res-dot p"></span><span><a href="https://www.instructables.com/Millimeter-Wave-Presence-Sensors-With-ESP32/" target="_blank">mmWave Presence Sensors — Instructables</a> — DIY guide step-by-step</span></li>
+      </ul>
+    </div>
+
+  </div>
+
+</main>
+
+<footer>
+  <p><strong>ESP32 &amp; Sensor Innovations</strong> — 13 ธันวาคม 2026 (พ.ศ. 2569)</p>
+  <p>หัวข้อวันนี้: ESP32-C5 Dual-Band WiFi 6 · mmWave LD2410 Radar · Solar IoT Nodes · Water Quality Monitor · BLE Indoor Positioning · TinyML Predictive Maintenance</p>
+  <p style="margin-top:0.75rem;font-size:0.78rem;">ข้อมูลรวบรวมจาก Espressif Developer Blog, CNX-Software, Hackaday, Hackster.io, Home Assistant Community, Springer, MDPI, NCBI และงานวิจัยอื่นๆ</p>
+</footer>
+
+</body>
+</html>
