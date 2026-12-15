@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESP32 &amp; Sensor Innovations - 15 ธันวาคม 2569</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,300;0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg-primary: #0f172a;
+    --bg-card: #1e293b;
+    --bg-card-hover: #263348;
+    --accent-blue: #38bdf8;
+    --accent-purple: #a78bfa;
+    --accent-green: #34d399;
+    --accent-orange: #fb923c;
+    --accent-pink: #f472b6;
+    --accent-yellow: #fbbf24;
+    --text-primary: #e2e8f0;
+    --text-muted: #94a3b8;
+    --border: #334155;
+    --tag-bg: #1e3a5f;
+  }
+
+  body {
+    font-family: 'Sarabun', sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.8;
+    min-height: 100vh;
+  }
+
+  /* ===== HEADER ===== */
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f2027 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 2.5rem 1rem 2rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 600px;
+    height: 300px;
+    background: radial-gradient(ellipse, rgba(56,189,248,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .header-badge {
+    display: inline-block;
+    background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple));
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    padding: 0.25rem 0.9rem;
+    border-radius: 999px;
+    margin-bottom: 1rem;
+    text-transform: uppercase;
+  }
+  header h1 {
+    font-size: clamp(1.6rem, 4vw, 2.4rem);
+    font-weight: 700;
+    background: linear-gradient(90deg, var(--accent-blue) 0%, var(--accent-purple) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 0.5rem;
+  }
+  header .subtitle {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+  }
+  .header-stats {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    margin-top: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .stat-item {
+    text-align: center;
+  }
+  .stat-item .stat-num {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--accent-blue);
+  }
+  .stat-item .stat-label {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  /* ===== LAYOUT ===== */
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2rem 1rem 4rem;
+  }
+
+  section {
+    margin-bottom: 3.5rem;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-icon {
+    font-size: 1.5rem;
+  }
+  .section-title {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+  .section-count {
+    margin-left: auto;
+    background: var(--border);
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+  }
+
+  /* ===== CARDS ===== */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    gap: 1.25rem;
+  }
+  .card-grid.single { grid-template-columns: 1fr; }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    transition: transform 0.2s, border-color 0.2s, background 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    border-radius: 12px 12px 0 0;
+  }
+  .card:hover {
+    transform: translateY(-3px);
+    background: var(--bg-card-hover);
+    border-color: rgba(56,189,248,0.4);
+  }
+
+  /* accent lines per section */
+  #innovations .card::before { background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple)); }
+  #projects   .card::before { background: linear-gradient(90deg, var(--accent-green), var(--accent-blue)); }
+  #sensors    .card::before { background: linear-gradient(90deg, var(--accent-orange), var(--accent-pink)); }
+  #resources  .card::before { background: linear-gradient(90deg, var(--accent-purple), var(--accent-pink)); }
+
+  .card-label {
+    display: inline-block;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    margin-bottom: 0.75rem;
+  }
+  .label-new    { background: rgba(56,189,248,0.15);  color: var(--accent-blue); }
+  .label-proj   { background: rgba(52,211,153,0.15);  color: var(--accent-green); }
+  .label-sensor { background: rgba(251,146,60,0.15);  color: var(--accent-orange); }
+  .label-hw     { background: rgba(167,139,250,0.15); color: var(--accent-purple); }
+  .label-tip    { background: rgba(251,191,36,0.15);  color: var(--accent-yellow); }
+  .label-res    { background: rgba(244,114,182,0.15); color: var(--accent-pink); }
+
+  .card h3 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+    line-height: 1.4;
+  }
+  .card p {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    margin-bottom: 0.75rem;
+    line-height: 1.7;
+  }
+  .card p strong { color: var(--text-primary); }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.75rem;
+  }
+  .tag {
+    font-size: 0.72rem;
+    background: var(--tag-bg);
+    color: var(--accent-blue);
+    padding: 0.2rem 0.55rem;
+    border-radius: 4px;
+    font-weight: 600;
+  }
+  .tag.green  { background: rgba(52,211,153,0.1);  color: var(--accent-green); }
+  .tag.orange { background: rgba(251,146,60,0.1);  color: var(--accent-orange); }
+  .tag.purple { background: rgba(167,139,250,0.1); color: var(--accent-purple); }
+  .tag.pink   { background: rgba(244,114,182,0.1); color: var(--accent-pink); }
+  .tag.yellow { background: rgba(251,191,36,0.1);  color: var(--accent-yellow); }
+
+  /* spec table inside card */
+  .spec-table {
+    width: 100%;
+    font-size: 0.82rem;
+    border-collapse: collapse;
+    margin: 0.75rem 0;
+  }
+  .spec-table tr { border-bottom: 1px solid var(--border); }
+  .spec-table tr:last-child { border-bottom: none; }
+  .spec-table td { padding: 0.3rem 0.4rem; color: var(--text-muted); }
+  .spec-table td:first-child { color: var(--text-primary); font-weight: 600; width: 42%; }
+
+  /* code block */
+  .code-block {
+    background: #0d1117;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.9rem 1rem;
+    font-family: 'Courier New', monospace;
+    font-size: 0.78rem;
+    color: #a3e635;
+    overflow-x: auto;
+    margin: 0.75rem 0;
+    line-height: 1.6;
+    white-space: pre;
+  }
+
+  /* highlight box */
+  .highlight-box {
+    background: linear-gradient(135deg, rgba(56,189,248,0.07), rgba(167,139,250,0.07));
+    border: 1px solid rgba(56,189,248,0.2);
+    border-radius: 8px;
+    padding: 0.9rem 1rem;
+    margin: 0.75rem 0;
+    font-size: 0.88rem;
+  }
+  .highlight-box.green  { background: rgba(52,211,153,0.07);  border-color: rgba(52,211,153,0.25); }
+  .highlight-box.orange { background: rgba(251,146,60,0.07);  border-color: rgba(251,146,60,0.25); }
+  .highlight-box.yellow { background: rgba(251,191,36,0.07);  border-color: rgba(251,191,36,0.25); }
+
+  /* resource link cards */
+  .resource-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+    text-decoration: none;
+    color: inherit;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .resource-card:hover { border-color: var(--accent-purple); background: var(--bg-card-hover); }
+  .resource-icon { font-size: 1.6rem; flex-shrink: 0; }
+  .resource-title { font-weight: 700; font-size: 0.95rem; color: var(--text-primary); }
+  .resource-desc  { font-size: 0.82rem; color: var(--text-muted); margin-top: 0.2rem; }
+  .resource-url   { font-size: 0.75rem; color: var(--accent-blue); margin-top: 0.3rem; word-break: break-all; }
+
+  .resources-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1rem;
+  }
+
+  /* ===== FOOTER ===== */
+  footer {
+    text-align: center;
+    padding: 2rem 1rem;
+    border-top: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 0.82rem;
+  }
+  footer strong { color: var(--accent-blue); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-badge">Daily ESP32 &amp; IoT Research</div>
+  <h1>ESP32 &amp; Sensor Innovations</h1>
+  <p class="subtitle">15 ธันวาคม พ.ศ. 2569 · รวมนวัตกรรมและไอเดียโปรเจกต์ล่าสุด</p>
+  <div class="header-stats">
+    <div class="stat-item">
+      <div class="stat-num">3</div>
+      <div class="stat-label">นวัตกรรมใหม่</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">4</div>
+      <div class="stat-label">ไอเดียโปรเจกต์</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">3</div>
+      <div class="stat-label">Sensors น่าสนใจ</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">6</div>
+      <div class="stat-label">แหล่งข้อมูล</div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ===== SECTION 1: INNOVATIONS ===== -->
+  <section id="innovations">
+    <div class="section-header">
+      <span class="section-icon">⚡</span>
+      <h2 class="section-title">นวัตกรรมและชิปใหม่ล่าสุด</h2>
+      <span class="section-count">3 รายการ</span>
+    </div>
+    <div class="card-grid">
+
+      <!-- Card 1 -->
+      <div class="card">
+        <span class="card-label label-new">ใหม่ล่าสุด · ST Micro</span>
+        <h3>IIS3DWB10IS — Vibration Sensor พร้อม AI ในชิปเดียว</h3>
+        <p>STMicroelectronics เปิดตัว <strong>IIS3DWB10IS</strong> ในเดือนมิถุนายน 2026 ซึ่งเป็น MEMS accelerometer รุ่นแรกที่มี <strong>ISPU 2.0 (Intelligent Sensor Processing Unit)</strong> ในตัว ช่วยให้รัน edge AI model ประมวลผลสัญญาณสั่นสะเทือนได้โดยตรงบนเซนเซอร์ โดยไม่ต้องส่งข้อมูลไปยัง MCU</p>
+        <table class="spec-table">
+          <tr><td>Bandwidth</td><td>10 kHz (ultrawide)</td></tr>
+          <tr><td>Noise density</td><td>35 µg/√Hz</td></tr>
+          <tr><td>Axes</td><td>3-axis (X, Y, Z)</td></tr>
+          <tr><td>AI Engine</td><td>ISPU 2.0 programmable core</td></tr>
+          <tr><td>Interface</td><td>SPI / I²C</td></tr>
+          <tr><td>ราคาเริ่มต้น</td><td>~$25 (order 1,000 pcs)</td></tr>
+        </table>
+        <div class="highlight-box orange">
+          <strong>จุดเด่น:</strong> ใช้ ST Edge AI Core แปลง pre-trained model เป็น C code แล้วฝังลง ISPU ได้ทันที เหมาะกับงาน predictive maintenance, industrial condition monitoring และ robotics โดยไม่ต้องใช้ MCU กำลังสูง
+        </div>
+        <div class="tags">
+          <span class="tag orange">MEMS</span>
+          <span class="tag orange">Edge AI</span>
+          <span class="tag orange">Vibration</span>
+          <span class="tag orange">Predictive Maintenance</span>
+        </div>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="card">
+        <span class="card-label label-hw">Hardware · Waveshare</span>
+        <h3>ESP32-P4 WiFi6 POE-ETH — บอร์ดรวม PoE + WiFi 6 ในตัว</h3>
+        <p>Waveshare ออกบอร์ด <strong>ESP32-P4-WIFI6-POE-ETH</strong> ที่รวม ESP32-P4 (multimedia MCU) เข้ากับ <strong>ESP32-C6</strong> เป็น wireless co-processor บนบอร์ดเดียว พร้อม PoE (Power over Ethernet) ในตัว เหมาะกับ industrial IoT node ที่ต้องการ multimedia + connectivity ครบครัน</p>
+        <table class="spec-table">
+          <tr><td>Main MCU</td><td>ESP32-P4 (RISC-V dual-core 400 MHz)</td></tr>
+          <tr><td>Wireless</td><td>ESP32-C6 (WiFi 6 + BT 5 + Zigbee + Thread)</td></tr>
+          <tr><td>Ethernet</td><td>Gigabit + PoE (802.3af)</td></tr>
+          <tr><td>Display</td><td>MIPI-DSI + RGB parallel</td></tr>
+          <tr><td>Camera</td><td>MIPI-CSI 2-lane</td></tr>
+          <tr><td>Setup</td><td>ESP-IDF 6 / Arduino</td></tr>
+        </table>
+        <div class="highlight-box">
+          <strong>Use case:</strong> Smart factory terminal, NVR camera node ที่รับ power จาก switch โดยไม่ต้องเดินสายไฟแยก — เหมาะมากสำหรับโรงงานและอาคารอัจฉริยะ
+        </div>
+        <div class="tags">
+          <span class="tag">ESP32-P4</span>
+          <span class="tag">ESP32-C6</span>
+          <span class="tag purple">PoE</span>
+          <span class="tag purple">WiFi 6</span>
+          <span class="tag purple">Gigabit</span>
+        </div>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="card">
+        <span class="card-label label-new">Open Source · ESP32-C3</span>
+        <h3>WiCAN Pro — OBD2/CAN-Bus Dongle รุ่นอัปเกรด</h3>
+        <p><strong>WiCAN Pro</strong> เป็น ESP32-C3 based OBD2 dongle รุ่นใหม่ที่รองรับ <strong>ELM327 protocol + RealDash พร้อมกัน</strong> ผ่านทั้ง WiFi และ BLE โดยไม่ต้องใช้แอป firmware เป็น open-source บน GitHub ใช้ได้กับรถยนต์ทุกรุ่นที่มีพอร์ต OBD-II และรองรับ Home Assistant integration ผ่าน MQTT</p>
+        <table class="spec-table">
+          <tr><td>MCU</td><td>ESP32-C3 (RISC-V)</td></tr>
+          <tr><td>Protocol</td><td>ELM327 + RealDash</td></tr>
+          <tr><td>Connectivity</td><td>WiFi + BLE พร้อมกัน</td></tr>
+          <tr><td>Power</td><td>OBD-II port (12V)</td></tr>
+          <tr><td>Firmware</td><td>Open-source (GitHub)</td></tr>
+          <tr><td>Integration</td><td>Home Assistant / MQTT</td></tr>
+        </table>
+        <div class="highlight-box green">
+          <strong>เปิดใช้งานใน Home Assistant:</strong> เพิ่มข้อมูลรถยนต์ เช่น RPM, ความเร็ว, อุณหภูมิน้ำมันเครื่อง เข้าสู่ dashboard ได้ทันที
+        </div>
+        <div class="tags">
+          <span class="tag green">OBD2</span>
+          <span class="tag green">CAN Bus</span>
+          <span class="tag green">ESP32-C3</span>
+          <span class="tag green">Home Assistant</span>
+          <span class="tag green">Open Source</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===== SECTION 2: PROJECT IDEAS ===== -->
+  <section id="projects">
+    <div class="section-header">
+      <span class="section-icon">🛠️</span>
+      <h2 class="section-title">ไอเดียโปรเจกต์น่าสร้าง</h2>
+      <span class="section-count">4 โปรเจกต์</span>
+    </div>
+    <div class="card-grid">
+
+      <!-- Project 1 -->
+      <div class="card">
+        <span class="card-label label-proj">Trending · 14 ธ.ค. 2026</span>
+        <h3>LEGO Photogrammetry 3D Scanner ด้วย ESP32 + Bluetooth Camera</h3>
+        <p>โปรเจกต์ viral จาก Tom's Hardware (14 ธ.ค. 2026) — นักพัฒนาสร้าง 3D scanner จาก <strong>LEGO + ESP32</strong> โดย ESP32 ควบคุม servo motor หมุนและเอียงวัตถุ พร้อมส่ง Bluetooth shutter trigger ให้สมาร์ทโฟนถ่ายภาพอัตโนมัติทีละมุม จากนั้นนำภาพเข้าซอฟต์แวร์ photogrammetry สร้างโมเดล 3D</p>
+        <div class="highlight-box">
+          <strong>วิธีทำโดยย่อ:</strong><br>
+          1. สร้าง turntable จาก LEGO + servo motor 2 แกน (tilt + rotate)<br>
+          2. ESP32 รัน BLE server ส่ง shutter command ให้มือถือ<br>
+          3. ถ่ายภาพ ~40–80 มุม แล้ว import เข้า Meshroom หรือ COLMAP<br>
+          4. ได้ 3D mesh พร้อม texture สำหรับ print หรือ AR
+        </div>
+        <div class="code-block"># ตัวอย่าง BLE shutter trigger (ESP32 Arduino)
+#include &lt;BLEDevice.h&gt;
+#include &lt;BLEServer.h&gt;
+// UUID สำหรับ BLE Camera Shutter
+#define SERVICE_UUID "00001802-0000-1000-8000-00805f9b34fb"
+// ส่ง alert level 0x02 เพื่อ trigger shutter
+pCharacteristic-&gt;setValue(std::string(1, 0x02));
+pCharacteristic-&gt;notify();</div>
+        <div class="tags">
+          <span class="tag green">Photogrammetry</span>
+          <span class="tag green">BLE</span>
+          <span class="tag green">LEGO</span>
+          <span class="tag green">3D Scan</span>
+          <span class="tag green">Servo</span>
+        </div>
+      </div>
+
+      <!-- Project 2 -->
+      <div class="card">
+        <span class="card-label label-proj">AI + Vision</span>
+        <h3>DIY AI Chess Coach ด้วย ESP32-S3 CAM + OpenAI Vision</h3>
+        <p>โปรเจกต์จาก How2Electronics (ธ.ค. 2026) ใช้ <strong>ESP32-S3 CAM</strong> ถ่ายภาพกระดาน chess แล้วส่งไปยัง OpenAI Vision API เพื่อวิเคราะห์ตำแหน่งหมาก และแนะนำ best move กลับมา แสดงผลบน OLED หรือ serial เหมาะสำหรับฝึกทักษะโดยไม่ต้องพก tablet</p>
+        <div class="highlight-box yellow">
+          <strong>Stack ที่ใช้:</strong> ESP32-S3 (OV2640 camera) → WiFi → HTTPS POST → OpenAI gpt-4o-mini vision → parse JSON → แสดงผล
+        </div>
+        <div class="code-block">// ส่งภาพ base64 ไปยัง OpenAI Vision
+String payload = "{\"model\":\"gpt-4o-mini\","
+  "\"messages\":[{\"role\":\"user\","
+  "\"content\":[{\"type\":\"image_url\","
+  "\"image_url\":{\"url\":\"data:image/jpeg;base64,"
+  + base64Image + "\"}},"
+  "{\"type\":\"text\","
+  "\"text\":\"Analyze this chess position and suggest the best move\"}]}]}";</div>
+        <div class="tags">
+          <span class="tag yellow">ESP32-S3</span>
+          <span class="tag yellow">OpenAI</span>
+          <span class="tag yellow">Vision AI</span>
+          <span class="tag yellow">Camera</span>
+        </div>
+      </div>
+
+      <!-- Project 3 -->
+      <div class="card">
+        <span class="card-label label-proj">Motor Control · NuttX</span>
+        <h3>ESP32-C6 Motor Control ด้วย NuttX RTOS — MCPWM + Encoder</h3>
+        <p>Espressif developer portal เผยแพร่ tutorial การทำ <strong>brushless motor control บน ESP32-C6 ด้วย NuttX RTOS</strong> ใช้ MCPWM peripheral, ADC สำหรับ current sensing และ quadrature encoder วัดความเร็ว ส่งข้อมูลผ่าน WiFi แบบ real-time ทดสอบ PID loop บน RTOS จริง</p>
+        <table class="spec-table">
+          <tr><td>MCU</td><td>ESP32-C6 (RISC-V 160 MHz)</td></tr>
+          <tr><td>RTOS</td><td>NuttX (Apache Licensed)</td></tr>
+          <tr><td>PWM</td><td>MCPWM (Motor Control PWM)</td></tr>
+          <tr><td>Feedback</td><td>Quadrature encoder + ADC</td></tr>
+          <tr><td>Telemetry</td><td>WiFi (2.4 GHz)</td></tr>
+          <tr><td>Control</td><td>PID speed loop</td></tr>
+        </table>
+        <div class="highlight-box green">
+          <strong>ทำไมต้อง NuttX:</strong> มี POSIX API, file system, task scheduling ที่สมบูรณ์กว่า FreeRTOS เหมาะกับโปรเจกต์ industrial ที่ต้องการ deterministic timing
+        </div>
+        <div class="tags">
+          <span class="tag">ESP32-C6</span>
+          <span class="tag green">NuttX</span>
+          <span class="tag green">MCPWM</span>
+          <span class="tag green">Motor Control</span>
+          <span class="tag green">PID</span>
+        </div>
+      </div>
+
+      <!-- Project 4 -->
+      <div class="card">
+        <span class="card-label label-proj">Automotive DIY</span>
+        <h3>ESP32 TWAI CAN Bus OBD-II Logger + Android BLE App</h3>
+        <p>สร้าง OBD-II data logger โดยใช้ <strong>TWAI controller ในตัว ESP32</strong> (Two-Wire Automotive Interface) ต่อกับ CAN transceiver <strong>SN65HVD230</strong> ราคาไม่กี่บาท อ่าน PID data จากรถยนต์แล้วส่งออก BLE ไปยัง Android App ที่สร้างด้วย MIT App Inventor หรือ Flutter</p>
+        <div class="highlight-box">
+          <strong>อุปกรณ์ที่ต้องใช้:</strong><br>
+          • ESP32 DevKit (~120฿)<br>
+          • SN65HVD230 CAN transceiver (~25฿)<br>
+          • OBD-II male connector (~80฿)<br>
+          • รวมต้นทุน: ~225฿ (เทียบกับ ELM327 Bluetooth ~600–1200฿)
+        </div>
+        <div class="code-block">// ESP-IDF TWAI config
+twai_general_config_t g_config =
+    TWAI_GENERAL_CONFIG_DEFAULT(GPIO_NUM_21, GPIO_NUM_22,
+                                 TWAI_MODE_NORMAL);
+twai_timing_config_t t_config =
+    TWAI_TIMING_CONFIG_500KBITS(); // OBD-II standard
+twai_filter_config_t f_config =
+    TWAI_FILTER_CONFIG_ACCEPT_ALL();
+twai_driver_install(&amp;g_config, &amp;t_config, &amp;f_config);</div>
+        <div class="tags">
+          <span class="tag">ESP32</span>
+          <span class="tag orange">TWAI</span>
+          <span class="tag orange">CAN Bus</span>
+          <span class="tag orange">OBD-II</span>
+          <span class="tag orange">BLE</span>
+          <span class="tag orange">Automotive</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===== SECTION 3: SENSORS ===== -->
+  <section id="sensors">
+    <div class="section-header">
+      <span class="section-icon">🔬</span>
+      <h2 class="section-title">Sensors &amp; Hardware น่าสนใจ</h2>
+      <span class="section-count">3 รายการ</span>
+    </div>
+    <div class="card-grid">
+
+      <!-- Sensor 1 -->
+      <div class="card">
+        <span class="card-label label-sensor">Industrial · Vibration</span>
+        <h3>IIS3DWB10IS Deep Dive — ISPU 2.0 กับ Edge AI จริง</h3>
+        <p>ข้อมูลเพิ่มเติมจาก ST Community: <strong>ISPU 2.0</strong> มี hardware accelerators ใหม่สำหรับ real-time signal processing และรัน AI model ขนาดเล็กได้บนเซนเซอร์โดยตรง โดยไม่ต้องตื่นตัว MCU หลัก ทำให้ใช้พลังงานต่ำมากในงาน condition monitoring ต่อเนื่อง 24/7</p>
+        <div class="highlight-box orange">
+          <strong>เปรียบกับรุ่นเก่า (IIS3DWB):</strong><br>
+          • IIS3DWB: raw data เท่านั้น → ต้องส่งไป MCU ประมวลผล<br>
+          • IIS3DWB10IS: AI inference ในชิป → ส่งแค่ผลลัพธ์ เช่น "normal / anomaly"<br>
+          → ลด data transfer และการตื่นของ MCU ได้ 90%+
+        </div>
+        <p><strong>Evaluation kit:</strong> STEVAL-MKI253KA — ใช้ร่วมกับ MEMS Studio และ ST Edge AI Core แปลง TFLite/ONNX model เป็น ISPU firmware ได้</p>
+        <div class="tags">
+          <span class="tag orange">IIS3DWB10IS</span>
+          <span class="tag orange">ISPU 2.0</span>
+          <span class="tag orange">Edge AI</span>
+          <span class="tag orange">ST Micro</span>
+          <span class="tag orange">Industrial</span>
+        </div>
+      </div>
+
+      <!-- Sensor 2 -->
+      <div class="card">
+        <span class="card-label label-sensor">Research · Energy Harvesting</span>
+        <h3>Battery-Free Structural Health Sensor — มหาวิทยาลัย Alberta</h3>
+        <p>นักวิจัยจาก University of Alberta (กรกฎาคม 2026) พัฒนาเซนเซอร์ <strong>wireless ไม่ต้องใช้แบตเตอรี่</strong> สำหรับตรวจสอบสภาพโครงสร้าง สะพาน และกังหันลม โดย harvest พลังงานจากสิ่งแวดล้อม พร้อม self-calibration เพื่อแก้ drift และลด false alarm</p>
+        <table class="spec-table">
+          <tr><td>Power source</td><td>Energy harvesting (ambient)</td></tr>
+          <tr><td>Battery</td><td>ไม่ต้องใช้</td></tr>
+          <tr><td>Maintenance</td><td>แทบเป็นศูนย์</td></tr>
+          <tr><td>Application</td><td>สะพาน, กังหันลม, โครงสร้างขนาดใหญ่</td></tr>
+          <tr><td>Self-calibration</td><td>มีในตัว</td></tr>
+          <tr><td>Status</td><td>งานวิจัย (ยังไม่เชิงพาณิชย์)</td></tr>
+        </table>
+        <div class="highlight-box green">
+          <strong>ไอเดียประยุกต์:</strong> ใช้แนวคิดเดียวกันกับ ESP32-C6 (Ultra Low Power mode) + piezoelectric energy harvester ทำ wireless strain gauge sensor สำหรับโครงสร้างอาคาร
+        </div>
+        <div class="tags">
+          <span class="tag green">Energy Harvesting</span>
+          <span class="tag green">Structural Health</span>
+          <span class="tag green">Battery-Free</span>
+          <span class="tag green">Research</span>
+        </div>
+      </div>
+
+      <!-- Sensor 3 -->
+      <div class="card">
+        <span class="card-label label-sensor">Award Winner 2026</span>
+        <h3>Omron 2JCIE-BL01 — Multi-Parameter Weather Sensor ไร้ชิ้นส่วนเคลื่อนที่</h3>
+        <p>Omron คว้ารางวัล IoT Breakthrough Award 2026 ด้วย environmental sensor ที่วัดพารามิเตอร์สภาพอากาศได้ครบในตัวเดียว: อุณหภูมิ ความชื้น แสง ความดันบรรยากาศ ความเร็วลม ทิศทางลม และปริมาณน้ำฝน <strong>โดยไม่มีชิ้นส่วนเคลื่อนที่เลย</strong> เหมาะกับ outdoor IoT node ที่ต้องการ lifespan ยาวนาน</p>
+        <div class="highlight-box yellow">
+          <strong>เหมาะสำหรับโปรเจกต์อะไร:</strong><br>
+          • Weather station ส่วนตัวต่อ ESP32 ผ่าน I²C/UART<br>
+          • Smart farm micro-climate monitoring<br>
+          • Urban heat island research node<br>
+          • Rooftop solar performance monitor
+        </div>
+        <div class="code-block"># อ่านข้อมูลจาก Omron 2JCIE-BL01 (BLE)
+# ใช้ esphome หรือ Python + bleak
+import asyncio
+from bleak import BleakClient
+
+async def read_omron(address):
+    async with BleakClient(address) as client:
+        # Service UUID: 0C4C3000-7700-46F4-AA96-D5E974E32A54
+        data = await client.read_gatt_char(
+            "0C4C3001-7700-46F4-AA96-D5E974E32A54")
+        temp = int.from_bytes(data[0:2], 'little') / 100
+        humidity = int.from_bytes(data[2:4], 'little') / 100
+        return temp, humidity</div>
+        <div class="tags">
+          <span class="tag yellow">Omron</span>
+          <span class="tag yellow">Weather Sensor</span>
+          <span class="tag yellow">No Moving Parts</span>
+          <span class="tag yellow">BLE</span>
+          <span class="tag yellow">Multi-Parameter</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===== SECTION 4: RESOURCES ===== -->
+  <section id="resources">
+    <div class="section-header">
+      <span class="section-icon">📚</span>
+      <h2 class="section-title">แหล่งข้อมูลและลิงก์อ้างอิง</h2>
+      <span class="section-count">6 แหล่ง</span>
+    </div>
+    <div class="resources-grid">
+
+      <a class="resource-card" href="https://www.st.com/en/mems-and-sensors/iis3dwb10is.html" target="_blank" rel="noopener">
+        <span class="resource-icon">🔴</span>
+        <div>
+          <div class="resource-title">ST IIS3DWB10IS Product Page</div>
+          <div class="resource-desc">หน้าสินค้าอย่างเป็นทางการ: datasheet, eval kit, tools</div>
+          <div class="resource-url">st.com/en/mems-and-sensors/iis3dwb10is.html</div>
+        </div>
+      </a>
+
+      <a class="resource-card" href="https://tomshardware.com/3d-printing/3d-scanning/enthusiast-builds-open-source-photogrammetry-3d-scanner-using-lego-and-an-esp32-microcontroller-handles-servo-motors-to-manipulate-subject-automatically-captures-images-on-smartphone-via-bluetooth" target="_blank" rel="noopener">
+        <span class="resource-icon">🔩</span>
+        <div>
+          <div class="resource-title">Tom's Hardware: LEGO + ESP32 3D Scanner</div>
+          <div class="resource-desc">รายละเอียดโปรเจกต์ open-source photogrammetry scanner ล่าสุด (14 ธ.ค. 2026)</div>
+          <div class="resource-url">tomshardware.com</div>
+        </div>
+      </a>
+
+      <a class="resource-card" href="https://github.com/jetpax/wican-fw" target="_blank" rel="noopener">
+        <span class="resource-icon">🚗</span>
+        <div>
+          <div class="resource-title">WiCAN Firmware (GitHub)</div>
+          <div class="resource-desc">ESP32-C3 OBD2/CAN bus open-source firmware รองรับ ELM327, MQTT, Home Assistant</div>
+          <div class="resource-url">github.com/jetpax/wican-fw</div>
+        </div>
+      </a>
+
+      <a class="resource-card" href="https://community.st.com/mems-and-sensors-62/vibration-monitoring-with-mems-sensors-real-time-edge-processing-with-iis3dwb10is-and-ispu-2-0-167117" target="_blank" rel="noopener">
+        <span class="resource-icon">🤖</span>
+        <div>
+          <div class="resource-title">ST Community: IIS3DWB10IS + ISPU 2.0</div>
+          <div class="resource-desc">Tutorial: vibration monitoring + real-time edge AI บน ISPU 2.0</div>
+          <div class="resource-url">community.st.com</div>
+        </div>
+      </a>
+
+      <a class="resource-card" href="https://www.ualberta.ca/en/news/spotlights/2026/07-july/revolutionary-new-sensor-tracks-the-condition-of-physical-infrastructure-without-batteries-or-wires.html" target="_blank" rel="noopener">
+        <span class="resource-icon">🌱</span>
+        <div>
+          <div class="resource-title">U of Alberta: Battery-Free Structural Sensor</div>
+          <div class="resource-desc">งานวิจัยเซนเซอร์ไร้แบตสำหรับโครงสร้างพื้นฐาน (กรกฎาคม 2026)</div>
+          <div class="resource-url">ualberta.ca</div>
+        </div>
+      </a>
+
+      <a class="resource-card" href="https://developer.espressif.com/tags/esp32-c6/" target="_blank" rel="noopener">
+        <span class="resource-icon">⚙️</span>
+        <div>
+          <div class="resource-title">Espressif Developer: ESP32-C6 Articles</div>
+          <div class="resource-desc">รวม articles และ tutorials ESP32-C6 จากทีม Espressif โดยตรง รวมถึง NuttX motor control</div>
+          <div class="resource-url">developer.espressif.com/tags/esp32-c6/</div>
+        </div>
+      </a>
+
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <p>สร้างเมื่อ <strong>15 ธันวาคม พ.ศ. 2569</strong> · ESP32 &amp; Sensor Daily Innovations</p>
+  <p style="margin-top:0.4rem;">แหล่งข้อมูล: STMicroelectronics · Tom's Hardware · GitHub (WiCAN) · University of Alberta · Espressif Developer Portal · How2Electronics</p>
+</footer>
+
+</body>
+</html>
