@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESP32 & Sensor Innovations - 16 ธันวาคม 2569</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,300;0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0f172a;
+    --bg2: #1e293b;
+    --bg3: #0f2436;
+    --accent: #38bdf8;
+    --accent2: #818cf8;
+    --accent3: #34d399;
+    --accent4: #fb923c;
+    --accent5: #f472b6;
+    --text: #e2e8f0;
+    --text2: #94a3b8;
+    --border: #334155;
+    --card: #1e293b;
+    --tag-bg: #1e3a5f;
+    --tag-text: #93c5fd;
+  }
+  body {
+    font-family: 'Sarabun', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.8;
+    min-height: 100vh;
+  }
+  /* Header */
+  header {
+    background: linear-gradient(135deg, #0ea5e9 0%, #6366f1 50%, #8b5cf6 100%);
+    padding: 3rem 2rem 2.5rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(ellipse at center, rgba(255,255,255,0.08) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  header .badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 999px;
+    padding: 0.3rem 1.1rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #fff;
+    margin-bottom: 1rem;
+    backdrop-filter: blur(4px);
+  }
+  header h1 {
+    font-size: clamp(1.6rem, 4vw, 2.6rem);
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 0.5rem;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+  }
+  header .sub {
+    color: rgba(255,255,255,0.85);
+    font-size: 1rem;
+    font-weight: 400;
+  }
+  .stats-row {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    margin-top: 1.8rem;
+    flex-wrap: wrap;
+  }
+  .stat-item {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 12px;
+    padding: 0.6rem 1.4rem;
+    text-align: center;
+    color: #fff;
+    backdrop-filter: blur(6px);
+  }
+  .stat-item .num { font-size: 1.5rem; font-weight: 700; display: block; }
+  .stat-item .label { font-size: 0.75rem; opacity: 0.85; }
+  /* Nav */
+  nav {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  nav ul {
+    display: flex;
+    list-style: none;
+    justify-content: center;
+    gap: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  nav ul::-webkit-scrollbar { display: none; }
+  nav a {
+    display: block;
+    padding: 0.9rem 1.4rem;
+    color: var(--text2);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.88rem;
+    transition: all 0.2s;
+    border-bottom: 3px solid transparent;
+    white-space: nowrap;
+  }
+  nav a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+  /* Main */
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2.5rem 1.2rem 4rem;
+  }
+  section { margin-bottom: 3.5rem; }
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    margin-bottom: 1.8rem;
+    padding-bottom: 0.9rem;
+    border-bottom: 2px solid var(--border);
+  }
+  .section-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    flex-shrink: 0;
+  }
+  .icon-blue { background: rgba(56,189,248,0.15); }
+  .icon-purple { background: rgba(129,140,248,0.15); }
+  .icon-green { background: rgba(52,211,153,0.15); }
+  .icon-orange { background: rgba(251,146,60,0.15); }
+  .section-header h2 {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .section-header p {
+    font-size: 0.85rem;
+    color: var(--text2);
+    margin-top: 0.1rem;
+  }
+  /* Cards grid */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.3rem;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.4rem;
+    transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    border-radius: 14px 14px 0 0;
+  }
+  .card-blue::before { background: linear-gradient(90deg, #38bdf8, #6366f1); }
+  .card-purple::before { background: linear-gradient(90deg, #818cf8, #c084fc); }
+  .card-green::before { background: linear-gradient(90deg, #34d399, #22d3ee); }
+  .card-orange::before { background: linear-gradient(90deg, #fb923c, #f59e0b); }
+  .card-pink::before { background: linear-gradient(90deg, #f472b6, #818cf8); }
+  .card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+    border-color: var(--accent2);
+  }
+  .card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.8rem;
+    margin-bottom: 0.8rem;
+  }
+  .card h3 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.4;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .chip-blue { background: rgba(56,189,248,0.15); color: #38bdf8; border: 1px solid rgba(56,189,248,0.3); }
+  .chip-purple { background: rgba(129,140,248,0.15); color: #818cf8; border: 1px solid rgba(129,140,248,0.3); }
+  .chip-green { background: rgba(52,211,153,0.15); color: #34d399; border: 1px solid rgba(52,211,153,0.3); }
+  .chip-orange { background: rgba(251,146,60,0.15); color: #fb923c; border: 1px solid rgba(251,146,60,0.3); }
+  .chip-pink { background: rgba(244,114,182,0.15); color: #f472b6; border: 1px solid rgba(244,114,182,0.3); }
+  .card p {
+    font-size: 0.88rem;
+    color: var(--text2);
+    line-height: 1.7;
+    margin-bottom: 0.9rem;
+  }
+  .card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.6rem;
+  }
+  .tag {
+    background: var(--tag-bg);
+    color: var(--tag-text);
+    padding: 0.2rem 0.6rem;
+    border-radius: 6px;
+    font-size: 0.72rem;
+    font-weight: 600;
+  }
+  /* Spec table */
+  .spec-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+    margin-top: 0.6rem;
+  }
+  .spec-table tr { border-bottom: 1px solid rgba(51,65,85,0.5); }
+  .spec-table tr:last-child { border: none; }
+  .spec-table td {
+    padding: 0.4rem 0.5rem;
+    color: var(--text2);
+  }
+  .spec-table td:first-child {
+    color: var(--text);
+    font-weight: 600;
+    width: 42%;
+    white-space: nowrap;
+  }
+  /* Project steps */
+  .steps {
+    list-style: none;
+    counter-reset: step;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-top: 0.6rem;
+  }
+  .steps li {
+    counter-increment: step;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+    font-size: 0.84rem;
+    color: var(--text2);
+    line-height: 1.5;
+  }
+  .steps li::before {
+    content: counter(step);
+    background: rgba(129,140,248,0.2);
+    color: var(--accent2);
+    min-width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.72rem;
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+  }
+  /* Wide card */
+  .card-wide {
+    grid-column: 1 / -1;
+  }
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1rem;
+    margin-top: 0.8rem;
+  }
+  .info-block {
+    background: rgba(15,36,54,0.6);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem;
+  }
+  .info-block .ib-label {
+    font-size: 0.75rem;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 0.4rem;
+    font-weight: 600;
+  }
+  .info-block .ib-value {
+    font-size: 0.95rem;
+    color: var(--text);
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  /* Resource links */
+  .resource-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1rem;
+  }
+  .resource-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem 1.2rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.9rem;
+    transition: all 0.2s;
+    text-decoration: none;
+  }
+  .resource-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+  }
+  .resource-icon {
+    width: 38px; height: 38px;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+  .resource-card .rc-title {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--text);
+    display: block;
+    margin-bottom: 0.2rem;
+  }
+  .resource-card .rc-desc {
+    font-size: 0.78rem;
+    color: var(--text2);
+    line-height: 1.4;
+  }
+  /* Highlight box */
+  .highlight {
+    background: linear-gradient(135deg, rgba(56,189,248,0.08), rgba(129,140,248,0.08));
+    border: 1px solid rgba(56,189,248,0.25);
+    border-left: 4px solid var(--accent);
+    border-radius: 10px;
+    padding: 1rem 1.2rem;
+    margin-top: 0.8rem;
+    font-size: 0.87rem;
+    color: var(--text2);
+    line-height: 1.6;
+  }
+  .highlight strong { color: var(--accent); }
+  /* Performance bar */
+  .perf-bar-wrap {
+    margin: 0.5rem 0 0.3rem;
+  }
+  .perf-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    color: var(--text2);
+    margin-bottom: 0.3rem;
+  }
+  .perf-bar {
+    height: 7px;
+    background: var(--border);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .perf-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+  }
+  /* Footer */
+  footer {
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+    padding: 2rem 1.5rem;
+    text-align: center;
+    color: var(--text2);
+    font-size: 0.82rem;
+  }
+  footer strong { color: var(--text); }
+  footer .refs {
+    margin-top: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+  footer .ref-link {
+    color: var(--accent);
+    text-decoration: none;
+    padding: 0.2rem 0.6rem;
+    background: rgba(56,189,248,0.08);
+    border: 1px solid rgba(56,189,248,0.2);
+    border-radius: 6px;
+    font-size: 0.75rem;
+    transition: all 0.2s;
+  }
+  footer .ref-link:hover { background: rgba(56,189,248,0.15); }
+  @media (max-width: 600px) {
+    main { padding: 1.5rem 0.9rem 3rem; }
+    .cards-grid { grid-template-columns: 1fr; }
+    .resource-list { grid-template-columns: 1fr; }
+    .stats-row { gap: 0.8rem; }
+    .card-wide { grid-column: auto; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="badge">🔬 Daily ESP32 Innovation Brief</div>
+  <h1>ESP32 &amp; Sensor Innovations</h1>
+  <p class="sub">16 ธันวาคม 2569 &nbsp;·&nbsp; TinyML · mmWave Radar · LoRaWAN · Zephyr RTOS · Water Quality IoT</p>
+  <div class="stats-row">
+    <div class="stat-item"><span class="num">4</span><span class="label">นวัตกรรม</span></div>
+    <div class="stat-item"><span class="num">4</span><span class="label">ไอเดียโปรเจกต์</span></div>
+    <div class="stat-item"><span class="num">4</span><span class="label">Sensors/Hardware</span></div>
+    <div class="stat-item"><span class="num">8</span><span class="label">แหล่งข้อมูล</span></div>
+  </div>
+</header>
+
+<nav>
+  <ul>
+    <li><a href="#innovations">🚀 นวัตกรรม</a></li>
+    <li><a href="#projects">💡 ไอเดียโปรเจกต์</a></li>
+    <li><a href="#sensors">📡 Sensors</a></li>
+    <li><a href="#resources">🔗 แหล่งข้อมูล</a></li>
+  </ul>
+</nav>
+
+<main>
+
+  <!-- SECTION 1: INNOVATIONS -->
+  <section id="innovations">
+    <div class="section-header">
+      <div class="section-icon icon-blue">🚀</div>
+      <div>
+        <h2>นวัตกรรมและเทคโนโลยีใหม่</h2>
+        <p>ESP32 edge AI, Zephyr RTOS, AWS Alexa Connect Kit และ Secure IoT</p>
+      </div>
+    </div>
+    <div class="cards-grid">
+
+      <div class="card card-blue">
+        <div class="card-top">
+          <h3>ESP32-C5 + BMI270 — Edge AI Sensor Fusion</h3>
+          <span class="chip chip-blue">🧠 TinyML</span>
+        </div>
+        <p>Espressif ประกาศ workshop ใหม่ชื่อ "ESP TFLite Micro" สาธิตการรัน TensorFlow Lite Micro บน ESP32-C5 จับคู่กับ BMI270 gyroscope เพื่อทำ activity classification โดยตรงบนอุปกรณ์ ไม่ต้องส่งข้อมูลขึ้น Cloud</p>
+        <div class="highlight">
+          <strong>Key idea:</strong> Local inference บน edge หมายถึง latency ต่ำกว่า, ใช้ bandwidth น้อยกว่า และข้อมูลไม่ออกจากอุปกรณ์ เหมาะกับ wearable และ industrial sensor ที่ต้องการ privacy
+        </div>
+        <div class="card-tags">
+          <span class="tag">ESP32-C5</span><span class="tag">TFLite Micro</span><span class="tag">BMI270</span><span class="tag">Edge AI</span>
+        </div>
+      </div>
+
+      <div class="card card-purple">
+        <div class="card-top">
+          <h3>Zephyr RTOS รองรับ Waveshare ESP32-P4 WiFi6 แล้ว</h3>
+          <span class="chip chip-purple">🔧 RTOS</span>
+        </div>
+        <p>เอกสาร Zephyr Project อัปเดตรองรับบอร์ด Waveshare ESP32-P4-WiFi6 และ ESP32-P4-WiFi6-DEV-KIT ทำให้นักพัฒนาสามารถใช้ Zephyr กับ ESP32-P4 dual-core RISC-V ได้อย่างเป็นทางการ</p>
+        <table class="spec-table">
+          <tr><td>CPU</td><td>ESP32-P4 Dual-core 400 MHz RISC-V</td></tr>
+          <tr><td>Wireless</td><td>ESP32-C6 (Wi-Fi 6 + BLE 5.4 + Zigbee)</td></tr>
+          <tr><td>RTOS Support</td><td>Zephyr, ESP-IDF, NuttX, FreeRTOS</td></tr>
+          <tr><td>OS Docs</td><td>docs.zephyrproject.org (อัปเดต 2026)</td></tr>
+        </table>
+        <div class="card-tags">
+          <span class="tag">ESP32-P4</span><span class="tag">Zephyr</span><span class="tag">RISC-V</span><span class="tag">Waveshare</span>
+        </div>
+      </div>
+
+      <div class="card card-green">
+        <div class="card-top">
+          <h3>ESP32-C6 รองรับ Amazon Alexa Connect Kit SDK</h3>
+          <span class="chip chip-green">☁️ AWS</span>
+        </div>
+        <p>เมษายน 2026 — Espressif ประกาศว่า ESP32-C6 รองรับ Amazon Alexa Connect Kit SDK อย่างเป็นทางการ ทำให้สามารถสร้างอุปกรณ์ Smart Home ที่ทำงานร่วมกับ Alexa ได้โดยตรง โดยใช้ Wi-Fi 6, Zigbee และ Thread/Matter บนชิปเดียว</p>
+        <div class="highlight">
+          <strong>ใหม่:</strong> การรวม Matter + Alexa + Thread บน ESP32-C6 เปิดโอกาสสร้าง Smart Home Gateway ราคาต่ำที่ compatible กับ ecosystem ใหญ่ทั้ง Apple HomeKit, Google Home และ Amazon Alexa พร้อมกัน
+        </div>
+        <div class="card-tags">
+          <span class="tag">ESP32-C6</span><span class="tag">Alexa</span><span class="tag">Matter</span><span class="tag">Thread</span>
+        </div>
+      </div>
+
+      <div class="card card-orange">
+        <div class="card-top">
+          <h3>ESP32 Encrypted Sensor Communications — Secure IoT</h3>
+          <span class="chip chip-orange">🔒 Security</span>
+        </div>
+        <p>งานวิจัยล่าสุด (2026) แสดงให้เห็นว่า ESP32 สามารถเข้ารหัส sensor data end-to-end ด้วย TLS 1.3 และ MQTT over TLS ได้อย่างมีประสิทธิภาพ โดยใช้ Secure Boot + Flash Encryption ของ ESP32 ร่วมกับ X.509 certificates</p>
+        <table class="spec-table">
+          <tr><td>Protocol Stack</td><td>MQTT over TLS 1.3</td></tr>
+          <tr><td>Key Storage</td><td>ESP32 eFuse (burn once)</td></tr>
+          <tr><td>Secure Boot</td><td>V2 (RSA-PSS / ECDSA)</td></tr>
+          <tr><td>Flash Enc.</td><td>AES-256-XTS</td></tr>
+        </table>
+        <div class="card-tags">
+          <span class="tag">Secure Boot</span><span class="tag">TLS 1.3</span><span class="tag">MQTT</span><span class="tag">eFuse</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- SECTION 2: PROJECTS -->
+  <section id="projects">
+    <div class="section-header">
+      <div class="section-icon icon-purple">💡</div>
+      <div>
+        <h2>ไอเดียโปรเจกต์ที่น่าทำ</h2>
+        <p>mmWave Presence Sensor, LoRaWAN Water Quality, TinyML Biometric, Vision Classifier</p>
+      </div>
+    </div>
+    <div class="cards-grid">
+
+      <div class="card card-purple card-wide">
+        <div class="card-top">
+          <h3>DIY mmWave Presence Sensor ด้วย ESP32-C6 + HLK-LD2412</h3>
+          <span class="chip chip-purple">🏠 Smart Home</span>
+        </div>
+        <p>สร้าง presence sensor แบบ Zigbee สำหรับ Home Assistant โดยใช้ ESP32-C6 (รองรับ Zigbee native) + HLK-LD2412 radar 24 GHz ตรวจจับคนนิ่ง/นอนหลับได้ต่างจาก PIR ทั่วไป firmware ทำงานในระบบ production ตั้งแต่ต้นปี 2026</p>
+        <div class="info-grid">
+          <div class="info-block">
+            <div class="ib-label">MCU</div>
+            <div class="ib-value">ESP32-C6 (Zigbee + BLE + Wi-Fi 6)</div>
+          </div>
+          <div class="info-block">
+            <div class="ib-label">Radar Sensor</div>
+            <div class="ib-value">HLK-LD2412 (24 GHz FMCW)</div>
+          </div>
+          <div class="info-block">
+            <div class="ib-label">Range</div>
+            <div class="ib-value">ถึง 8 เมตร (ตรวจจับคนนิ่ง)</div>
+          </div>
+          <div class="info-block">
+            <div class="ib-label">Interface</div>
+            <div class="ib-value">UART → ESP32, Zigbee → Hub</div>
+          </div>
+          <div class="info-block">
+            <div class="ib-label">Platform</div>
+            <div class="ib-value">ESPHome / Home Assistant</div>
+          </div>
+          <div class="info-block">
+            <div class="ib-label">ต้นทุนประมาณ</div>
+            <div class="ib-value">~500–700 บาท (บอร์ด + radar)</div>
+          </div>
+        </div>
+        <ul class="steps">
+          <li>ต่อ HLK-LD2412 TX/RX เข้า ESP32-C6 GPIO (UART2) และ OUT pin → GPIO input</li>
+          <li>เขียน firmware ด้วย ESPHome หรือ Arduino + Zigbee library</li>
+          <li>ตั้งค่า sensitivity zones ผ่าน Bluetooth App ของ Hi-Link</li>
+          <li>pair กับ Home Assistant ผ่าน Zigbee coordinator (เช่น Sonoff Zigbee Dongle)</li>
+          <li>ใช้ automation: "เปิดแอร์/ไฟ เมื่อมีคน" และ "ปิด เมื่อห้องว่าง 10 นาที"</li>
+        </ul>
+        <div class="card-tags">
+          <span class="tag">ESP32-C6</span><span class="tag">HLK-LD2412</span><span class="tag">Zigbee</span><span class="tag">Home Assistant</span><span class="tag">ESPHome</span>
+        </div>
+      </div>
+
+      <div class="card card-green">
+        <div class="card-top">
+          <h3>LoRaWAN Water Quality Monitor ด้วย Heltec LoRa32-V3</h3>
+          <span class="chip chip-green">🌊 Water IoT</span>
+        </div>
+        <p>สร้างระบบตรวจสอบคุณภาพน้ำแม่น้ำ/คลอง ด้วย Heltec WiFi LoRa32-V3 บนพื้นฐาน ESP32-S3 + LoRa 868 MHz ส่งข้อมูลผ่าน The Things Network แล้วแสดงผลบน Grafana — ต้นทุนต่ำกว่า $80</p>
+        <table class="spec-table">
+          <tr><td>MCU/Radio</td><td>Heltec WiFi LoRa32-V3 (ESP32-S3 + SX1262)</td></tr>
+          <tr><td>Sensors</td><td>pH, Turbidity, Temp, DO, TDS</td></tr>
+          <tr><td>Network</td><td>LoRaWAN → The Things Network (TTN)</td></tr>
+          <tr><td>Dashboard</td><td>Node-RED + MySQL + Grafana</td></tr>
+          <tr><td>Battery Life</td><td>~1 ปี (ด้วย deep sleep)</td></tr>
+        </table>
+        <div class="card-tags">
+          <span class="tag">Heltec LoRa32-V3</span><span class="tag">LoRaWAN</span><span class="tag">TTN</span><span class="tag">Grafana</span>
+        </div>
+      </div>
+
+      <div class="card card-blue">
+        <div class="card-top">
+          <h3>TinyML Multimodal Biometric บน ESP32-S3</h3>
+          <span class="chip chip-blue">🧬 Biometric</span>
+        </div>
+        <p>งานวิจัย MDPI Sensors (มิถุนายน 2026) แสดงระบบ biometric อเนกประสงค์บน ESP32 ทำงาน 38 ชั่วโมงต่อเนื่องบนแบตเตอรี่ 600 mAh รองรับ face, voice และ person classification พร้อมกัน</p>
+        <div class="perf-bar-wrap">
+          <div class="perf-label"><span>Battery Life</span><span>38 ชั่วโมง / 600 mAh</span></div>
+          <div class="perf-bar"><div class="perf-fill" style="width:85%"></div></div>
+        </div>
+        <div class="perf-bar-wrap">
+          <div class="perf-label"><span>Inference Speed (keyword spot)</span><span>20–30 FPS</span></div>
+          <div class="perf-bar"><div class="perf-fill" style="width:72%"></div></div>
+        </div>
+        <div class="perf-bar-wrap">
+          <div class="perf-label"><span>Vision (64×64 image)</span><span>6.3 FPS</span></div>
+          <div class="perf-bar"><div class="perf-fill" style="width:40%"></div></div>
+        </div>
+        <div class="card-tags">
+          <span class="tag">ESP32-S3</span><span class="tag">TensorFlow Lite</span><span class="tag">Biometric</span><span class="tag">Edge AI</span>
+        </div>
+      </div>
+
+      <div class="card card-orange">
+        <div class="card-top">
+          <h3>ESP32-S3 Vision Classifier ด้วย TF Lite Micro + Edge Impulse</h3>
+          <span class="chip chip-orange">📷 Vision AI</span>
+        </div>
+        <p>งานวิจัยจาก arXiv (เมษายน 2026) สาธิต on-device image training และ inference บน Seeed XIAO ESP32S3 ML Kit ผลลัพธ์: 3-class 64×64 image classifier ใช้เวลา train ~9 นาที และ inference real-time ที่ 6.3 FPS</p>
+        <ul class="steps">
+          <li>ใช้ Seeed XIAO ESP32S3 Sense (มี OV2640 camera built-in)</li>
+          <li>เก็บ dataset บน SD card → train ด้วย Edge Impulse หรือ Colab</li>
+          <li>Export เป็น TFLite Micro .tflite + header file</li>
+          <li>Compile รวมกับ Arduino / ESP-IDF → Flash ลงบอร์ด</li>
+          <li>ทดสอบ real-time classification ผ่าน Serial Monitor</li>
+        </ul>
+        <div class="card-tags">
+          <span class="tag">ESP32-S3 XIAO</span><span class="tag">TF Lite Micro</span><span class="tag">OV2640</span><span class="tag">Edge Impulse</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- SECTION 3: SENSORS & HARDWARE -->
+  <section id="sensors">
+    <div class="section-header">
+      <div class="section-icon icon-green">📡</div>
+      <div>
+        <h2>Sensors &amp; Hardware น่าสนใจ</h2>
+        <p>HLK-LD2412, HLK-LD2420, Heltec LoRa32-V3, และ ESP32-P4 Smart 86 Box</p>
+      </div>
+    </div>
+    <div class="cards-grid">
+
+      <div class="card card-green">
+        <div class="card-top">
+          <h3>HLK-LD2412 — 24 GHz mmWave Radar รุ่นใหม่</h3>
+          <span class="chip chip-green">📡 Radar</span>
+        </div>
+        <p>HLK-LD2412 จาก Hi-Link เป็น mmWave radar รุ่นอัปเกรดจาก LD2410 ซีรีส์ ใช้งานได้กับ ESP32 ผ่าน UART, firmware open-source ที่ community พัฒนาต่อ รองรับทั้ง LD2410/LD2410B/LD2412</p>
+        <table class="spec-table">
+          <tr><td>ความถี่</td><td>24 GHz FMCW</td></tr>
+          <tr><td>Range</td><td>ถึง 8 เมตร</td></tr>
+          <tr><td>Azimuth</td><td>±60°</td></tr>
+          <tr><td>Tilt</td><td>±35°</td></tr>
+          <tr><td>Interface</td><td>UART (256000 baud)</td></tr>
+          <tr><td>Output</td><td>Presence/Motion/Still target</td></tr>
+          <tr><td>Voltage</td><td>5V / ~100 mA</td></tr>
+        </table>
+        <div class="card-tags">
+          <span class="tag">24GHz</span><span class="tag">FMCW</span><span class="tag">Presence</span><span class="tag">Hi-Link</span>
+        </div>
+      </div>
+
+      <div class="card card-blue">
+        <div class="card-top">
+          <h3>HLK-LD2420 — Compact mmWave 20×20 mm</h3>
+          <span class="chip chip-blue">📡 Compact</span>
+        </div>
+        <p>HLK-LD2420 เป็น 24 GHz radar ขนาดเล็กมาก 20×20 mm เหมาะกับโปรเจกต์ที่พื้นที่จำกัด มักถูกจับคู่กับ ESP32-S3 สำหรับ presence detection ภายในบ้าน รองรับ Tasmota โดยตรง</p>
+        <table class="spec-table">
+          <tr><td>ขนาด PCB</td><td>20 × 20 mm</td></tr>
+          <tr><td>ความถี่</td><td>24 GHz</td></tr>
+          <tr><td>Interface</td><td>UART → ESP32</td></tr>
+          <tr><td>Tasmota Support</td><td>✅ รองรับ LD2420 driver</td></tr>
+          <tr><td>Use case</td><td>Room presence, smart light</td></tr>
+        </table>
+        <div class="card-tags">
+          <span class="tag">HLK-LD2420</span><span class="tag">Compact</span><span class="tag">Tasmota</span><span class="tag">Smart Light</span>
+        </div>
+      </div>
+
+      <div class="card card-purple">
+        <div class="card-top">
+          <h3>Heltec WiFi LoRa32-V3 — ESP32-S3 + LoRa SX1262</h3>
+          <span class="chip chip-purple">📶 LoRa</span>
+        </div>
+        <p>บอร์ดยอดนิยมสำหรับโปรเจกต์ LoRaWAN รวม ESP32-S3 + SX1262 LoRa 868/915 MHz มี display OLED 0.96" ในตัว, USB-C, และรองรับ battery (Li-Po) พร้อม charging circuit ในตัว</p>
+        <table class="spec-table">
+          <tr><td>MCU</td><td>ESP32-S3 (dual-core 240 MHz)</td></tr>
+          <tr><td>LoRa</td><td>SX1262 (868 / 915 MHz)</td></tr>
+          <tr><td>Display</td><td>OLED 128×64 (0.96")</td></tr>
+          <tr><td>Battery</td><td>Li-Po 3.7V + charging</td></tr>
+          <tr><td>Deep Sleep</td><td>ใช้ไฟน้อยมาก → 1 ปีต่อชาร์จ</td></tr>
+        </table>
+        <div class="card-tags">
+          <span class="tag">Heltec</span><span class="tag">ESP32-S3</span><span class="tag">SX1262</span><span class="tag">LoRaWAN</span>
+        </div>
+      </div>
+
+      <div class="card card-orange">
+        <div class="card-top">
+          <h3>ESP32-P4 Smart 86 Box — Wall Panel Touch 4" พร้อม Voice</h3>
+          <span class="chip chip-orange">🖥️ Panel</span>
+        </div>
+        <p>Wall panel รุ่นใหม่ขนาด 86×86 mm (มาตรฐานไทย/จีน) ใช้ ESP32-P4 กับหน้าจอ touch 4 นิ้ว และรองรับ voice command ในตัว ถูกพูดถึงใน Home Assistant community ว่าเป็น next-gen wall panel ที่น่าสนใจที่สุด</p>
+        <div class="info-grid">
+          <div class="info-block">
+            <div class="ib-label">MCU</div>
+            <div class="ib-value">ESP32-P4 (RISC-V 400 MHz)</div>
+          </div>
+          <div class="info-block">
+            <div class="ib-label">Display</div>
+            <div class="ib-value">4" Capacitive Touch</div>
+          </div>
+          <div class="info-block">
+            <div class="ib-label">Voice</div>
+            <div class="ib-value">Built-in Microphone + Speaker</div>
+          </div>
+          <div class="info-block">
+            <div class="ib-label">Size</div>
+            <div class="ib-value">86 × 86 mm (Standard EU/TH)</div>
+          </div>
+        </div>
+        <div class="card-tags">
+          <span class="tag">ESP32-P4</span><span class="tag">Wall Panel</span><span class="tag">Touch Screen</span><span class="tag">Voice UI</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- SECTION 4: RESOURCES -->
+  <section id="resources">
+    <div class="section-header">
+      <div class="section-icon icon-orange">🔗</div>
+      <div>
+        <h2>แหล่งข้อมูลและลิงก์อ้างอิง</h2>
+        <p>เอกสาร งานวิจัย และบทความที่ใช้ในฉบับนี้</p>
+      </div>
+    </div>
+    <div class="resource-list">
+
+      <a href="https://developer.espressif.com/workshops/esp-tflite-micro/introduction/" class="resource-card" target="_blank" rel="noopener">
+        <div class="resource-icon" style="background:rgba(56,189,248,0.12)">📘</div>
+        <div>
+          <span class="rc-title">Espressif TFLite Micro Workshop</span>
+          <span class="rc-desc">Workshop อย่างเป็นทางการ: Edge AI บน ESP32 ด้วย TensorFlow Lite Micro</span>
+        </div>
+      </a>
+
+      <a href="https://docs.zephyrproject.org/latest/boards/waveshare/esp32p4_wifi6/doc/index.html" class="resource-card" target="_blank" rel="noopener">
+        <div class="resource-icon" style="background:rgba(129,140,248,0.12)">🔧</div>
+        <div>
+          <span class="rc-title">Zephyr: ESP32-P4 WiFi6 Board</span>
+          <span class="rc-desc">เอกสาร Zephyr RTOS สำหรับบอร์ด Waveshare ESP32-P4 WiFi6</span>
+        </div>
+      </a>
+
+      <a href="https://smarthomescene.com/diy/diy-zigbee-mmwave-presence-sensor-with-esp32-c6-and-ld2410/" class="resource-card" target="_blank" rel="noopener">
+        <div class="resource-icon" style="background:rgba(52,211,153,0.12)">🏠</div>
+        <div>
+          <span class="rc-title">DIY Zigbee mmWave Sensor Guide</span>
+          <span class="rc-desc">SmartHomeScene: ทำ presence sensor ด้วย ESP32-C6 + LD2410 + ESPHome</span>
+        </div>
+      </a>
+
+      <a href="https://community.home-assistant.io/t/hlk-ld2412-security-system-standalone-esp32-firmware-with-24-ghz-mmwave-detection-mqtt-alarm-web-ui/1003678" class="resource-card" target="_blank" rel="noopener">
+        <div class="resource-icon" style="background:rgba(251,146,60,0.12)">🔒</div>
+        <div>
+          <span class="rc-title">HLK-LD2412 Security Firmware</span>
+          <span class="rc-desc">HA Community: standalone ESP32 firmware พร้อม MQTT alarm และ Web UI</span>
+        </div>
+      </a>
+
+      <a href="https://publisher.uthm.edu.my/periodicals/index.php/peat/article/view/22982" class="resource-card" target="_blank" rel="noopener">
+        <div class="resource-icon" style="background:rgba(52,211,153,0.12)">🌊</div>
+        <div>
+          <span class="rc-title">LoRaWAN Water Quality (UTHM 2026)</span>
+          <span class="rc-desc">งานวิจัย: IoT Water Quality Node + Cloud Storage + Grafana Dashboard</span>
+        </div>
+      </a>
+
+      <a href="https://alphaxiv.org/abs/2604.23012" class="resource-card" target="_blank" rel="noopener">
+        <div class="resource-icon" style="background:rgba(56,189,248,0.12)">🔬</div>
+        <div>
+          <span class="rc-title">On-Device Vision Training (arXiv 2026)</span>
+          <span class="rc-desc">งานวิจัย: Image training + inference บน ESP32-S3 XIAO 6.3 FPS</span>
+        </div>
+      </a>
+
+      <a href="https://www.mdpi.com/2673-4591/115/1/13" class="resource-card" target="_blank" rel="noopener">
+        <div class="resource-icon" style="background:rgba(129,140,248,0.12)">🧬</div>
+        <div>
+          <span class="rc-title">Multimodal Biometric on ESP32 (MDPI 2026)</span>
+          <span class="rc-desc">งานวิจัย: 38h battery life บน 600mAh ด้วย face+voice+person classifier</span>
+        </div>
+      </a>
+
+      <a href="https://tnsafety.com/secure-iot-data-collection-breakthrough-esp32-enables-encrypted-sensor-communications" class="resource-card" target="_blank" rel="noopener">
+        <div class="resource-icon" style="background:rgba(251,146,60,0.12)">🔐</div>
+        <div>
+          <span class="rc-title">ESP32 Secure IoT Data Collection</span>
+          <span class="rc-desc">บทความ: ESP32 Encrypted Sensor Communications Breakthrough</span>
+        </div>
+      </a>
+
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <strong>ESP32 &amp; Sensor Innovations Daily</strong> — สร้างอัตโนมัติโดย AI Researcher Agent<br>
+  วันที่สร้าง: 16 ธันวาคม 2569 (16 December 2026) &nbsp;|&nbsp; ฉบับที่ 21 ของเดือนธันวาคม
+  <div class="refs">
+    <a href="https://espressif.com" class="ref-link">espressif.com</a>
+    <a href="https://zephyrproject.org" class="ref-link">zephyrproject.org</a>
+    <a href="https://smarthomescene.com" class="ref-link">smarthomescene.com</a>
+    <a href="https://hackster.io" class="ref-link">hackster.io</a>
+    <a href="https://community.home-assistant.io" class="ref-link">home-assistant.io</a>
+    <a href="https://mdpi.com/sensors" class="ref-link">MDPI Sensors</a>
+  </div>
+</footer>
+
+</body>
+</html>
