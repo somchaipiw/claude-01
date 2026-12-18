@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESP32 &amp; Sensor Innovations - 18 ธันวาคม 2569</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,300;0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f172a;
+    --bg2: #1e293b;
+    --bg3: #263347;
+    --border: #334155;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --accent-blue: #38bdf8;
+    --accent-green: #4ade80;
+    --accent-purple: #a78bfa;
+    --accent-orange: #fb923c;
+    --accent-pink: #f472b6;
+    --accent-yellow: #facc15;
+    --tag-bg: #1e3a4f;
+    --tag-text: #7dd3fc;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Sarabun', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.8;
+    min-height: 100vh;
+  }
+
+  /* ─── HEADER ─── */
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #1a2744 50%, #0f172a 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 2.5rem 1.5rem 2rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 60% 40% at 50% 0%, rgba(56,189,248,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .header-badge {
+    display: inline-block;
+    background: rgba(56,189,248,0.15);
+    border: 1px solid rgba(56,189,248,0.3);
+    color: var(--accent-blue);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 0.25rem 0.9rem;
+    border-radius: 999px;
+    margin-bottom: 1rem;
+  }
+  header h1 {
+    font-size: clamp(1.6rem, 5vw, 2.6rem);
+    font-weight: 700;
+    color: #f8fafc;
+    line-height: 1.2;
+    margin-bottom: 0.5rem;
+  }
+  header h1 span { color: var(--accent-blue); }
+  .header-sub {
+    color: var(--muted);
+    font-size: 0.95rem;
+    margin-bottom: 1.5rem;
+  }
+  .stats-row {
+    display: flex;
+    justify-content: center;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .stat-chip {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 0.6rem;
+    padding: 0.5rem 1.1rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 90px;
+  }
+  .stat-num { font-size: 1.5rem; font-weight: 700; color: var(--accent-blue); line-height: 1; }
+  .stat-lbl { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+
+  /* ─── NAV ─── */
+  nav {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 0.6rem 1.5rem;
+    display: flex;
+    gap: 1.2rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  nav a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 0.3rem 0.7rem;
+    border-radius: 0.4rem;
+    transition: color 0.2s, background 0.2s;
+  }
+  nav a:hover { color: var(--accent-blue); background: rgba(56,189,248,0.08); }
+
+  /* ─── MAIN LAYOUT ─── */
+  main { max-width: 900px; margin: 0 auto; padding: 2.5rem 1.2rem 4rem; }
+
+  /* ─── SECTION HEADERS ─── */
+  .sec-header {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    margin-bottom: 1.4rem;
+    padding-bottom: 0.9rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .sec-icon {
+    width: 2.4rem; height: 2.4rem;
+    border-radius: 0.6rem;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem; flex-shrink: 0;
+  }
+  .icon-blue   { background: rgba(56,189,248,0.15); }
+  .icon-green  { background: rgba(74,222,128,0.15); }
+  .icon-purple { background: rgba(167,139,250,0.15); }
+  .icon-orange { background: rgba(251,146,60,0.15); }
+  .sec-title { font-size: 1.25rem; font-weight: 700; color: #f1f5f9; }
+  .sec-count {
+    margin-left: auto;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+  }
+
+  section { margin-bottom: 3.5rem; }
+
+  /* ─── CARDS ─── */
+  .card-grid { display: grid; grid-template-columns: 1fr; gap: 1.1rem; }
+  @media(min-width: 640px) { .card-grid-2 { grid-template-columns: 1fr 1fr; } }
+
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 0.9rem;
+    padding: 1.4rem;
+    transition: border-color 0.2s, transform 0.15s;
+  }
+  .card:hover { border-color: var(--accent-blue); transform: translateY(-2px); }
+
+  .card-top {
+    display: flex; align-items: flex-start; gap: 0.9rem; margin-bottom: 0.8rem;
+  }
+  .card-emoji { font-size: 1.5rem; line-height: 1; flex-shrink: 0; }
+  .card h3 { font-size: 1rem; font-weight: 700; color: #f1f5f9; }
+  .card-meta { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+  .card p { font-size: 0.9rem; color: #cbd5e1; line-height: 1.75; }
+
+  .tag {
+    display: inline-block;
+    background: var(--tag-bg);
+    color: var(--tag-text);
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 0.15rem 0.55rem;
+    border-radius: 0.3rem;
+    margin: 0.5rem 0.3rem 0 0;
+  }
+  .tag-green { background: rgba(74,222,128,0.1); color: #86efac; }
+  .tag-purple { background: rgba(167,139,250,0.1); color: #c4b5fd; }
+  .tag-orange { background: rgba(251,146,60,0.1); color: #fed7aa; }
+  .tag-pink { background: rgba(244,114,182,0.1); color: #fbcfe8; }
+
+  /* ─── HIGHLIGHT BOX ─── */
+  .highlight {
+    background: linear-gradient(135deg, rgba(56,189,248,0.07), rgba(167,139,250,0.07));
+    border: 1px solid rgba(56,189,248,0.2);
+    border-left: 3px solid var(--accent-blue);
+    border-radius: 0.6rem;
+    padding: 1rem 1.2rem;
+    margin-top: 0.9rem;
+    font-size: 0.88rem;
+    color: #cbd5e1;
+  }
+  .highlight strong { color: var(--accent-blue); }
+
+  /* ─── SENSOR TABLE ─── */
+  .sensor-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  .sensor-table th {
+    background: var(--bg3);
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 0.65rem 0.9rem;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  .sensor-table td {
+    padding: 0.75rem 0.9rem;
+    border-bottom: 1px solid var(--border);
+    color: #cbd5e1;
+    vertical-align: top;
+  }
+  .sensor-table tr:last-child td { border-bottom: none; }
+  .sensor-table tr:hover td { background: rgba(56,189,248,0.04); }
+  .sensor-name { font-weight: 700; color: #f1f5f9; }
+
+  /* ─── RESOURCE LINKS ─── */
+  .link-list { display: flex; flex-direction: column; gap: 0.75rem; }
+  .link-item {
+    display: flex; align-items: flex-start; gap: 0.9rem;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 0.7rem;
+    padding: 1rem 1.1rem;
+    text-decoration: none;
+    transition: border-color 0.2s;
+  }
+  .link-item:hover { border-color: var(--accent-orange); }
+  .link-icon { font-size: 1.3rem; flex-shrink: 0; }
+  .link-title { font-weight: 700; color: var(--accent-orange); font-size: 0.92rem; }
+  .link-desc { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+
+  /* ─── FOOTER ─── */
+  footer {
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+    padding: 1.5rem;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.82rem;
+    line-height: 2;
+  }
+  footer strong { color: var(--text); }
+</style>
+
+</head>
+<body>
+<header>
+  <div class="header-badge">AI Researcher · Daily Report</div>
+  <h1>ESP32 &amp; Sensor <span>Innovations</span></h1>
+  <p class="header-sub">18 ธันวาคม พ.ศ. 2569 · รวมนวัตกรรม IoT และ Sensors ล่าสุดจากทั่วโลก</p>
+  <div class="stats-row">
+    <div class="stat-chip"><span class="stat-num">3</span><span class="stat-lbl">นวัตกรรมใหม่</span></div>
+    <div class="stat-chip"><span class="stat-num">3</span><span class="stat-lbl">ไอเดียโปรเจกต์</span></div>
+    <div class="stat-chip"><span class="stat-num">3</span><span class="stat-lbl">Sensors</span></div>
+    <div class="stat-chip"><span class="stat-num">6</span><span class="stat-lbl">แหล่งข้อมูล</span></div>
+  </div>
+</header>
+<nav>
+  <a href="#innovations">⚡ นวัตกรรม</a>
+  <a href="#projects">🛠️ โปรเจกต์</a>
+  <a href="#sensors">🔬 Sensors</a>
+  <a href="#resources">🔗 แหล่งอ้างอิง</a>
+</nav>
+<main>
+  <section id="innovations">
+    <div class="sec-header">
+      <div class="sec-icon icon-blue">⚡</div>
+      <h2 class="sec-title">นวัตกรรมและเทคโนโลยีใหม่</h2>
+      <span class="sec-count">3 รายการ</span>
+    </div>
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-top"><span class="card-emoji">🤖</span>
+          <div><h3>ESP-Mosaico — บอร์ดโมดูลาร์สำหรับ AI-Assisted Hardware</h3>
+          <div class="card-meta">Espressif · ประกาศ 20 ต.ค. 2026 (วันที่ในแต่ละแหล่งไม่ตรงกัน)</div></div></div>
+        <p>
+          Espressif เปิดตัว <strong>ESP-Mosaico</strong> แพลตฟอร์มพัฒนาแบบโมดูลาร์บนชิป <strong>ESP32-S31</strong> มีจอ AMOLED สัมผัส 2.16 นิ้ว แบตเตอรี่ 65 mAh, IMU 6 แกน และมอเตอร์สั่น โมดูลต่อเพิ่มได้ เช่น กล้อง เซนเซอร์ ปุ่ม ไฟ และมอเตอร์ จุดขายคือให้ AI coding agent "มองเห็น" ฮาร์ดแวร์ที่ต่ออยู่จริง แล้วแฟลช ทดสอบ และดีบักบนอุปกรณ์เองได้
+        </p>
+        <div class="highlight">
+          <strong>2 โหมดเขียนโค้ด:</strong> Chat Coding ผ่านเอเจนต์ ESP-Claw ในบอร์ด (ไม่ต้องตั้งค่าเครื่อง) และ Vibe Coding ผ่าน ESP ZeroCode AI ที่ให้เอเจนต์ลงมือ implement, deploy, ทดสอบบนอุปกรณ์ และวนปรับปรุงเอง — มีแหล่งหนึ่งรายงานราคาชุดเต็มประมาณ $59 (ควรตรวจสอบราคา/สถานะสินค้าจากหน้าทางการอีกครั้ง)
+        </div>
+        <span class="tag">ESP32-S31</span><span class="tag tag-purple">AI Agent</span><span class="tag tag-green">Modular</span>
+      </div>
+      <div class="card">
+        <div class="card-top"><span class="card-emoji">🖼️</span>
+          <div><h3>Wireless-Tag WT32P4C5-43S — จอสัมผัส 4.3" ESP32-P4 + ESP32-C5</h3>
+          <div class="card-meta">Wireless-Tag · ต.ค. 2026 · ~$32</div></div></div>
+        <p>
+          devkit จอสัมผัส IPS 4.3 นิ้ว (800×480) ที่รวม <strong>ESP32-P4</strong> (ประมวลผล/กราฟิก) เข้ากับโมดูลไร้สาย <strong>ESP32-C5</strong> ซึ่งรองรับ Wi-Fi 6 dual-band (2.4/5 GHz), BLE และ 802.15.4 เชื่อมกันผ่าน ESP-Hosted บน SDIO มี CSI camera, USB 2 ช่อง, microSD และ GPIO ขยาย ตัวอย่างจากสื่อใช้ทำ Smart Home display ด้วย LVGL
+        </p>
+        <div class="highlight">
+          <strong>ข้อควรระวัง:</strong> บางแหล่งระบุว่าคู่กับ ESP32-C5 หรือ C61 ตามรุ่น และบางแหล่งว่ายังเป็น pre-order — ตรวจสเปกรุ่นที่สั่งก่อนซื้อ
+        </div>
+        <span class="tag">ESP32-P4</span><span class="tag tag-green">Wi-Fi 6 5GHz</span><span class="tag tag-orange">LVGL</span>
+      </div>
+      <div class="card">
+        <div class="card-top"><span class="card-emoji">🐍</span>
+          <div><h3>MicroPython v1.27 — รองรับ ESP32-C5 และ ESP32-P4</h3>
+          <div class="card-meta">MicroPython · 2026</div></div></div>
+        <p>
+          MicroPython v1.27 เพิ่มการรองรับชิป <strong>ESP32-C5</strong> และ <strong>ESP32-P4</strong> ทำให้ผู้ที่ถนัด Python ทดลองบอร์ด Wi-Fi 6 dual-band และบอร์ดประสิทธิภาพสูงได้โดยไม่ต้องเขียน C ส่วน ESP-IDF v6.0 ก็รองรับ C5 และ C61 แล้ว
+        </p>
+        <span class="tag tag-purple">MicroPython</span><span class="tag">ESP32-C5</span><span class="tag tag-green">Prototyping</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="projects">
+    <div class="sec-header">
+      <div class="sec-icon icon-green">🛠️</div>
+      <h2 class="sec-title">ไอเดียโปรเจกต์ที่น่าทำ</h2>
+      <span class="sec-count">3 โปรเจกต์</span>
+    </div>
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-top"><span class="card-emoji">🏠</span>
+          <div><h3>Smart Home Panel Wi-Fi 6 ด้วย WT32P4C5-43S + LVGL</h3>
+          <div class="card-meta">ไอเดียต่อยอด · ระดับกลาง</div></div></div>
+        <p>
+          ใช้บอร์ดจอ 4.3" ทำแผงควบคุมติดผนัง: P4 รัน UI ด้วย LVGL, C5 เชื่อม MQTT/Home Assistant ผ่าน Wi-Fi 5 GHz ที่แออัดน้อยกว่า แล้วต่อ sensor อากาศผ่าน GPIO แสดงค่าบนจอ เพิ่มกล้อง CSI เพื่อทำ doorbell ได้ในอนาคต
+        </p>
+        <span class="tag">LVGL</span><span class="tag tag-green">Home Assistant</span><span class="tag tag-orange">MQTT</span>
+      </div>
+      <div class="card">
+        <div class="card-top"><span class="card-emoji">🧪</span>
+          <div><h3>ทดลอง "Vibe Coding" เซนเซอร์ด้วย ESP-Mosaico</h3>
+          <div class="card-meta">ไอเดียทดลอง · ระดับเริ่มต้น</div></div></div>
+        <p>
+          ให้ agent สร้างโปรเจกต์เล็ก เช่น ตรวจจับการสั่น/การเอียงจาก IMU 6 แกนบนบอร์ดแล้วสั่งมอเตอร์สั่นเตือน จากนั้นบันทึก prompt และผลทดสอบเพื่อเปรียบเทียบกับการเขียนเอง วัดว่าลูป build-test-debug ของเอเจนต์ช่วยประหยัดเวลาจริงเท่าไร
+        </p>
+        <span class="tag tag-purple">AI Agent</span><span class="tag">IMU</span>
+      </div>
+      <div class="card">
+        <div class="card-top"><span class="card-emoji">🌫️</span>
+          <div><h3>Low-Power CO₂ Node ด้วย ESP32-C6 + MEMS CO₂ Sensor</h3>
+          <div class="card-meta">ไอเดียออกแบบ · ต้องตรวจ datasheet</div></div></div>
+        <p>
+          เมื่อ MEMS CO₂ sensor กินไฟต่ำมากเข้าตลาด จะทำ node วัด CO₂ ในห้องเรียนที่ใช้แบตเล็กหรือ energy harvesting ได้: ปลุก ESP32-C6 ทุก 1–5 นาที อ่านค่า ส่งผ่าน Thread/Matter แล้วหลับลึก ควรตรวจ interface และเวลา warm-up จาก datasheet ก่อนออกแบบ
+        </p>
+        <span class="tag">Deep Sleep</span><span class="tag tag-green">Matter/Thread</span><span class="tag tag-orange">CO₂</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="sensors">
+    <div class="sec-header">
+      <div class="sec-icon icon-purple">🔬</div>
+      <h2 class="sec-title">Sensors ที่น่าสนใจวันนี้</h2>
+      <span class="sec-count">3 รายการ</span>
+    </div>
+    <div class="card">
+      <table class="sensor-table">
+        <thead><tr><th>Sensor</th><th>ชนิด</th><th>จุดเด่น</th></tr></thead>
+        <tbody>
+          <tr><td class="sensor-name">TDK InvenSense TCE-11101</td><td>MEMS CO₂ / gas</td><td>แพลตฟอร์ม gas sensor แบบ MEMS ขนาดเล็ก พลังงานต่ำมาก สำหรับตรวจ CO₂ (วันวางจำหน่ายไม่ระบุในผลค้นหา)</td></tr>
+          <tr><td class="sensor-name">Senseair S12</td><td>NDIR CO₂</td><td>เซนเซอร์ CO₂ ขนาดกะทัดรัด มีแผนผลิตจำนวนมากในปี 2026</td></tr>
+          <tr><td class="sensor-name">DFRobot SEN0663 (Bosch BMV080)</td><td>PM2.5</td><td>โมดูลวัดฝุ่นแบบ optical ขนาดจิ๋วบนพื้นฐาน Bosch BMV080 ไม่ต้องใช้พัดลม</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="resources">
+    <div class="sec-header">
+      <div class="sec-icon icon-orange">🔗</div>
+      <h2 class="sec-title">แหล่งข้อมูลและลิงก์อ้างอิง</h2>
+      <span class="sec-count">6 ลิงก์</span>
+    </div>
+    <div class="link-list">
+      <a class="link-item" href="https://www.espressif.com/en/news/ESP_Mosaico_Release"><span class="link-icon">📰</span><div><div class="link-title">ESP Mosaico Release</div><div class="link-desc">ประกาศอย่างเป็นทางการจาก Espressif</div></div></a>
+      <a class="link-item" href="https://mosaico.espressif.com/"><span class="link-icon">🧩</span><div><div class="link-title">mosaico.espressif.com</div><div class="link-desc">เว็บไซต์และคู่มือ ESP-Mosaico</div></div></a>
+      <a class="link-item" href="https://www.cnx-software.com/2026/10/11/wireless-tag-wt32p4c5-43s-a-fully-integrated-4-3-inch-esp32-p4-and-esp32-c5-touch-display-devkit/"><span class="link-icon">🖼️</span><div><div class="link-title">CNX Software — WT32P4C5-43S</div><div class="link-desc">สเปกและรายละเอียดบอร์ดจอสัมผัส</div></div></a>
+      <a class="link-item" href="https://esp32.co.uk/wireless-tag-wt32p4c5-43s-esp32-p4-c5-touchscreen/"><span class="link-icon">📟</span><div><div class="link-title">esp32.co.uk — WT32P4C5-43S</div><div class="link-desc">บทความเปรียบเทียบอีกแหล่ง</div></div></a>
+      <a class="link-item" href="https://esphome.io/blog/2026/11/18/esphome-2026-11/"><span class="link-icon">🏡</span><div><div class="link-title">ESPHome 2026.11.0</div><div class="link-desc">คอมโพเนนต์ใหม่กว่า 30 รายการ</div></div></a>
+      <a class="link-item" href="https://www.eejournal.com/industry_news/tdk-introduces-revolutionary-mems-based-co2-gas-sensor-platform/"><span class="link-icon">🌫️</span><div><div class="link-title">EE Journal — TDK MEMS CO₂ platform</div><div class="link-desc">ข่าวเซนเซอร์ CO₂ แบบ MEMS</div></div></a>
+    </div>
+  </section>
+</main>
+<footer>
+  <strong>สร้างเมื่อ 18 ธันวาคม 2569</strong><br>
+  รวบรวมจากผลค้นหาเว็บ (Espressif, CNX Software, EE Journal ฯลฯ) · บางรายการมีข้อมูลวันที่/สเปกไม่ตรงกันระหว่างแหล่ง โปรดตรวจสอบกับเว็บทางการก่อนใช้งานจริง
+</footer>
+</body>
+</html>
