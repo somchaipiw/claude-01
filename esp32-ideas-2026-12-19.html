@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESP32 &amp; Sensor Innovations - 19 ธันวาคม 2569</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,300;0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0f172a;--bg2:#1e293b;--border:#334155;--text:#e2e8f0;--muted:#94a3b8;--blue:#38bdf8;--green:#4ade80;--purple:#a78bfa;--orange:#fb923c;--yellow:#facc15}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Sarabun',sans-serif;background:var(--bg);color:var(--text);line-height:1.8}
+  header{background:linear-gradient(135deg,#0f172a,#1a2744 50%,#0f172a);border-bottom:1px solid var(--border);padding:2.5rem 1.2rem 2rem;text-align:center}
+  .badge{display:inline-block;background:rgba(56,189,248,.15);border:1px solid rgba(56,189,248,.3);color:var(--blue);font-size:.72rem;font-weight:600;letter-spacing:.12em;padding:.25rem .9rem;border-radius:999px;margin-bottom:1rem}
+  h1{font-size:clamp(1.6rem,5vw,2.6rem);color:#f8fafc;line-height:1.25}
+  h1 span{color:var(--blue)}
+  .sub{color:var(--muted);margin:.5rem 0 1.2rem}
+  .stats{display:flex;justify-content:center;gap:1rem;flex-wrap:wrap}
+  .chip{background:var(--bg2);border:1px solid var(--border);border-radius:.6rem;padding:.5rem 1.1rem;min-width:90px}
+  .chip b{display:block;font-size:1.5rem;color:var(--blue);line-height:1.1}
+  .chip small{color:var(--muted);font-size:.72rem}
+  nav{background:var(--bg2);border-bottom:1px solid var(--border);padding:.6rem 1rem;display:flex;gap:.8rem;flex-wrap:wrap;justify-content:center}
+  nav a{color:var(--muted);text-decoration:none;font-size:.85rem;font-weight:600;padding:.3rem .7rem;border-radius:.4rem}
+  nav a:hover{color:var(--blue);background:rgba(56,189,248,.08)}
+  main{max-width:900px;margin:0 auto;padding:2.5rem 1rem 4rem}
+  section{margin-bottom:3rem}
+  h2{font-size:1.3rem;color:#f1f5f9;padding-bottom:.8rem;margin-bottom:1.2rem;border-bottom:1px solid var(--border)}
+  .card{background:var(--bg2);border:1px solid var(--border);border-left:4px solid var(--blue);border-radius:.8rem;padding:1.2rem 1.3rem;margin-bottom:1.1rem}
+  .card.g{border-left-color:var(--green)}.card.p{border-left-color:var(--purple)}.card.o{border-left-color:var(--orange)}
+  .card h3{font-size:1.1rem;color:#f8fafc;margin-bottom:.4rem}
+  .card p{color:#cbd5e1;font-size:.95rem;margin-bottom:.5rem}
+  .tags{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.5rem}
+  .tag{background:#1e3a4f;color:#7dd3fc;font-size:.72rem;padding:.1rem .6rem;border-radius:999px}
+  .tag.warn{background:#3b2f0d;color:var(--yellow)}
+  ul{padding-left:1.3rem;color:#cbd5e1;font-size:.93rem}
+  a{color:var(--blue)}
+  .note{background:#3b2f0d;border:1px solid #6b5a14;color:#fde68a;border-radius:.6rem;padding:.7rem 1rem;font-size:.88rem;margin-bottom:1.1rem}
+  footer{border-top:1px solid var(--border);text-align:center;color:var(--muted);font-size:.85rem;padding:1.5rem 1rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="badge">DAILY ESP32 RESEARCH</div>
+  <h1>ESP32 &amp; <span>Sensor</span> Innovations</h1>
+  <p class="sub">19 ธันวาคม 2569 (2026-12-19)</p>
+  <div class="stats">
+    <div class="chip"><b>8</b><small>ไอเดียทั้งหมด</small></div>
+    <div class="chip"><b>3</b><small>นวัตกรรม</small></div>
+    <div class="chip"><b>3</b><small>โปรเจกต์</small></div>
+    <div class="chip"><b>2</b><small>Sensors</small></div>
+  </div>
+</header>
+<nav>
+  <a href="#innovations">นวัตกรรม</a><a href="#projects">โปรเจกต์</a><a href="#sensors">Sensors</a><a href="#resources">แหล่งข้อมูล</a>
+</nav>
+<main>
+<section id="innovations">
+  <h2>🚀 นวัตกรรมใหม่</h2>
+
+  <div class="card">
+    <h3>ESPHome 2026.12 beta — <code>store_yaml</code> กู้คืนไฟล์ YAML จากอุปกรณ์จริง</h3>
+    <p>เบต้าแรกของเดือนธันวาคม (2026.12.0b1 ออกเมื่อ 3 ธ.ค. 2026) เพิ่มคอมโพเนนต์ <code>store_yaml</code> ที่ฝังสำเนาไฟล์ config YAML ไว้ใน firmware เอง ทำให้ถ้าไฟล์ต้นฉบับหาย สามารถดึงกลับด้วยคำสั่ง <code>esphome recover-yaml</code> ได้</p>
+    <ul>
+      <li>เป็นฟีเจอร์ opt-in — ต้องเปิดใช้ <b>ก่อน</b> flash เท่านั้น</li>
+      <li>ต้องมีอุปกรณ์ที่ยังทำงานอยู่, API key และสำเนา secrets แยกต่างหาก</li>
+      <li>ผลลัพธ์มีไฟล์ <code>store_yaml_uncaptured.yaml</code> ระบุ remote packages และ include path ที่ใช้ substitution ซึ่งต้องกู้เอง</li>
+    </ul>
+    <div class="tags"><span class="tag">ESPHome</span><span class="tag">Beta</span><span class="tag">Backup / Recovery</span></div>
+  </div>
+
+  <div class="card">
+    <h3>ESPHome 2026.12 — รองรับเครือข่าย IPv6-only (รายงานจากแหล่งเดียว)</h3>
+    <p>รายงานภาษาเยอรมันจาก smarthomeassistent.de ระบุว่า Wi-Fi และ Ethernet บน ESP32 ใช้งานในเครือข่ายที่ไม่มี IPv4 ได้ โดยเครือข่ายต้องแจกที่อยู่ด้วย SLAAC และแนะนำให้ใช้ Home Assistant 2026.9.0 ขึ้นไปก่อนอัปเดตอุปกรณ์ มิฉะนั้น entity อาจถูกลบแล้วสร้างใหม่</p>
+    <div class="note">⚠️ ยืนยันได้จากแหล่งเดียว (รายงานรอง) และยังไม่พบ release note ทางการ — ตรวจ changelog ทางการก่อนพึ่งพาฟีเจอร์นี้ รายงานเดียวกันบอกว่าการ downgrade จาก 2026.12 กลับ 2026.11 อาจรีเซ็ตค่าเล็กๆ ที่เก็บไว้บน ESP32</div>
+    <div class="tags"><span class="tag">IPv6</span><span class="tag">Networking</span><span class="tag warn">รอยืนยัน</span></div>
+  </div>
+
+  <div class="card">
+    <h3>Hiwonder WonderLLM — โมดูล AI Chat บน ESP32-S3 ราคา ~$30</h3>
+    <p>โมดูลสำเร็จรูปรวม ESP32-S3-WROOM-1 (dual-core LX7 240 MHz), จอสัมผัส 2 นิ้ว, กล้อง 2MP (มุมมอง 123°), ไมโครโฟนอาเรย์ + ลำโพง และชิปเสียงเฉพาะ (CI1302) งาน vision ออฟไลน์ เช่น face detection, color tracking, line following ทำบนตัวเครื่อง ส่วนการสนทนาแบบ LLM ต้องพึ่ง cloud ผ่านแพลตฟอร์ม XiaoZhi AI เพราะหน่วยความจำ ESP32-S3 ไม่พอสำหรับรัน LLM ใหญ่ในเครื่อง</p>
+    <ul>
+      <li>Wake word เริ่มต้น "Hello Hiwonder" (ภาษาอังกฤษ)</li>
+      <li>พอร์ต I²C 4 ขา และ USB-C สองพอร์ต (หนึ่งสำหรับโปรแกรม ESP32-S3 อีกหนึ่งสำหรับอัปเดตเฟิร์มแวร์ชิปเสียง)</li>
+      <li>ราคาประมาณ $29.99 ($35.99 พร้อมขายึด)</li>
+    </ul>
+    <div class="tags"><span class="tag">ESP32-S3</span><span class="tag">Voice AI</span><span class="tag">Edge Vision</span></div>
+  </div>
+</section>
+
+<section id="projects">
+  <h2>💡 ไอเดียโปรเจกต์</h2>
+
+  <div class="card g">
+    <h3>Config Vault: ระบบสำรอง/กู้คืน YAML สำหรับ fleet ESPHome</h3>
+    <p>เปิด <code>store_yaml</code> ในทุกอุปกรณ์ แล้วเขียนสคริปต์ที่เรียก <code>esphome recover-yaml</code> วนทุกโหนดเป็นรอบ เก็บเข้า git พร้อมแยกไฟล์ secrets ไว้ที่ปลอดภัย และตรวจ <code>store_yaml_uncaptured.yaml</code> เพื่อเตือนเมื่อมี remote package ที่ต้องกู้เอง (ไอเดียต่อยอดของผู้เขียนจากฟีเจอร์ข้างต้น)</p>
+    <div class="tags"><span class="tag">ESPHome</span><span class="tag">DevOps</span></div>
+  </div>
+
+  <div class="card g">
+    <h3>ผู้ช่วยหน้าโต๊ะพูดไทยด้วย WonderLLM + Cloud LLM</h3>
+    <p>ใช้ฮาร์ดแวร์สำเร็จรูปเป็นฐาน แล้วทดลองเชื่อมต่อ backend ของตัวเองเพื่อรองรับภาษาไทย ใช้ vision ออฟไลน์ (face detection) เป็นตัวปลุกก่อนส่งเสียงขึ้น cloud เพื่อลดการใช้ข้อมูล — ต้องตรวจก่อนว่าเฟิร์มแวร์/แพลตฟอร์มรองรับ endpoint ที่กำหนดเองได้หรือไม่</p>
+    <div class="tags"><span class="tag">ไอเดีย</span><span class="tag">Voice</span></div>
+  </div>
+
+  <div class="card g">
+    <h3>โหนดคุณภาพอากาศพลังงานต่ำ: mmWave ปลุก ESP32-S3 จาก deep sleep</h3>
+    <p>ให้เรดาร์ตรวจจับคนส่งสัญญาณไปยัง GPIO ที่รองรับ RTC wake เพื่อปลุก ESP32-S3 มาวัด CO₂/PM/VOC เฉพาะตอนมีคนอยู่ ลดการใช้พลังงานในห้องที่ว่าง (ข้อควรระวัง: ต้องใช้ขา RTC-capable จริงสำหรับ wake)</p>
+    <div class="tags"><span class="tag">Low-power</span><span class="tag">Air Quality</span></div>
+  </div>
+</section>
+
+<section id="sensors">
+  <h2>📡 Sensors น่าสนใจ</h2>
+
+  <div class="card o">
+    <h3>sensy one S1 Pro — LD2450 + BME688 + LTR-390 บน ESP32-C3</h3>
+    <p>อุปกรณ์เชิงพาณิชย์ที่รองรับ ESPHome รวมเรดาร์ 24 GHz Hi-Link LD2450 (ติดตามหลายเป้าหมาย), Bosch BME688 (แก๊ส/อุณหภูมิ/ความชื้น/ความดัน) และ LTR-390 (แสง/UV) — ตัวอย่างอ้างอิงที่ดีของการรวม presence + environmental ในบอร์ดเดียว</p>
+    <div class="tags"><span class="tag">mmWave</span><span class="tag">BME688</span><span class="tag">UV</span></div>
+  </div>
+
+  <div class="card o">
+    <h3>SCD40 vs SCD41 — เลือกเซนเซอร์ CO₂ ให้เหมาะ</h3>
+    <p>Sensirion SCD40 ใช้ในมอนิเตอร์อากาศบน ESP32-S3 เช่น MoreSense MS-06 ส่วนคู่มือเปรียบเทียบเซนเซอร์ที่พบระบุว่า SCD41 มีความแม่นยำดีกว่า ในขนาดเล็กใกล้เคียงกัน — เหมาะเลือกใช้เมื่อต้องการความแม่นยำสูงขึ้น (ควรเทียบ datasheet ก่อนตัดสินใจ)</p>
+    <div class="tags"><span class="tag">CO₂</span><span class="tag">Sensirion</span></div>
+  </div>
+</section>
+
+<section id="resources">
+  <h2>🔗 แหล่งข้อมูล</h2>
+  <div class="card p">
+    <ul>
+      <li><a href="https://esp32.co.uk/esphome-2026-12-beta-store-yaml-recovery/">ESPHome 2026.12 beta can recover YAML from a running device (esp32.co.uk)</a></li>
+      <li><a href="https://www.smarthomeassistent.de/esphome-2026-12-beta/">ESPHome 2026.12 beta (smarthomeassistent.de)</a></li>
+      <li><a href="https://www.cnx-software.com/2026/01/27/hiwonder-wonderllm-an-esp32-s3-smart-chat-module-with-2-inch-touch-display-2mp-camera-and-dedicated-voice-chip/">Hiwonder WonderLLM (CNX Software)</a></li>
+      <li><a href="https://www.hiwonder.com/products/wonderllm">Hiwonder WonderLLM product page</a></li>
+      <li><a href="https://devices.esphome.io/devices/sensy-one-s1-pro/">sensy one S1 Pro (devices.esphome.io)</a></li>
+      <li><a href="https://www.atomic14.com/esp32/sensors/">ESP32 sensor modules compared (atomic14)</a></li>
+    </ul>
+  </div>
+</section>
+</main>
+<footer>สร้างเมื่อ 19 ธันวาคม 2569 · ข้อมูลจากการค้นหาเว็บ (บางเว็บหลักเข้าถึงโดยตรงไม่ได้ จึงอ้างอิงผลการค้นหา) · รายการที่ระบุ "รอยืนยัน" ควรตรวจกับแหล่งทางการ</footer>
+</body>
+</html>
