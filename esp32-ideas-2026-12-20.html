@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESP32 &amp; Sensor Innovations - 20 ธันวาคม 2569</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,300;0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0f172a;--bg2:#1e293b;--border:#334155;--text:#e2e8f0;--muted:#94a3b8;--blue:#38bdf8;--green:#4ade80;--purple:#a78bfa;--orange:#fb923c;--yellow:#facc15}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Sarabun',sans-serif;background:var(--bg);color:var(--text);line-height:1.8}
+  header{background:linear-gradient(135deg,#0f172a,#1a2744 50%,#0f172a);border-bottom:1px solid var(--border);padding:2.5rem 1.2rem 2rem;text-align:center}
+  .badge{display:inline-block;background:rgba(56,189,248,.15);border:1px solid rgba(56,189,248,.3);color:var(--blue);font-size:.72rem;font-weight:600;letter-spacing:.12em;padding:.25rem .9rem;border-radius:999px;margin-bottom:1rem}
+  h1{font-size:clamp(1.6rem,5vw,2.6rem);color:#f8fafc;line-height:1.25}
+  h1 span{color:var(--blue)}
+  .sub{color:var(--muted);margin:.5rem 0 1.2rem}
+  .stats{display:flex;justify-content:center;gap:1rem;flex-wrap:wrap}
+  .chip{background:var(--bg2);border:1px solid var(--border);border-radius:.6rem;padding:.5rem 1.1rem;min-width:90px}
+  .chip b{display:block;font-size:1.5rem;color:var(--blue);line-height:1.1}
+  .chip small{color:var(--muted);font-size:.72rem}
+  nav{background:var(--bg2);border-bottom:1px solid var(--border);padding:.6rem 1rem;display:flex;gap:.8rem;flex-wrap:wrap;justify-content:center}
+  nav a{color:var(--muted);text-decoration:none;font-size:.85rem;font-weight:600;padding:.3rem .7rem;border-radius:.4rem}
+  nav a:hover{color:var(--blue);background:rgba(56,189,248,.08)}
+  main{max-width:900px;margin:0 auto;padding:2.5rem 1rem 4rem}
+  section{margin-bottom:3rem}
+  h2{font-size:1.3rem;color:#f1f5f9;padding-bottom:.8rem;margin-bottom:1.2rem;border-bottom:1px solid var(--border)}
+  .card{background:var(--bg2);border:1px solid var(--border);border-left:4px solid var(--blue);border-radius:.8rem;padding:1.2rem 1.3rem;margin-bottom:1.1rem}
+  .card.g{border-left-color:var(--green)}.card.p{border-left-color:var(--purple)}.card.o{border-left-color:var(--orange)}
+  .card h3{font-size:1.1rem;color:#f8fafc;margin-bottom:.4rem}
+  .card p{color:#cbd5e1;font-size:.95rem;margin-bottom:.5rem}
+  .tags{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.5rem}
+  .tag{background:#1e3a4f;color:#7dd3fc;font-size:.72rem;padding:.1rem .6rem;border-radius:999px}
+  .tag.warn{background:#3b2f0d;color:var(--yellow)}
+  ul{padding-left:1.3rem;color:#cbd5e1;font-size:.93rem}
+  a{color:var(--blue)}
+  .note{background:#3b2f0d;border:1px solid #6b5a14;color:#fde68a;border-radius:.6rem;padding:.7rem 1rem;font-size:.88rem;margin-bottom:1.1rem}
+  footer{border-top:1px solid var(--border);text-align:center;color:var(--muted);font-size:.85rem;padding:1.5rem 1rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="badge">DAILY ESP32 RESEARCH</div>
+  <h1>ESP32 &amp; <span>Sensor</span> Innovations</h1>
+  <p class="sub">20 ธันวาคม 2569 (2026-12-20)</p>
+  <div class="stats">
+    <div class="chip"><b>8</b><small>ไอเดียทั้งหมด</small></div>
+    <div class="chip"><b>3</b><small>นวัตกรรม</small></div>
+    <div class="chip"><b>3</b><small>โปรเจกต์</small></div>
+    <div class="chip"><b>2</b><small>Sensors</small></div>
+  </div>
+</header>
+<nav><a href="#innovations">นวัตกรรม</a><a href="#projects">โปรเจกต์</a><a href="#sensors">Sensors</a><a href="#resources">แหล่งข้อมูล</a></nav>
+<main>
+<div class="note">หมายเหตุ: ข้อมูลรวบรวมจากผลค้นหาเว็บ (เปิดหน้าต้นทางโดยตรงไม่ได้ในรอบนี้) ตัวเลขประสิทธิภาพเป็นของผู้พัฒนาโปรเจกต์ ควรตรวจสอบก่อนนำไปใช้</div>
+<section id="innovations"><h2>🚀 นวัตกรรมใหม่</h2><div class="card "><h3>RuView — Wi-Fi Sensing ด้วย ESP32-S3 ตรวจการหายใจและการมีคน ไม่ต้องใช้กล้อง</h3><p>โปรเจกต์โอเพนซอร์ส <a href="https://github.com/ruvnet/RuView">ruvnet/RuView</a> ใช้ Channel State Information (CSI) จาก Wi-Fi บน ESP32-S3 หลายโหนด เพื่อตรวจ presence, การเคลื่อนไหว, อัตราการหายใจ และอัตราการเต้นหัวใจแบบไม่สัมผัส ตามบทช่วยสอนของโปรเจกต์: สตรีม CSI ~20 Hz, ใช้ได้สูงสุดราว 6 โหนดต่อห้อง และฟีเจอร์ที่ใช้งานได้จริงคือ presence/motion/breathing/heart rate/fall detection ส่วนโมเดล pose estimation ยังไม่มี pretrained model ในรีโป</p><ul><li>ช่วงหายใจที่รายงาน: 6–30 ครั้ง/นาที</li><li>ESP-CSI ของ Espressif ใช้ได้กับ ESP32, S2, C3, C6 ฯลฯ</li></ul><div class="tags"><span class="tag">CSI</span><span class="tag">ESP32-S3</span><span class="tag">Privacy-friendly</span><span class="tag warn">ตัวเลขเป็นของโปรเจกต์เอง ยังไม่มี benchmark อิสระ</span></div></div><div class="card g"><h3>มาตรฐาน IEEE 802.11bf — Wi-Fi Sensing กำลังกลายเป็นมาตรฐาน</h3><p>802.11bf เป็นมาตรฐานสำหรับ Wi-Fi sensing ซึ่งแปลว่าการใช้สัญญาณ Wi-Fi ตรวจจับการเคลื่อนไหวจะมี interoperability ในอนาคต ปัจจุบันงานบน ESP32 ยังใช้ CSI แบบ raw ซึ่งไวต่อสภาพแวดล้อม CNX Software ตั้งข้อสังเกตว่า RuView เองก็เริ่มรองรับ mmWave ด้วย สะท้อนว่า Wi-Fi sensing เหมาะเป็น "คำใบ้ว่ามีคน" มากกว่าเซนเซอร์ presence ที่เชื่อถือได้เต็มที่</p><div class="tags"><span class="tag">802.11bf</span><span class="tag">Wi-Fi Sensing</span></div></div><div class="card o"><h3>ESPHome 2026.11 — OTA ทนลิงก์ไม่เสถียร และ Thread routing แบบทดลอง</h3><p>ESPHome 2026.11.0 (18 พ.ย. 2026) มี component ใหม่กว่า 30 รายการ เช่น ESP32 ULP coprocessor, RTSP server, BLE MIDI, HDMI-CEC และ native OTA ที่ fallback จาก TCP ไปเป็น UDP เมื่อสัญญาณ Wi-Fi อ่อน ช่วยอุปกรณ์ที่ติดตั้งไกล router นอกจากนี้ยังลดการใช้หน่วยความจำ (เด่นบน ESP8266) แต่มี breaking changes เช่น DLMS meter ต้องย้ายไปใช้ <code>obis_code</code> ควรอ่าน checklist ก่อนอัปเกรด</p><div class="tags"><span class="tag">ESPHome</span><span class="tag">OTA</span><span class="tag warn">ตรวจ release notes ก่อนอัปเกรด</span></div></div></section>
+<section id="projects"><h2>🛠️ ไอเดียโปรเจกต์</h2><div class="card p"><h3>Room Vitals Mesh — ตรวจการหายใจคนนอนด้วย ESP32-S3 2 โหนด</h3><p>ไอเดียต่อยอดจาก RuView: วางโหนดส่ง-รับสองตัวขนาบเตียง ส่ง CSI ผ่าน UDP ไปยัง Home Assistant/Python เพื่อคำนวณ breathing rate ใช้ดูแลผู้สูงอายุโดยไม่ติดกล้อง</p><ul><li>ปรับ baseline ตอนห้องว่าง แล้วใช้ band-pass 0.1–0.5 Hz บน subcarrier amplitude</li><li>ผสม mmWave (เช่น LD2410) เป็นตัวยืนยันเพื่อลด false alarm</li><li>ทดสอบเทียบกับสายรัดอกก่อนใช้จริง ห้ามใช้แทนอุปกรณ์การแพทย์</li></ul><div class="tags"><span class="tag">Prototype</span><span class="tag warn">Healthcare-adjacent</span></div></div><div class="card "><h3>PyroVision — กล้องความร้อนโอเพนซอร์สบน ESP32-S3</h3><p>PyroVision เป็นกล้องถ่ายภาพความร้อนโอเพนซอร์สบน ESP32-S3 ที่ใช้ FLIR Lepton 3.5 ร่วมกับกล้อง OV5640 และเซนเซอร์ ToF ตามหน้าโปรเจกต์บน PCBWay (ยังอยู่ระหว่างพัฒนา) ไอเดียใช้งาน: ตรวจจุดร้อนในตู้ไฟ, ตรวจฉนวนบ้าน, ซ้อนภาพ thermal+visible (MSX-style)</p><div class="tags"><span class="tag">Lepton 3.5</span><span class="tag">OV5640</span><span class="tag warn">Work in progress</span></div></div><div class="card g"><h3>ESP32 Thermal Heatmap Web — MLX90640 ราคาประหยัด</h3><p>สำหรับผู้เริ่มต้น: MLX90640 (32×24 พิกเซล) + ESP32 แสดง heatmap ผ่านเว็บแบบ live ดู <a href="https://how2electronics.com/diy-esp32-mlx90640-ir-thermal-camera-with-live-web-display/">บทช่วยสอนของ how2electronics</a> (อัปเดต พ.ค. 2026) ถ้างบน้อยกว่านั้นใช้ AMG8833 (8×8) ได้ แต่ไม่ใช่เครื่องมือวัดที่สอบเทียบแล้ว</p><div class="tags"><span class="tag">MLX90640</span><span class="tag">Beginner</span></div></div></section>
+<section id="sensors"><h2>📡 Sensors น่าสนใจ</h2><div class="card o"><h3>FLIR Lepton 3.5 — เซนเซอร์ความร้อน 160×120</h3><p>โมดูลถ่ายภาพความร้อนขนาดเล็กที่สื่อสารผ่าน SPI (วิดีโอ) + I²C (คำสั่ง) ความละเอียดสูงกว่า MLX90640 มาก แต่ราคาสูงกว่า เหมาะกับงานที่ต้องเห็นรายละเอียด ESP32-S3 มีแรงพอรับสตรีม SPI ได้</p><div class="tags"><span class="tag">SPI+I²C</span></div></div><div class="card "><h3>WiFi CSI เป็น "เซนเซอร์เสมือน" — ไม่ต้องซื้อฮาร์ดแวร์เพิ่ม</h3><p>ชิปอย่าง ESP32/S2/C3/C6 เปิดให้อ่าน CSI ผ่านไลบรารี ESP-CSI ได้ทันที จึงเป็นตัวเลือกต้นทุนต่ำสำหรับตรวจการเคลื่อนไหวในห้อง แต่ความแม่นยำขึ้นกับตำแหน่งวางโหนดและสภาพแวดล้อมมาก</p><div class="tags"><span class="tag">ESP-CSI</span></div></div></section>
+<section id="resources"><h2>🔗 แหล่งข้อมูล</h2><ul>
+<li><a href="https://github.com/ruvnet/RuView">RuView (GitHub)</a> และ <a href="https://github.com/ruvnet/RuView/issues/34">ESP32-S3 CSI Pipeline tutorial</a></li>
+<li><a href="https://www.cnx-software.com/2026/03/26/ruview-project-leverages-esp32-nodes-for-presence-detection-pose-estimation-and-breathing-heart-rate-monitoring/">CNX Software: RuView</a></li>
+<li><a href="https://hackaday.com/2026/08/15/scanning-for-lifesigns-with-esp32-and-raspberry-pi-now-open-source/">Hackaday: Scanning for lifesigns with ESP32</a></li>
+<li><a href="https://www.pcbway.com/project/shareproject/PyroVision_The_Open_Source_Thermal_Camera_b82cd72c.html">PyroVision (PCBWay)</a></li>
+<li><a href="https://esphome.io/blog/2026/11/18/esphome-2026-11/">ESPHome 2026.11.0 blog</a></li>
+</ul></section>
+</main>
+<footer>สร้างเมื่อ 2026-12-20 · อ้างอิง: GitHub, CNX Software, Hackaday, ESPHome, PCBWay</footer>
+</body></html>
