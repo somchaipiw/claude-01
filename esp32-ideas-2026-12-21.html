@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESP32 &amp; Sensor Innovations - 21 ธันวาคม 2569</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,300;0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0f172a;--bg2:#1e293b;--border:#334155;--text:#e2e8f0;--muted:#94a3b8;--blue:#38bdf8;--green:#4ade80;--purple:#a78bfa;--orange:#fb923c;--yellow:#facc15}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Sarabun',sans-serif;background:var(--bg);color:var(--text);line-height:1.8}
+  header{background:linear-gradient(135deg,#0f172a,#1a2744 50%,#0f172a);border-bottom:1px solid var(--border);padding:2.5rem 1.2rem 2rem;text-align:center}
+  .badge{display:inline-block;background:rgba(56,189,248,.15);border:1px solid rgba(56,189,248,.3);color:var(--blue);font-size:.72rem;font-weight:600;letter-spacing:.12em;padding:.25rem .9rem;border-radius:999px;margin-bottom:1rem}
+  h1{font-size:clamp(1.6rem,5vw,2.6rem);color:#f8fafc;line-height:1.25}
+  h1 span{color:var(--blue)}
+  .sub{color:var(--muted);margin:.5rem 0 1.2rem}
+  .stats{display:flex;justify-content:center;gap:1rem;flex-wrap:wrap}
+  .chip{background:var(--bg2);border:1px solid var(--border);border-radius:.6rem;padding:.5rem 1.1rem;min-width:90px}
+  .chip b{display:block;font-size:1.5rem;color:var(--blue);line-height:1.1}
+  .chip small{color:var(--muted);font-size:.72rem}
+  nav{background:var(--bg2);border-bottom:1px solid var(--border);padding:.6rem 1rem;display:flex;gap:.8rem;flex-wrap:wrap;justify-content:center}
+  nav a{color:var(--muted);text-decoration:none;font-size:.85rem;font-weight:600;padding:.3rem .7rem;border-radius:.4rem}
+  nav a:hover{color:var(--blue);background:rgba(56,189,248,.08)}
+  main{max-width:900px;margin:0 auto;padding:2.5rem 1rem 4rem}
+  section{margin-bottom:3rem}
+  h2{font-size:1.3rem;color:#f1f5f9;padding-bottom:.8rem;margin-bottom:1.2rem;border-bottom:1px solid var(--border)}
+  .card{background:var(--bg2);border:1px solid var(--border);border-left:4px solid var(--blue);border-radius:.8rem;padding:1.2rem 1.3rem;margin-bottom:1.1rem}
+  .card.g{border-left-color:var(--green)}.card.p{border-left-color:var(--purple)}.card.o{border-left-color:var(--orange)}
+  .card h3{font-size:1.1rem;color:#f8fafc;margin-bottom:.4rem}
+  .card p{color:#cbd5e1;font-size:.95rem;margin-bottom:.5rem}
+  .tags{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.5rem}
+  .tag{background:#1e3a4f;color:#7dd3fc;font-size:.72rem;padding:.1rem .6rem;border-radius:999px}
+  .tag.warn{background:#3b2f0d;color:var(--yellow)}
+  ul{padding-left:1.3rem;color:#cbd5e1;font-size:.93rem}
+  a{color:var(--blue)}
+  .note{background:#3b2f0d;border:1px solid #6b5a14;color:#fde68a;border-radius:.6rem;padding:.7rem 1rem;font-size:.88rem;margin-bottom:1.1rem}
+  footer{border-top:1px solid var(--border);text-align:center;color:var(--muted);font-size:.85rem;padding:1.5rem 1rem}
+</style>
+
+</head>
+<body>
+<header>
+  <div class="badge">DAILY ESP32 RESEARCH</div>
+  <h1>ESP32 &amp; <span>Sensor</span> Innovations</h1>
+  <p class="sub">21 ธันวาคม 2569 (2026-12-21)</p>
+  <div class="stats">
+    <div class="chip"><b>10</b><small>ไอเดียทั้งหมด</small></div>
+    <div class="chip"><b>4</b><small>นวัตกรรม</small></div>
+    <div class="chip"><b>4</b><small>โปรเจกต์</small></div>
+    <div class="chip"><b>2</b><small>Sensors</small></div>
+  </div>
+</header>
+<nav><a href="#innovations">นวัตกรรม</a><a href="#projects">โปรเจกต์</a><a href="#sensors">Sensors</a><a href="#resources">แหล่งข้อมูล</a></nav>
+<main>
+<div class="note">หมายเหตุ: ข้อมูลรวบรวมจากผลค้นหาเว็บ (เปิดหน้าต้นทางโดยตรงไม่ได้ในรอบนี้) ควรตรวจสอบจากลิงก์ต้นทางก่อนนำไปใช้ ธีมวันนี้: การเฝ้าระวังรังสี, WLED และบอร์ดคู่ P4+C5</div>
+<section id="innovations"><h2>🚀 นวัตกรรมใหม่</h2><div class="card "><h3>WLED 16.0 (พ.ค. 2026) — Particle System และ Segment Layering</h3><p>WLED v16.0.0 ออกเมื่อ 3 พ.ค. 2026 ตามบทความของ Adafruit เพิ่มระบบ particle ใหม่สำหรับแอนิเมชันขั้นสูง การซ้อนชั้น segment พร้อม blend modes และ preset transitions ที่ดีขึ้น เหมาะกับงานไฟตกแต่งและสัญญาณไฟแสดงสถานะที่ขับด้วย ESP32</p><ul><li>เวอร์ชัน upstream ยังเน้นบอร์ด ESP32 รุ่นคลาสสิกและ ESP8266 — ไม่พบประกาศทางการว่ารองรับ P4/C5</li></ul><div class="tags"><span class="tag">WLED</span><span class="tag">LED</span><span class="tag">ESP32</span></div></div><div class="card g"><h3>WLED-MM-P4 — WLED บน ESP32-P4 (ฟอร์กของ MoonModules)</h3><p>ฟอร์ก WLED-MM ของ MoonModules มีงานพอร์ตไป ESP32-P4 โดยใช้ ESP-Hosted ให้ชิป C5 บนบอร์ดทำหน้าที่ Wi-Fi ถ้าต้องการรัน WLED บน P4 วันนี้ นี่คือทางเลือกที่เป็นรูปธรรมที่สุดเท่าที่พบ</p><div class="tags"><span class="tag">ESP32-P4</span><span class="tag">ESP-Hosted</span><span class="tag warn">ฟอร์กชุมชน</span></div></div><div class="card p"><h3>บอร์ดคู่ P4 + C5: ESP32-P4X-C5 Function EV และ SparkFun IoT RedBoard P4/C5</h3><p>P4 ให้พลังประมวลผล/กล้อง/จอ ส่วน C5 ให้ Wi-Fi 6 แบบ dual-band 2.4/5 GHz ผ่าน ESP-Hosted มีทั้งบอร์ดอ้างอิงของ Espressif และบอร์ดของ SparkFun ส่วนบอร์ดที่ CNX Software รายงานเมื่อ พ.ค. 2026 มีคอนเนคเตอร์ MIPI เข้ากับจอ/กล้องของ Raspberry Pi</p><div class="tags"><span class="tag">ESP32-P4</span><span class="tag">ESP32-C5</span><span class="tag">Wi-Fi 6</span></div></div><div class="card o"><h3>ESP32-C5 บอร์ดใหม่ปี 2026: Waveshare ESP32-C5-WIFI6-KIT และ ESP32-C5-LCD-1.47</h3><p>CNX Software รายงาน: ESP32-C5-WIFI6-KIT (เม.ย. 2026) มี flash สูงสุด 32MB, PSRAM 8MB และเลือกเสาในตัวหรือเสานอก ส่วน ESP32-C5-LCD-1.47 (ก.ค. 2026) มีจอสี 1.47 นิ้ว เหมาะทำอุปกรณ์แสดงผลเล็กๆ ที่ต้องการ 5 GHz</p><div class="tags"><span class="tag">ESP32-C5</span><span class="tag">Waveshare</span><span class="tag warn">ข้อมูลจากสรุปผลค้นหา</span></div></div></section>
+<section id="projects"><h2>🛠️ ไอเดียโปรเจกต์</h2><div class="card "><h3>Radiation Dashboard เข้า Home Assistant ด้วย ESPGeiger</h3><p>ใช้เฟิร์มแวร์โอเพนซอร์ส <a href="https://github.com/steadramon/ESPGeiger">steadramon/ESPGeiger</a> (ESP8266/ESP32) รับพัลส์จาก Geiger module ผ่าน interrupt หรือ hardware pulse counter (PCNT) แล้วรายงานผ่าน MQTT (มี Home Assistant auto-discovery), Radmon.org, GMCMAP และ ThingSpeak ตั้งค่าผ่านหน้าเว็บ Config</p><ul><li>มีโหมดทดสอบจำลองการนับด้วยสายจัมเปอร์ ใช้ลองระบบก่อนต่อหลอดจริง</li><li>เหมาะกับการเฝ้าระวังระดับรังสีพื้นหลังและร่วมเครือข่ายอาสาสมัคร</li></ul><div class="tags"><span class="tag">Geiger</span><span class="tag">MQTT</span><span class="tag">Home Assistant</span></div></div><div class="card g"><h3>Environmental + Radiation Station (แนว IoT Geiger Counter v3.1)</h3><p>โปรเจกต์ของ g3gg0 เพิ่ม ESP32 เข้ากับวงจรหลอด G-M แล้วส่งข้อมูลรังสีเข้า MQTT พร้อมเซนเซอร์ CCS811 (VOC) และ BME280 (อุณหภูมิ/ความชื้น) — ไอเดียต่อยอด: เก็บข้อมูลรังสีควบคู่สภาพอากาศ</p><div class="tags"><span class="tag">ESP32</span><span class="tag">BME280</span><span class="tag">CCS811</span></div></div><div class="card p"><h3>OpenRad — Geiger พร้อมเว็บ UI ในตัว</h3><p>OpenRad ใช้หลอด SBM-20 กับ TTGO ESP32 โฮสต์หน้าเว็บบนบอร์ดเอง ไม่ต้องพึ่งคลาวด์ เหมาะกับเครื่องวัดพกพาที่ดูผ่านมือถือในเครือข่ายท้องถิ่น</p><div class="tags"><span class="tag">SBM-20</span><span class="tag">Web UI</span></div></div><div class="card o"><h3>ไฟสถานะรังสี/คุณภาพอากาศด้วย WLED</h3><p>ไอเดียผสม: ส่งค่าจาก MQTT/Home Assistant ไปคุม WLED เปลี่ยนสีแถบไฟตามระดับ (เขียว→เหลือง→แดง) ใช้กับ CO₂ หรือ PM2.5 ได้ด้วย (เป็นข้อเสนอแนะ ไม่ใช่โปรเจกต์สำเร็จรูป)</p><div class="tags"><span class="tag warn">ไอเดีย</span><span class="tag">WLED</span><span class="tag">Home Assistant</span></div></div></section>
+<section id="sensors"><h2>📡 Sensors น่าสนใจ</h2><div class="card "><h3>Geiger-Müller Tube: SBM-20 และโมดูลสำเร็จรูป (RadiationD/CAJOE, GGreg20_V3, Gravity)</h3><p>ตัวเลือกมีทั้งหลอดเปล่า (เช่น SBM-20) ที่ต้องมีวงจรไฟสูง และโมดูลสำเร็จรูปที่ให้พัลส์/ขา TX ให้ ESP32 นับ มีตัวอย่างต่อ ESPHome กับ RadiationD/CAJOE เข้า Home Assistant พร้อม alert เมื่อเกินเกณฑ์</p><ul><li>ความปลอดภัย: บางดีไซน์ใช้ไฟบูสต์ราว 400V ระวังการสัมผัสวงจร</li><li>ค่า CPM→µSv/h ขึ้นกับหลอดแต่ละรุ่น เครื่อง DIY ไม่ใช่เครื่องมือที่สอบเทียบแล้ว ห้ามใช้ตัดสินใจด้านความปลอดภัย</li></ul><div class="tags"><span class="tag">GM tube</span><span class="tag">ESPHome</span></div></div><div class="card g"><h3>Water Quality Trio: pH / TDS / Turbidity บน ESP32</h3><p>งานวิจัยปี 2026 (Springer) ใช้ ESP32 วัด pH, TDS, อุณหภูมิ, ความขุ่น แบบ edge-cloud ส่วนบทเรียนมีทั้ง Hackster/Elecrow และ Random Nerd Tutorials (TDS) — โมดูล analog ราคาถูกต้องสอบเทียบกับน้ำยามาตรฐาน และควรชดเชยอุณหภูมิ</p><div class="tags"><span class="tag">pH</span><span class="tag">TDS</span><span class="tag warn">ต้องสอบเทียบ</span></div></div></section>
+<section id="resources"><h2>🔗 แหล่งข้อมูลและลิงก์</h2><ul><li><a href="https://github.com/steadramon/ESPGeiger">ESPGeiger</a></li><li><a href="https://www.hackster.io/news/report-radiation-levels-over-mqtt-with-the-iot-geiger-counter-v3-1-5d54fddff518">IoT Geiger Counter v3.1 (Hackster)</a></li><li><a href="https://hackaday.io/project/195778-openrad-a-geiger-counter-using-sbm-20-and-esp32">OpenRad (Hackaday.io)</a></li><li><a href="https://www.instructables.com/ESP32-Logging-Geiger-Counter">ESP32 Logging Geiger Counter (Instructables)</a></li><li><a href="https://learn.adafruit.com/wled-16-what-is-new?view=all">WLED 16 — Adafruit Learn</a></li><li><a href="https://github.com/wled/WLED/releases">WLED Releases</a></li><li><a href="https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32p4/esp32-p4x-c5-function-ev-board/user_guide.html">ESP32-P4X-C5 Function EV (Espressif docs)</a></li><li><a href="https://www.sparkfun.com/sparkfun-iot-redboard-esp32-p4-esp32-c5-wifi-ble.html">SparkFun IoT RedBoard ESP32-P4/C5</a></li><li><a href="https://randomnerdtutorials.com/esp32-tds-water-quality-sensor/">Random Nerd Tutorials — ESP32 TDS</a></li></ul></section>
+</main>
+<footer>สร้างเมื่อ 21 ธันวาคม 2569 · แหล่งอ้างอิง: GitHub, Hackster.io, Instructables, Hackaday, Adafruit, CNX Software, Espressif</footer>
+</body>
+</html>
