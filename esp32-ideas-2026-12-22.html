@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESP32 &amp; Sensor Innovations - 22 ธันวาคม 2569</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,300;0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0f172a;--bg2:#1e293b;--border:#334155;--text:#e2e8f0;--muted:#94a3b8;--blue:#38bdf8;--green:#4ade80;--purple:#a78bfa;--orange:#fb923c;--yellow:#facc15}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Sarabun',sans-serif;background:var(--bg);color:var(--text);line-height:1.8}
+  header{background:linear-gradient(135deg,#0f172a,#1a2744 50%,#0f172a);border-bottom:1px solid var(--border);padding:2.5rem 1.2rem 2rem;text-align:center}
+  .badge{display:inline-block;background:rgba(56,189,248,.15);border:1px solid rgba(56,189,248,.3);color:var(--blue);font-size:.72rem;font-weight:600;letter-spacing:.12em;padding:.25rem .9rem;border-radius:999px;margin-bottom:1rem}
+  h1{font-size:clamp(1.6rem,5vw,2.6rem);color:#f8fafc;line-height:1.25}
+  h1 span{color:var(--blue)}
+  .sub{color:var(--muted);margin:.5rem 0 1.2rem}
+  .stats{display:flex;justify-content:center;gap:1rem;flex-wrap:wrap}
+  .chip{background:var(--bg2);border:1px solid var(--border);border-radius:.6rem;padding:.5rem 1.1rem;min-width:90px}
+  .chip b{display:block;font-size:1.5rem;color:var(--blue);line-height:1.1}
+  .chip small{color:var(--muted);font-size:.72rem}
+  nav{background:var(--bg2);border-bottom:1px solid var(--border);padding:.6rem 1rem;display:flex;gap:.8rem;flex-wrap:wrap;justify-content:center}
+  nav a{color:var(--muted);text-decoration:none;font-size:.85rem;font-weight:600;padding:.3rem .7rem;border-radius:.4rem}
+  nav a:hover{color:var(--blue);background:rgba(56,189,248,.08)}
+  main{max-width:900px;margin:0 auto;padding:2.5rem 1rem 4rem}
+  section{margin-bottom:3rem}
+  h2{font-size:1.3rem;color:#f1f5f9;padding-bottom:.8rem;margin-bottom:1.2rem;border-bottom:1px solid var(--border)}
+  .card{background:var(--bg2);border:1px solid var(--border);border-left:4px solid var(--blue);border-radius:.8rem;padding:1.2rem 1.3rem;margin-bottom:1.1rem}
+  .card.g{border-left-color:var(--green)}.card.p{border-left-color:var(--purple)}.card.o{border-left-color:var(--orange)}
+  .card h3{font-size:1.1rem;color:#f8fafc;margin-bottom:.4rem}
+  .card p{color:#cbd5e1;font-size:.95rem;margin-bottom:.5rem}
+  .tags{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.5rem}
+  .tag{background:#1e3a4f;color:#7dd3fc;font-size:.72rem;padding:.1rem .6rem;border-radius:999px}
+  .tag.warn{background:#3b2f0d;color:var(--yellow)}
+  ul{padding-left:1.3rem;color:#cbd5e1;font-size:.93rem}
+  a{color:var(--blue)}
+  .note{background:#3b2f0d;border:1px solid #6b5a14;color:#fde68a;border-radius:.6rem;padding:.7rem 1rem;font-size:.88rem;margin-bottom:1.1rem}
+  footer{border-top:1px solid var(--border);text-align:center;color:var(--muted);font-size:.85rem;padding:1.5rem 1rem}
+</style>
+
+</head>
+<body>
+<header>
+  <div class="badge">DAILY ESP32 RESEARCH</div>
+  <h1>ESP32 &amp; <span>Sensor</span> Innovations</h1>
+  <p class="sub">22 ธันวาคม 2569 (2026-12-22)</p>
+  <div class="stats">
+    <div class="chip"><b>9</b><small>ไอเดียทั้งหมด</small></div>
+    <div class="chip"><b>3</b><small>นวัตกรรม</small></div>
+    <div class="chip"><b>3</b><small>โปรเจกต์</small></div>
+    <div class="chip"><b>3</b><small>Sensors</small></div>
+  </div>
+</header>
+<nav><a href="#innovations">นวัตกรรม</a><a href="#projects">โปรเจกต์</a><a href="#sensors">Sensors</a><a href="#resources">แหล่งข้อมูล</a></nav>
+<main>
+<div class="note">หมายเหตุ: ข้อมูลรวบรวมจากผลค้นหาเว็บ (เปิดหน้าต้นทางโดยตรงไม่ได้ในรอบนี้) จึงไม่มีสเปกเชิงลึกจากหน้าทางการ ควรตรวจสอบ README และเงื่อนไขการใช้งานต้นทางก่อนนำไปใช้จริง</div>
+
+<section id="innovations"><h2>🚀 นวัตกรรมใหม่</h2>
+<div class="card"><h3>Meta Muse Gadgets SDK — เชื่อม ESP32 เข้ากับ AI Agent "Muse"</h3>
+<p>Meta เปิดซอร์ส Muse Gadget SDK (repo: facebookincubator/muse-gadget-sdk, เผยแพร่ 2 ต.ค. 2026) ซึ่งมี ESP32 Device SDK สร้างบน ESP-IDF ทำให้บอร์ด ESP32 เชื่อมต่อกับ Muse ได้ ใช้แสดงภาพบนจอ รับ-ส่งเสียง หรือต่อเซนเซอร์ ไลเซนส์ Apache 2.0 Espressif ประกาศสนับสนุนเมื่อ 19 ต.ค. 2026</p>
+<p>ข้อควรระวัง: ต้องมี SDK token ต่อการจับคู่อุปกรณ์ และจากรายงานที่พบ เงื่อนไขจำกัดไว้สำหรับการใช้ส่วนตัวแบบไม่เชิงพาณิชย์ (รายงานบางแหล่งระบุเพดาน 50 อุปกรณ์ต่อ token) Meta ระบุว่าไม่ใช่ผลิตภัณฑ์ที่ซัพพอร์ต และอาจเปลี่ยนแปลงหรือยกเลิกได้</p>
+<div class="tags"><span class="tag">ESP-IDF</span><span class="tag">AI Agent</span><span class="tag">Apache 2.0</span><span class="tag warn">ใช้ส่วนตัวเท่านั้น</span></div></div>
+<div class="card g"><h3>Espressif เตรียม Matter controller สำหรับ Muse</h3>
+<p>Espressif แจ้งว่ากำลังพัฒนาการรองรับ Matter controller ให้ Muse และจะนำเสนอเดโมบนบอร์ด ESP-Mosaico ที่ใช้ ESP32-S31 — ทิศทางที่น่าจับตา: สั่งงานอุปกรณ์ Matter ในบ้านผ่านเอเจนต์ AI โดยมี ESP32 เป็นสะพานเชื่อม</p>
+<div class="tags"><span class="tag">Matter</span><span class="tag">ESP32-S31</span></div></div>
+<div class="card p"><h3>Rust บน ESP32-H2: esp-hal + OpenThread + Embassy + rs-matter</h3>
+<p>โปรเจกต์โอเพนซอร์ส (jan-xyz/esp32-h2) ตั้งเป้าสร้างอุปกรณ์เฝ้าดูต้นไม้ด้วย Rust โดยชั้นแอปพลิเคชันรัน Matter over Thread บน ESP32-H2 (RISC-V คอร์เดียว, IEEE 802.15.4 + BLE 5, GPIO 19 ขา รองรับ ADC/SPI/UART/I2C) เซนเซอร์ที่วางแผนคือความชื้นดินและแสงโดยรอบ ไม่พบวันที่ในรีโป จึงยืนยันไม่ได้ว่าเป็นงานปี 2026</p>
+<div class="tags"><span class="tag">Rust</span><span class="tag">Thread</span><span class="tag">Matter</span><span class="tag warn">สถานะ: กำลังพัฒนา</span></div></div>
+</section>
+
+<section id="projects"><h2>🛠️ ไอเดียโปรเจกต์</h2>
+<div class="card"><h3>Muse Gadget ตั้งโต๊ะ: จอเล็ก + ไมค์ + เซนเซอร์</h3>
+<p>ใช้ ESP32-S3 บอร์ดจอสัมผัสเป็นหน้าจอของ Muse แสดงผลภาพ/สถานะ เสริมเซนเซอร์อุณหภูมิ-ความชื้นหรือ CO₂ เพื่อให้ถามเอเจนต์ว่า "ห้องนี้อากาศเป็นอย่างไร" (เหมาะกับการทดลองส่วนตัวตามเงื่อนไข SDK)</p>
+<div class="tags"><span class="tag">ESP32-S3</span><span class="tag">Muse SDK</span></div></div>
+<div class="card g"><h3>เซนเซอร์ต้นไม้ Matter-over-Thread (ESP32-H2)</h3>
+<p>เลียนแบบแนวคิด jan-xyz/esp32-h2: capacitive soil moisture + เซนเซอร์แสง I2C ใช้ deep sleep ระหว่างวัด ส่งค่าเป็น Matter sensor ผ่าน Thread Border Router ให้ Home Assistant/Apple Home อ่านได้ ใครเขียน C++ อยู่แล้วทดลองด้วย ESP-Matter ก่อนก็ได้</p>
+<div class="tags"><span class="tag">ESP32-H2</span><span class="tag">Low power</span></div></div>
+<div class="card o"><h3>ESP32 DataDisplay: จอแสดงข้อมูลผ่าน Web-BLE</h3>
+<p>โปรเจกต์ใน r/esp32 (ESP32-S3 ส่งข้อมูลผ่าน Web-BLE ด้วย protobuf ที่เข้ารหัส) ปล่อย V1 เวอร์ชันอัปเดตพร้อมดีไซน์และซอฟต์แวร์ใหม่ ไอเดียต่อยอด: ใช้เป็นจอแสดงค่าเซนเซอร์ที่ตั้งค่าผ่านเบราว์เซอร์ ไม่ต้องมีแอปมือถือ ไม่ระบุวันที่โพสต์ในผลค้นหา</p>
+<div class="tags"><span class="tag">ESP32-S3</span><span class="tag">BLE</span><span class="tag">protobuf</span></div></div>
+</section>
+
+<section id="sensors"><h2>📡 Sensors น่าสนใจ</h2>
+<div class="card"><h3>ชุดวัดสภาพต้นไม้: ความชื้นดิน + แสง</h3>
+<p>เซนเซอร์ความชื้นดินแบบ capacitive (ทนการกัดกร่อนกว่าแบบ resistive) คู่กับเซนเซอร์แสงบนบัส I2C เหมาะกับโหนดแบตเตอรี่ที่ปลุกวัดเป็นช่วงๆ</p></div>
+<div class="card g"><h3>PZEM-004T v3 — วัดไฟบ้าน AC ผ่าน UART</h3>
+<p>โปรเจกต์ energy meter บน dev.to (ก.ค. 2026) ใช้ไลบรารี PZEM004Tv30 อ่านแรงดัน กระแส กำลัง และพลังงานสะสม ระวังเรื่องความปลอดภัยของไฟ AC และการแยกวงจรทุกครั้ง</p>
+<div class="tags"><span class="tag warn">แรงดันสูง</span></div></div>
+<div class="card p"><h3>Sensy32 — บอร์ดเซนเซอร์ออลอินวันบน ESP32-S3</h3>
+<p>ThingsBoard ลิสต์ Sensy32 (ESP32-S3, Wi-Fi + BLE 5) เป็นบอร์ด IoT รวมเซนเซอร์ ไลเซนส์ MIT เหมาะเป็นฐานทดลองส่งข้อมูลเข้า ThingsBoard (มีเขียนถึงในไฟล์ก่อนหน้าแล้ว จึงสรุปสั้นๆ)</p></div>
+</section>
+
+<section id="resources"><h2>🔗 แหล่งข้อมูลและลิงก์</h2><ul>
+<li><a href="https://github.com/facebookincubator/muse-gadget-sdk">facebookincubator/muse-gadget-sdk</a></li>
+<li><a href="https://www.espressif.com/en/news/Meta_Muse_ESP32">Espressif — Meta Muse ESP32</a></li>
+<li><a href="https://www.cnx-software.com/2026/10/12/facebook-releases-muse-gadgets-sdk-for-esp32-and-raspberry-pi-linux-based-devices/">CNX Software — Muse Gadgets SDK</a></li>
+<li><a href="https://github.com/jan-xyz/esp32-h2">jan-xyz/esp32-h2 (Rust + Matter over Thread)</a></li>
+<li><a href="https://www.espressif.com/en/products/socs/esp32-h2">Espressif ESP32-H2</a></li>
+<li><a href="https://thingsboard.io/iot-hub/devices/sensy32/">ThingsBoard — Sensy32</a></li>
+</ul></section>
+</main>
+<footer>สร้างเมื่อ 22 ธันวาคม 2569 · แหล่งอ้างอิง: GitHub, Espressif, CNX Software, dev.to, r/esp32, ThingsBoard</footer>
+</body>
+</html>
